@@ -10,18 +10,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** Taalneutrale cijfers/iconen; alle tekst komt uit i18n. */
-const HERO_STAT_NUMS = ["€279", "€899", "24/7", "4"];
+const HERO_STAT_NUMS = ["€279", "€899", "6", "4"];
 const EVENT_ICONS = ["heart", "building", "plane", "star", "map-pin"];
 const EVENT_DETAIL_ICONS = [
   ["clock", "user", "camera"],
-  ["users", "receipt", "layout-dashboard"],
+  ["users", "receipt", "calendar-check"],
   ["plane", "id-badge", "globe"],
   ["user-check", "shield-check", "clock"],
   ["map-pin", "users", "coin"],
 ];
 const MEMBERSHIP_PERK_ICONS = ["check", "clock", "map-pin", "rotate", "x"];
 const ZAKELIJK_PERK_ICONS = ["receipt", "users", "chart-bar", "clock", "star"];
-const HOTEL_PERK_ICONS = ["building", "layout-dashboard", "receipt", "clock", "star", "chart-bar"];
+const HOTEL_PERK_ICONS = ["building", "device-mobile", "receipt", "clock", "star", "chart-bar"];
 
 type Tier = { name: string; price: string; per: string; desc: string; highlight?: boolean };
 type EventCopy = { name: string; desc: string; details: string[]; price: string };
