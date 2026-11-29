@@ -35,8 +35,8 @@ export const AIRPORT_LANDING_COPY = {
       },
       {
         icon: "clock",
-        title: "24/7 beschikbaar",
-        text: "Vroege vluchten, late aankomsten en last-minute ritten. Wij rijden dag en nacht.",
+        title: "Altijd online te boeken",
+        text: "Ook voor vroege vluchten en late aankomsten. Nachtritten plannen wij vooraf met u in.",
       },
     ],
     why: (city: string) => `Waarom T4XI voor ${city} → Schiphol`,
@@ -105,8 +105,8 @@ export const AIRPORT_LANDING_COPY = {
       },
       {
         icon: "clock",
-        title: "Available 24/7",
-        text: "From first departures to late-night arrivals, T4XI operates around the clock.",
+        title: "Always bookable online",
+        text: "Also for first departures and late-night arrivals. Night rides are planned with you in advance.",
       },
     ],
     why: (city: string) => `Why choose T4XI from ${city} to Schiphol`,
