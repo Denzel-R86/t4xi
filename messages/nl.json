@@ -394,7 +394,7 @@
     "heroStats": [
       "Membership vanaf",
       "Rittenkaart 20 ritten",
-      "Beschikbaar",
+      "Maanden geldigheid ritcredits",
       "Diensten"
     ],
     "mKop1": "Nooit meer",
@@ -417,7 +417,7 @@
         "name": "First Class",
         "price": "Maatwerk",
         "per": "/maand",
-        "desc": "Voor directie en teams · Maandfactuur, SLA en vaste afspraken"
+        "desc": "Voor directie en teams · Maandfactuur en schriftelijke afspraken op maat"
       }
     ],
     "mPerks": [
@@ -463,27 +463,27 @@
         "name": "Starter",
         "price": "€499",
         "per": " incl.",
-        "desc": "10 ritten · 1 gebruiker"
+        "desc": "10 ritten · 1 reiziger"
       },
       {
         "name": "Team",
         "price": "€899",
         "per": " incl.",
-        "desc": "20 ritten · 5 gebruikers, €45/rit"
+        "desc": "20 ritten · tot 5 reizigers, €45/rit"
       },
       {
         "name": "Corporate",
         "price": "€1.599",
         "per": " incl.",
-        "desc": "40 ritten · Onbeperkte gebruikers, €40/rit"
+        "desc": "40 ritten · onbeperkt aantal reizigers, €40/rit"
       }
     ],
     "zPerks": [
       "Eén maandfactuur op bedrijfsnaam, met btw-specificatie",
-      "Meerdere medewerkers boeken op één account",
-      "Dashboard met ritoverzicht per medewerker",
+      "Meerdere medewerkers reizen op dezelfde ritcredits",
+      "Ritoverzicht per medewerker bij de maandfactuur",
       "Credits geldig 6 maanden",
-      "Prioriteitsboeking — altijd beschikbaarheid"
+      "Voorrang bij de planning van uw ritten"
     ],
     "zIdeaal": "Ideaal voor",
     "zTags": [
@@ -496,21 +496,21 @@
     "hEyebrow": "Hotelcontract",
     "hKop1": "Uw gasten verdienen",
     "hKop2": "premium vervoer",
-    "hIntro": "T4XI wordt de vaste transferpartner van uw hotel, boetiekhotel of aparthotel. Uw conciërge boekt rechtstreeks via ons dashboard; uw gasten stappen in een schone Tesla of Lynk & Co 01.",
+    "hIntro": "T4XI wordt de vaste transferpartner van uw hotel, boetiekhotel of aparthotel. Uw conciërge boekt rechtstreeks bij één vast aanspreekpunt; uw gasten stappen in een schone Tesla of Lynk & Co 01.",
     "hPerks": [
       "Service in de stijl van uw hotel",
-      "Eigen hotelportaal voor reserveringen",
+      "Reserveren per e-mail, telefoon of WhatsApp",
       "Maandfactuur of per rit — uw keuze",
-      "24/7 beschikbaar voor late check-outs en vroege vluchten",
+      "Ook voor late aankomsten en vroege vluchten, vooraf ingepland",
       "Vaste chauffeur voor uw hotel mogelijk",
       "Maandrapportage voor uw administratie"
     ],
     "hHoe": "Hoe het werkt",
     "hSteps": [
-      "De conciërge logt in op het T4XI-hotelportaal",
-      "Rit invoeren: naam gast, vlucht, ophaaltijd",
+      "De conciërge stuurt de rit door per e-mail of WhatsApp",
+      "Met naam gast, vlucht en ophaaltijd",
       "De gast ontvangt een bevestiging en de naam van de chauffeur",
-      "De maandfactuur gaat automatisch naar uw boekhouding"
+      "U ontvangt één maandfactuur voor uw administratie"
     ],
     "eEyebrow": "Event Shuttles",
     "eKop1": "Eén aanspreekpunt",
@@ -533,7 +533,7 @@
         "details": [
           "Meerdere ritten tegelijk mogelijk",
           "Één factuur achteraf",
-          "Live ritoverzicht voor organisator"
+          "Ritplanning vooraf gedeeld met de organisator"
         ],
         "price": "Op aanvraag — ritpakket"
       },
@@ -783,7 +783,7 @@
     "kop1": "Kwaliteit die",
     "kop2": "u voelt",
     "u1Titel": "Wij volgen uw vlucht",
-    "u1Tekst": "Vertraagd? Wij volgen uw vluchtstatus en passen het ophaalmoment aan. Na de landing is 60 minuten wachttijd inbegrepen.",
+    "u1Tekst": "Vertraagd? Wij volgen uw vluchtstatus en passen het ophaalmoment aan. Zo staat uw chauffeur klaar wanneer u landt.",
     "u2Titel": "Luxe voertuigen",
     "u2Tekst": "U reist in een Tesla Model Y of Lynk & Co 01: ruim, schoon en comfortabel.",
     "u3Titel": "Professionele chauffeurs",

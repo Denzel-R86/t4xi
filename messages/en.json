@@ -394,12 +394,12 @@
     "heroStats": [
       "Membership from",
       "Ride pass, 20 rides",
-      "Available",
+      "Months of ride credit validity",
       "Services"
     ],
     "mKop1": "Never worry",
     "mKop2": "about Schiphol again",
-    "mIntro": "Fly regularly? With a T4XI Airport Membership a car is always ready for you — for a fixed monthly fee. No last-minute booking, no price hikes in heavy traffic, no hassle.",
+    "mIntro": "Fly regularly? With a T4XI Airport Membership you reserve your rides easily for a fixed monthly fee. No last-minute booking and no unexpected price rise in heavy traffic.",
     "mTiers": [
       {
         "name": "Frequent",
@@ -417,7 +417,7 @@
         "name": "First Class",
         "price": "Custom",
         "per": "/month",
-        "desc": "For management and teams · Monthly invoice, SLA and fixed arrangements"
+        "desc": "For management and teams · Monthly invoice and tailored written arrangements"
       }
     ],
     "mPerks": [
@@ -463,27 +463,27 @@
         "name": "Starter",
         "price": "€499",
         "per": " incl.",
-        "desc": "10 rides · 1 user"
+        "desc": "10 rides · 1 traveller"
       },
       {
         "name": "Team",
         "price": "€899",
         "per": " incl.",
-        "desc": "20 rides · 5 users, €45/ride"
+        "desc": "20 rides · up to 5 travellers, €45/ride"
       },
       {
         "name": "Corporate",
         "price": "€1,599",
         "per": " incl.",
-        "desc": "40 rides · Unlimited users, €40/ride"
+        "desc": "40 rides · any number of travellers, €40/ride"
       }
     ],
     "zPerks": [
       "One monthly invoice in your company's name — VAT-friendly",
-      "Multiple employees book on one account",
-      "Dashboard with a ride overview per employee",
+      "Multiple employees travel on the same ride credits",
+      "Ride overview per employee with the monthly invoice",
       "Credits valid for 6 months",
-      "Priority booking — always availability"
+      "Priority when we plan your rides"
     ],
     "zIdeaal": "Ideal for",
     "zTags": [
@@ -496,21 +496,21 @@
     "hEyebrow": "Hotel contract",
     "hKop1": "Your guests deserve",
     "hKop2": "premium transport",
-    "hIntro": "T4XI becomes the dedicated transfer partner of your hotel, boutique hotel or aparthotel. Your concierge books directly through our dashboard — your guests step into a spotless Tesla or Lynk & Co 01.",
+    "hIntro": "T4XI becomes the dedicated transfer partner of your hotel, boutique hotel or aparthotel. Your concierge books directly with one dedicated contact — your guests step into a spotless Tesla or Lynk & Co 01.",
     "hPerks": [
       "Branded service — your hotel, our transport",
-      "Your own hotel portal for reservations",
+      "Book by email, phone or WhatsApp",
       "Monthly invoice or per ride — your choice",
-      "Available 24/7 for late check-outs and early flights",
+      "Also for late arrivals and early flights, planned in advance",
       "A dedicated driver for your hotel is possible",
       "Monthly reporting for your administration"
     ],
     "hHoe": "How it works",
     "hSteps": [
-      "The concierge logs in to the T4XI hotel portal",
-      "Enter the ride: guest name, flight, pick-up time",
+      "The concierge sends us the ride by email or WhatsApp",
+      "With guest name, flight and pick-up time",
       "The guest receives a confirmation + the driver's name",
-      "The monthly invoice is sent automatically to your accounts"
+      "You receive one monthly invoice for your administration"
     ],
     "eEyebrow": "Event Shuttles",
     "eKop1": "One point of contact",
@@ -533,7 +533,7 @@
         "details": [
           "Multiple rides at once possible",
           "One invoice afterwards",
-          "Live ride overview for the organiser"
+          "Ride schedule shared with the organiser in advance"
         ],
         "price": "On request — ride package"
       },
@@ -783,7 +783,7 @@
     "kop1": "Quality you",
     "kop2": "can feel",
     "u1Titel": "We track your flight",
-    "u1Tekst": "Delayed? We track your flight status and adjust the pick-up time. After landing, 60 minutes of waiting time is included.",
+    "u1Tekst": "Delayed? We track your flight status and adjust the pick-up time. So your driver is ready when you land.",
     "u2Titel": "Premium vehicles",
     "u2Tekst": "Tesla Model Y and Lynk & Co 01. Not a standard taxi — premium comfort on every ride.",
     "u3Titel": "Professional drivers",
