@@ -9,8 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata(locale, "/producten", "productenTitle", "productenDesc");
 }
 
-/** Taalneutrale cijfers/iconen; alle tekst komt uit i18n. */
-const HERO_STAT_NUMS = ["€279", "€899", "6", "4"];
+/** Taalneutrale iconen; alle tekst — ook de waarden in de herostatistiek — komt uit i18n. */
 const EVENT_ICONS = ["heart", "building", "plane", "star", "map-pin"];
 const EVENT_DETAIL_ICONS = [
   ["clock", "user", "camera"],
@@ -73,6 +72,7 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "producten" });
   const heroStats = t.raw("heroStats") as string[];
+  const heroStatValues = t.raw("heroStatValues") as string[];
   const mTiers = t.raw("mTiers") as Tier[];
   const mPerks = t.raw("mPerks") as string[];
   const mTblHead = t.raw("mTblHead") as string[];
@@ -115,7 +115,7 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
           <div className="mt-10 flex flex-wrap gap-8 rounded-card border border-line bg-white/80 px-6 py-5 shadow-card">
             {heroStats.map((label, i) => (
               <div key={label}>
-                <div className="font-display text-[26px] font-bold leading-none text-accent">{HERO_STAT_NUMS[i]}</div>
+                <div className="font-display text-[26px] font-bold leading-none text-accent">{heroStatValues[i]}</div>
                 <div className="mt-1.5 text-xs text-secondary">{label}</div>
               </div>
             ))}

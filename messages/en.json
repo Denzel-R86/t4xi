@@ -371,19 +371,19 @@
       "kicker": "Beyond individual rides",
       "kop1": "Mobility that",
       "kop2": "moves with you",
-      "intro": "From regular Schiphol transfers to business travel and events: choose a product with clear arrangements and predictable costs.",
+      "intro": "From regular Schiphol transfers to business travel and events: clear arrangements and a fixed price per ride, known in advance.",
       "p1Naam": "Airport Membership",
-      "p1Desc": "Four or eight regular Schiphol rides per month, with priority and clear arrangements.",
-      "p1Van": "From €279 per month",
-      "p2Naam": "Business ride pass",
-      "p2Desc": "Shared ride credits for your team, with one clear monthly invoice.",
-      "p2Van": "From €499 for 10 rides",
+      "p1Desc": "Your regular Schiphol route and the price per ride, agreed in writing in advance.",
+      "p1Van": "Price on quotation",
+      "p2Naam": "Business travel plan",
+      "p2Desc": "A travel plan tailored to your team, with one point of contact and a consolidated invoice by arrangement.",
+      "p2Van": "Price on quotation",
       "p3Naam": "Hotel contract",
       "p3Desc": "A polished transfer partner for your hotel and your guests.",
       "p3Van": "Tailored quote",
-      "p4Naam": "Event Shuttles",
-      "p4Desc": "Coordinated transport for weddings, conferences and corporate events.",
-      "p4Van": "From €299 per day",
+      "p4Naam": "Events",
+      "p4Desc": "Transport for the couple, speakers and guests at weddings, conferences and corporate events.",
+      "p4Van": "On request",
       "alle": "Explore all mobility products"
     },
     "heroKicker": "More than a ride",
@@ -392,98 +392,104 @@
     "heroIntro": "T4XI makes regular airport and business travel predictable. You book faster, pay a fixed price and get clear agreements on driver, vehicle, passengers and luggage.",
     "ctaZakelijk": "Business",
     "heroStats": [
-      "Membership from",
-      "Ride pass, 20 rides",
-      "Months of ride credit validity",
+      "Your price is fixed",
+      "One point of contact",
+      "Or on one consolidated invoice",
       "Services"
+    ],
+    "heroStatValues": [
+      "Upfront",
+      "1",
+      "Per ride",
+      "4"
     ],
     "mKop1": "Never worry",
     "mKop2": "about Schiphol again",
-    "mIntro": "Fly regularly? With a T4XI Airport Membership you reserve your rides easily for a fixed monthly fee. No last-minute booking and no unexpected price rise in heavy traffic.",
+    "mIntro": "Fly regularly? With a T4XI Airport Membership we agree your regular route and the price per ride with you in writing, in advance. You don't need to request a price for every ride, and you pay per ride or on one consolidated invoice.",
     "mTiers": [
       {
         "name": "Frequent",
-        "price": "€279",
-        "per": "/month",
-        "desc": "4 Schiphol rides · Fixed departure region, off-peak possible"
+        "price": "On quotation",
+        "per": "",
+        "desc": "A few regular Schiphol rides per month · Your route and price per ride agreed"
       },
       {
         "name": "Business",
-        "price": "€549",
-        "per": "/month",
-        "desc": "8 Schiphol rides · 2 fixed addresses, priority"
+        "price": "On quotation",
+        "per": "",
+        "desc": "Several rides per month · Fixed addresses and departure region"
       },
       {
         "name": "First Class",
         "price": "Custom",
-        "per": "/month",
-        "desc": "For management and teams · Monthly invoice and tailored written arrangements"
+        "per": "",
+        "desc": "For management and teams · Consolidated invoice and tailored written arrangements"
       }
     ],
     "mPerks": [
-      "Fixed monthly price — even with delays, traffic or an early departure",
-      "Flight times are monitored automatically",
-      "Pick-up at your address — no walking",
-      "Unused rides roll over for 1 month",
-      "Cancel anytime — no annual contract"
+      "Price per ride agreed in writing in advance",
+      "We track your flight status and adjust the pick-up time",
+      "Pick-up at your address — no need to walk to a taxi rank",
+      "Pay per ride or on one consolidated monthly invoice",
+      "No annual contract and no prepayment"
     ],
     "mTblHead": [
-      "Per month: 8 Schiphol rides",
+      "For regular Schiphol rides",
       "Book separately",
-      "T4XI Business"
+      "Airport Membership"
     ],
     "mTblRows": [
       [
-        "Fixed monthly price",
-        "✕",
-        "✓"
+        "Price per ride",
+        "Fixed price in advance",
+        "The same fixed price, agreed in writing"
       ],
       [
-        "Price fixed in advance",
-        "Per ride again",
-        "Yes"
+        "Requesting",
+        "Again for every ride",
+        "Arranged once"
       ],
       [
-        "Indicative separate cost (8 × €79)",
-        "± €632",
-        "€549"
+        "Invoice",
+        "Per ride",
+        "Per ride or consolidated"
       ],
       [
-        "Advantage per month",
+        "Point of contact",
         "—",
-        "± €83 + priority"
+        "One dedicated point of contact"
       ]
     ],
     "zEyebrow": "Business",
-    "zKop1": "Ride credits for",
-    "zKop2": "your whole team",
-    "zIntro": "Buy a block of ride credits for your company. Employees book their own ride through T4XI — you receive one clear invoice per month. No expense claims, no receipts, no hassle.",
+    "zKop1": "One arrangement for",
+    "zKop2": "your team's travel",
+    "zIntro": "Together with you we draw up a travel plan: which routes, how many rides per month and who travels. You receive a quotation with the fixed price per ride, one point of contact and an invoice in your company's name — per ride or as a consolidated invoice. No expense claims, no loose receipts.",
     "zTiers": [
       {
         "name": "Starter",
-        "price": "€499",
-        "per": " incl.",
-        "desc": "10 rides · 1 traveller"
+        "price": "On quotation",
+        "per": "",
+        "desc": "Up to about 10 rides per month · One contact person"
       },
       {
         "name": "Team",
-        "price": "€899",
-        "per": " incl.",
-        "desc": "20 rides · up to 5 travellers, €45/ride"
+        "price": "On quotation",
+        "per": "",
+        "desc": "Around 20 rides per month · Several travellers via one contact person"
       },
       {
         "name": "Corporate",
-        "price": "€1,599",
-        "per": " incl.",
-        "desc": "40 rides · any number of travellers, €40/ride"
+        "price": "Custom",
+        "per": "",
+        "desc": "From 40 rides per month · Arrangements per route and consolidated invoice"
       }
     ],
     "zPerks": [
-      "One monthly invoice in your company's name — VAT-friendly",
-      "Multiple employees travel on the same ride credits",
-      "Ride overview per employee with the monthly invoice",
-      "Credits valid for 6 months",
-      "Priority when we plan your rides"
+      "Invoice in your company's name with VAT breakdown, per ride or consolidated",
+      "Several travellers, arranged via one contact person",
+      "Overview of completed rides with the consolidated invoice",
+      "Fixed price per ride in advance — no new quotation per ride",
+      "A trusted driver wherever possible"
     ],
     "zIdeaal": "Ideal for",
     "zTags": [
@@ -503,7 +509,7 @@
       "Monthly invoice or per ride — your choice",
       "Also for late arrivals and early flights, planned in advance",
       "A dedicated driver for your hotel is possible",
-      "Monthly reporting for your administration"
+      "Ride overview with the monthly invoice"
     ],
     "hHoe": "How it works",
     "hSteps": [
@@ -512,7 +518,7 @@
       "The guest receives a confirmation + the driver's name",
       "You receive one monthly invoice for your administration"
     ],
-    "eEyebrow": "Event Shuttles",
+    "eEyebrow": "Events",
     "eKop1": "One point of contact",
     "eKop2": "for your entire event",
     "eIntro": "From weddings to corporate events — T4XI arranges the transport. You have one point of contact, one invoice and the certainty that your guests arrive on time.",
@@ -525,13 +531,13 @@
           "A dedicated driver for the couple",
           "Patient waiting time for photography"
         ],
-        "price": "From €299 per day"
+        "price": "On request"
       },
       {
         "name": "Corporate event",
         "desc": "Multiple rides for management, speakers or VIP guests. We coordinate the planning — you focus on the event.",
         "details": [
-          "Multiple rides at once possible",
+          "Several rides can be scheduled back to back",
           "One invoice afterwards",
           "Ride schedule shared with the organiser in advance"
         ],
@@ -565,12 +571,12 @@
           "Up to 4 passengers",
           "All-in day rate"
         ],
-        "price": "From €349 all-in"
+        "price": "On request"
       }
     ],
     "formMembership": {
       "title": "Request membership",
-      "intro": "Choose your package and we'll be in touch within 24 hours.",
+      "intro": "Tell us your regular route and how often you fly. We'll be in touch within 24 hours with a quotation for the price per ride.",
       "cta": "Request membership",
       "note": "No annual contract. Cancel anytime.",
       "naam": "Name",
@@ -589,14 +595,14 @@
       ],
       "pakket": "Package preference",
       "pakketOpts": [
-        "Frequent — €279/month (4 rides)",
-        "Business — €549/month (8 rides)",
+        "Frequent — a few rides per month",
+        "Business — several rides per month",
         "First Class — custom"
       ],
       "mailSubject": "Airport Membership request"
     },
     "formZakelijk": {
-      "title": "Request a ride pass",
+      "title": "Request a business travel plan",
       "intro": "For businesses, with an invoice in your company name and your VAT number included.",
       "cta": "Request a quote",
       "contact": "Contact person",
@@ -617,14 +623,14 @@
       ],
       "pakket": "Package preference",
       "pakketOpts": [
-        "Starter — €499 (10 rides)",
-        "Team — €899 (20 rides)",
-        "Corporate — €1,599 (40 rides)",
+        "Starter — up to about 10 rides per month",
+        "Team — around 20 rides per month",
+        "Corporate — from 40 rides per month",
         "Custom — I'd like a tailored quote"
       ],
       "route": "Usual route",
       "routePl": "E.g. Amsterdam/Almere → Schiphol",
-      "mailSubject": "Business ride pass — quote request"
+      "mailSubject": "Business travel plan — quote request"
     },
     "formHotel": {
       "title": "Discuss a partnership",
@@ -815,21 +821,21 @@
     "kop2": "business clients",
     "intro": "From monthly contracts to one-off boardroom rides. T4XI offers companies a reliable, representative mobility solution with everything taken care of.",
     "p1Titel": "Invoiced billing",
-    "p1Sub": "One monthly invoice, no expense-claim hassle",
-    "p2Titel": "Dedicated driver",
-    "p2Sub": "Your team knows their driver personally",
+    "p1Sub": "Invoice per ride or one consolidated monthly invoice",
+    "p2Titel": "Trusted driver",
+    "p2Sub": "Wherever possible, the same driver for your team",
     "p3Titel": "Monthly rides",
-    "p3Sub": "Volume discount from 10 rides per month",
+    "p3Sub": "Fixed price per ride, set in one arrangement",
     "p4Titel": "Business account",
     "p4Sub": "Ride overview and direct contact",
     "contactCta": "Get in touch",
     "accountKop": "Business account",
-    "f1": "Monthly invoice",
-    "f2": "Dedicated driver",
+    "f1": "Consolidated invoice by arrangement",
+    "f2": "Trusted driver wherever possible",
     "f3": "Ride logging & overview",
     "f4": "Priority in planning and support",
-    "f5": "Volume discount",
-    "f6": "Unlimited rides",
+    "f5": "Fixed price per ride in advance",
+    "f6": "One dedicated point of contact",
     "vertrouwen": "One point of contact, clear journey agreements and straightforward monthly invoicing.",
     "aanvragen": "Request a business account"
   },
@@ -1369,7 +1375,7 @@
     "partnerTitle": "Become a partner",
     "partnerDesc": "Become a T4XI driver partner. Choose a transparent plan with 5–20% ride commission, onboarding within 5 working days and weekly payouts. Start from €0 per month.",
     "productenTitle": "Mobility products",
-    "productenDesc": "Airport memberships, business ride passes, hotel contracts and event shuttles. Fixed mobility with predictable costs.",
+    "productenDesc": "Airport Membership, business travel plan, hotel contract and event transport. A fixed price per ride, known in advance.",
     "contactTitle": "Contact",
     "contactDesc": "Get in touch with T4XI: call, email or WhatsApp. Bookable online at any time, for rides in Amsterdam, Rotterdam, Almere and The Hague.",
     "businessTitle": "Business transport for companies",
