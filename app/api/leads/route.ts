@@ -12,6 +12,11 @@ import { normalizeLocale } from "@/lib/i18n/locale";
 import {
   BUSINESS_CONTACT_TOPICS,
   PRIVATE_CONTACT_TOPICS,
+  QUALIFICATION_LIMITS,
+  SERVICE_TYPES,
+  showsExtendedDetails,
+  showsServiceType,
+  showsTripDetails,
 } from "@/lib/contact/prefill";
 
 export const runtime = "nodejs";
@@ -31,6 +36,28 @@ const CONTACT_TOPIC_LABELS: Readonly<Record<string, string>> = {
   businessEvent: "Bedrijfsevenement of groepsvervoer",
   businessOther: "Andere zakelijke vraag",
 };
+
+const SERVICE_TYPE_LABELS: Readonly<Record<string, string>> = {
+  transfer: "Enkele rit of retour",
+  dayTrip: "Dagtocht",
+  hourly: "Chauffeur per uur",
+  group: "Groepsvervoer",
+  multiDay: "Meerdaags",
+  wedding: "Bruiloft of bijzondere gelegenheid",
+  other: "Anders",
+};
+
+/**
+ * Optioneel geheel getal binnen grenzen. `undefined` als het veld leeg is,
+ * `null` als het ongeldig is — dan weigert de route de aanvraag.
+ */
+function optionalInt(value: unknown, min: number, max: number): number | undefined | null {
+  if (value === undefined || value === null || value === "") return undefined;
+  const text = typeof value === "number" ? String(value) : typeof value === "string" ? value.trim() : "";
+  if (!/^\d{1,6}$/.test(text)) return null;
+  const n = Number(text);
+  return n >= min && n <= max ? n : null;
+}
 
 function json(status: number, payload: Record<string, unknown>, extraHeaders?: Record<string, string>) {
   return NextResponse.json(payload, {
@@ -144,8 +171,38 @@ export async function POST(request: Request) {
         ? [{ label: "Bedrijfsnaam", value: companyRaw }]
         : []),
       { label: "Onderwerp", value: CONTACT_TOPIC_LABELS[topic] ?? topic },
-      { label: "Vraag", value: messageRaw },
     ];
+
+    // Kwalificatievragen: optioneel en contextafhankelijk. Alleen velden die bij
+    // het gekozen onderwerp en de gekozen dienst horen, komen in de aanvraag;
+    // een ongeldige waarde weigert de aanvraag, net als de overige velden.
+    const L = QUALIFICATION_LIMITS;
+    const passengers = optionalInt(body.passengers, L.passengers.min, L.passengers.max);
+    const days = optionalInt(body.days, L.days.min, L.days.max);
+    const hoursPerDay = optionalInt(body.hoursPerDay, L.hoursPerDay.min, L.hoursPerDay.max);
+    const budget = optionalInt(body.budget, L.budget.min, L.budget.max);
+    const periodRaw = typeof body.period === "string" ? body.period.trim() : "";
+    const serviceType = clean(body.serviceType, 30);
+    if (
+      passengers === null || days === null || hoursPerDay === null || budget === null ||
+      periodRaw.length > L.period.max ||
+      (serviceType !== "" && !(SERVICE_TYPES as readonly string[]).includes(serviceType))
+    ) {
+      return json(400, { ok: false, error: "invalid_contact_details" });
+    }
+    if (showsTripDetails(topic)) {
+      if (passengers !== undefined) fields.push({ label: "Aantal reizigers", value: String(passengers) });
+      if (periodRaw) fields.push({ label: "Datum of periode", value: periodRaw });
+    }
+    if (showsServiceType(topic) && serviceType) {
+      fields.push({ label: "Soort dienst", value: SERVICE_TYPE_LABELS[serviceType] ?? serviceType });
+    }
+    if (showsExtendedDetails(topic, serviceType)) {
+      if (days !== undefined) fields.push({ label: "Aantal dagen", value: String(days) });
+      if (hoursPerDay !== undefined) fields.push({ label: "Uren per dag", value: String(hoursPerDay) });
+      if (budget !== undefined) fields.push({ label: "Indicatief totaalbudget", value: `€ ${budget}` });
+    }
+    fields.push({ label: "Vraag", value: messageRaw });
   }
 
   const leadId = crypto.randomUUID();

@@ -84,7 +84,7 @@ export const STEDEN: Stad[] = [
     citySlug: "almere",
     intro:
       "Almere is de grootste stad van Flevoland en ligt via de A6 en A9 op ongeveer drie " +
-      "kwartier van Schiphol. T4XI rijdt er 24/7 met een vaste prijs per stadsdeel — u weet " +
+      "kwartier van Schiphol. T4XI rijdt er met een vaste prijs per stadsdeel — u weet " +
       "vooraf precies wat de rit kost, zonder taxameter of onverwachte prijsstijgingen.",
     vertrekpunten: [
       "Almere Stad Centrum", "Almere Haven", "Almere Buiten", "Almere Poort",
@@ -95,8 +95,8 @@ export const STEDEN: Stad[] = [
       {
         q: "Hoe laat vertrekt T4XI vanuit Almere naar Schiphol?",
         a:
-          "T4XI rijdt 24 uur per dag. Of uw vlucht nu om 05.00 of om 23.00 uur vertrekt, " +
-          "we rijden dag en nacht. Boek bij voorkeur minimaal twee uur van tevoren, zodat " +
+          "U boekt altijd online, ook voor nachtritten. Of uw vlucht nu om 05.00 of om 23.00 uur " +
+          "vertrekt: boek bij voorkeur minimaal twee uur van tevoren, zodat " +
           "we de rit goed kunnen inplannen.",
       },
       VLUCHT_FAQ,
@@ -111,7 +111,7 @@ export const STEDEN: Stad[] = [
     ],
     metaDescription:
       "Taxi van Almere naar Schiphol met een vaste prijs vooraf per stadsdeel. T4XI rijdt " +
-      "24/7 met een premium voertuigklasse. Geen taxameter of onverwachte prijsstijgingen.",
+      "met een premium voertuigklasse. Geen taxameter of onverwachte prijsstijgingen.",
   },
   {
     slug: "taxi-amsterdam-schiphol",
@@ -119,7 +119,7 @@ export const STEDEN: Stad[] = [
     citySlug: "amsterdam",
     intro:
       "Amsterdam ligt via de A10 en A4 op twintig tot vijfendertig minuten van Schiphol " +
-      "Airport. T4XI rijdt er 24/7 met een vaste prijs per stadsdeel, zodat u vooraf weet " +
+      "Airport. T4XI rijdt er met een vaste prijs per stadsdeel, zodat u vooraf weet " +
       "wat de rit kost — ongeacht het verkeer.",
     vertrekpunten: [
       "Amsterdam Centrum", "Zuidas", "Amsterdam Oost", "Amsterdam Noord",
@@ -152,14 +152,14 @@ export const STEDEN: Stad[] = [
     ],
     metaDescription:
       "Taxi van Amsterdam naar Schiphol met een vaste prijs vooraf per stadsdeel. T4XI rijdt " +
-      "24/7 vanuit Centrum, Zuidas, Noord en Oost. Tesla Model Y en Lynk & Co 01.",
+      "vanuit Centrum, Zuidas, Noord en Oost. Tesla Model Y en Lynk & Co 01.",
   },
   {
     slug: "taxi-rotterdam-schiphol",
     naam: "Rotterdam",
     citySlug: "rotterdam",
     intro:
-      "Rotterdam ligt via de A4 en A13 op ongeveer een uur van Schiphol. T4XI rijdt er 24/7 " +
+      "Rotterdam ligt via de A4 en A13 op ongeveer een uur van Schiphol. T4XI rijdt er " +
       "met een vaste prijs per wijk — u weet vooraf wat de rit kost, ook bij avondspits of " +
       "een vroege ochtendvlucht.",
     vertrekpunten: [
@@ -184,7 +184,7 @@ export const STEDEN: Stad[] = [
       },
     ],
     metaDescription:
-      "Taxi van Rotterdam naar Schiphol met een vaste prijs vooraf per wijk. T4XI rijdt 24/7 " +
+      "Taxi van Rotterdam naar Schiphol met een vaste prijs vooraf per wijk. T4XI rijdt " +
       "vanuit Centrum, Kralingen, Hillegersberg en Blijdorp. Geen taxameter.",
   },
   {
@@ -192,7 +192,7 @@ export const STEDEN: Stad[] = [
     naam: "Den Haag",
     citySlug: "den-haag",
     intro:
-      "Den Haag ligt via de A4 op drie kwartier van Schiphol. T4XI rijdt er 24/7 met een " +
+      "Den Haag ligt via de A4 op drie kwartier van Schiphol. T4XI rijdt er met een " +
       "vaste prijs per wijk, van Scheveningen tot Ypenburg — vooraf bekend en inclusief btw.",
     vertrekpunten: [
       "Den Haag Centrum", "Scheveningen", "Benoordenhout",
@@ -216,7 +216,7 @@ export const STEDEN: Stad[] = [
       },
     ],
     metaDescription:
-      "Taxi van Den Haag naar Schiphol met een vaste prijs vooraf per wijk. T4XI rijdt 24/7 " +
+      "Taxi van Den Haag naar Schiphol met een vaste prijs vooraf per wijk. T4XI rijdt " +
       "vanuit Centrum, Scheveningen, Benoordenhout en Ypenburg. Geen taxameter.",
   },
   {
@@ -225,7 +225,7 @@ export const STEDEN: Stad[] = [
     citySlug: "utrecht",
     intro:
       "Utrecht ligt via de A2 en A9 op drie kwartier tot een uur van Schiphol. T4XI rijdt er " +
-      "24/7 met een vaste prijs per stadsdeel — van Leidsche Rijn tot het Utrecht Science " +
+      "met een vaste prijs per stadsdeel — van Leidsche Rijn tot het Utrecht Science " +
       "Park, vooraf bekend en inclusief btw.",
     vertrekpunten: ["Utrecht Centrum", "Leidsche Rijn", "De Uithof / Utrecht Science Park"],
     faq: [
@@ -247,7 +247,7 @@ export const STEDEN: Stad[] = [
     ],
     metaDescription:
       "Taxi van Utrecht naar Schiphol met een vaste prijs vooraf per stadsdeel. T4XI rijdt " +
-      "24/7 vanuit Centrum, Leidsche Rijn en Utrecht Science Park. Geen taxameter.",
+      "vanuit Centrum, Leidsche Rijn en Utrecht Science Park. Geen taxameter.",
   },
   {
     slug: "taxi-spijkenisse-schiphol",
@@ -260,7 +260,7 @@ export const STEDEN: Stad[] = [
     // pagina kan waarmaken.
     intro:
       "Spijkenisse ligt op Voorne-Putten en is via de A15 en A4 in ongeveer een uur verbonden " +
-      "met Schiphol. T4XI rijdt er 24/7 met een vaste prijs die vooraf op uw ophaaladres wordt " +
+      "met Schiphol. T4XI rijdt er met een vaste prijs die vooraf op uw ophaaladres wordt " +
       "berekend — u weet wat de rit kost voordat u boekt, zonder taxameter of onverwachte " +
       "prijsstijgingen.",
     vertrekpunten: [
@@ -287,7 +287,7 @@ export const STEDEN: Stad[] = [
     ],
     metaDescription:
       "Taxi van Spijkenisse naar Schiphol met een vaste prijs vooraf, berekend op uw " +
-      "ophaaladres. T4XI rijdt 24/7 op Voorne-Putten. Geen taxameter of onverwachte " +
+      "ophaaladres. T4XI rijdt op Voorne-Putten. Geen taxameter of onverwachte " +
       "prijsstijgingen.",
   },
 ];
@@ -305,7 +305,7 @@ const ENGLISH_CITY_CONTENT: Readonly<Record<string, TranslatedStadContent>> = {
     metaTitle: "Private taxi from Almere to Schiphol — fixed fare",
     metaDescription:
       "Book a private taxi from Almere to Schiphol with a fixed fare confirmed in advance. " +
-      "Door-to-door airport travel, available 24/7 across Almere's districts.",
+      "Door-to-door airport travel, bookable online at any time across Almere's districts.",
     intro:
       "Travel from Almere to Amsterdam Airport Schiphol in quiet, private comfort. We collect " +
       "you at your door, confirm the fare before you book and plan the journey around your " +
@@ -329,7 +329,7 @@ const ENGLISH_CITY_CONTENT: Readonly<Record<string, TranslatedStadContent>> = {
       {
         q: "When can T4XI collect me in Almere?",
         a:
-          "T4XI operates day and night, including for early departures and late arrivals. We " +
+          "You can book online at any time, including for early departures and late arrivals. We " +
           "recommend booking at least two hours ahead so the journey can be planned with care.",
       },
       {
@@ -412,7 +412,7 @@ const ENGLISH_CITY_CONTENT: Readonly<Record<string, TranslatedStadContent>> = {
     metaTitle: "Private taxi from Rotterdam to Schiphol — fixed fare",
     metaDescription:
       "Book a private taxi from Rotterdam to Schiphol with a fixed fare confirmed in advance. " +
-      "Door-to-door airport transfers, available 24/7 across Rotterdam.",
+      "Door-to-door airport transfers, bookable online at any time across Rotterdam.",
     intro:
       "Settle in for a private, carefully planned journey from Rotterdam to Schiphol. We collect " +
       "you at your address, confirm the fare before departure and allow for the conditions on " +
@@ -554,7 +554,7 @@ const ENGLISH_CITY_CONTENT: Readonly<Record<string, TranslatedStadContent>> = {
     metaTitle: "Private taxi from Spijkenisse to Schiphol — fixed fare",
     metaDescription:
       "Book a private taxi from Spijkenisse to Schiphol with a fixed fare confirmed in advance. " +
-      "Door-to-door airport travel across Voorne-Putten, available 24/7.",
+      "Door-to-door airport travel across Voorne-Putten, bookable online at any time.",
     intro:
       "Travel from Spijkenisse to Amsterdam Airport Schiphol in quiet, private comfort. We collect " +
       "you at your door on Voorne-Putten, confirm the fare before you book and plan the journey " +

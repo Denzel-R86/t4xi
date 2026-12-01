@@ -8,8 +8,14 @@ import { BEDRIJF } from "@/lib/legal";
 import {
   BUSINESS_CONTACT_TOPICS,
   PRIVATE_CONTACT_TOPICS,
+  QUALIFICATION_LIMITS,
+  SERVICE_TYPES,
+  showsExtendedDetails,
+  showsServiceType,
+  showsTripDetails,
   type ContactAudience,
   type ContactTopic,
+  type ServiceType,
 } from "@/lib/contact/prefill";
 import { track } from "@/lib/analytics";
 
@@ -65,11 +71,15 @@ export default function ContactLeadForm({
   const locale = useLocale();
   const [audience, setAudience] = useState<ContactAudience>(initialAudience);
   const [topic, setTopic] = useState<ContactTopic>(initialTopic);
+  const [serviceType, setServiceType] = useState<ServiceType | "">("");
   const [state, setState] = useState<SubmitState>("idle");
 
   const topicKeys = audience === "business"
     ? BUSINESS_CONTACT_TOPICS
     : PRIVATE_CONTACT_TOPICS;
+  const tripDetails = showsTripDetails(topic);
+  const askServiceType = showsServiceType(topic);
+  const extendedDetails = showsExtendedDetails(topic, serviceType);
   const fallbackSubject = audience === "business" ? t("businessMailSubject") : t("privateMailSubject");
 
   return (
@@ -126,6 +136,22 @@ export default function ContactLeadForm({
               ...(audience === "business"
                 ? [{ label: t("companyLabel"), value: String(values.get("company") ?? "") }]
                 : []),
+              ...(tripDetails
+                ? [
+                    { label: t("passengersLabel"), value: String(values.get("passengers") ?? "") },
+                    { label: t("periodLabel"), value: String(values.get("period") ?? "") },
+                  ]
+                : []),
+              ...(askServiceType && serviceType
+                ? [{ label: t("serviceTypeLabel"), value: t(`serviceTypes.${serviceType}`) }]
+                : []),
+              ...(extendedDetails
+                ? [
+                    { label: t("daysLabel"), value: String(values.get("days") ?? "") },
+                    { label: t("hoursLabel"), value: String(values.get("hoursPerDay") ?? "") },
+                    { label: t("budgetLabel"), value: String(values.get("budget") ?? "") },
+                  ]
+                : []),
               { label: t("messageLabel"), value: String(values.get("message") ?? "") },
             ].filter((field) => field.value.trim() !== "");
 
@@ -144,6 +170,12 @@ export default function ContactLeadForm({
                   company: String(values.get("company") ?? ""),
                   topic,
                   message: String(values.get("message") ?? ""),
+                  passengers: tripDetails ? String(values.get("passengers") ?? "") : "",
+                  period: tripDetails ? String(values.get("period") ?? "") : "",
+                  serviceType: askServiceType ? serviceType : "",
+                  days: extendedDetails ? String(values.get("days") ?? "") : "",
+                  hoursPerDay: extendedDetails ? String(values.get("hoursPerDay") ?? "") : "",
+                  budget: extendedDetails ? String(values.get("budget") ?? "") : "",
                   website: String(values.get("website") ?? ""),
                   fields,
                 }),
@@ -155,6 +187,7 @@ export default function ContactLeadForm({
               form.reset();
               setAudience("private");
               setTopic("");
+              setServiceType("");
               setState("success");
             } catch {
               setState("error");
@@ -263,7 +296,10 @@ export default function ContactLeadForm({
                 id="contact-topic"
                 name="topic"
                 value={topic}
-                onChange={(event) => setTopic(event.target.value as ContactTopic)}
+                onChange={(event) => {
+                  setTopic(event.target.value as ContactTopic);
+                  setServiceType("");
+                }}
                 required
                 data-contact-field
                 className={inputClassName}
@@ -272,6 +308,95 @@ export default function ContactLeadForm({
                 {topicKeys.map((key) => <option key={key} value={key}>{t(`topics.${key}`)}</option>)}
               </select>
             </div>
+            {tripDetails && (
+              <>
+                <div>
+                  <label htmlFor="contact-passengers" className={labelClassName}>{t("passengersLabel")}</label>
+                  <input
+                    id="contact-passengers"
+                    name="passengers"
+                    type="number"
+                    inputMode="numeric"
+                    min={QUALIFICATION_LIMITS.passengers.min}
+                    max={QUALIFICATION_LIMITS.passengers.max}
+                    data-contact-field
+                    className={inputClassName}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-period" className={labelClassName}>{t("periodLabel")}</label>
+                  <input
+                    id="contact-period"
+                    name="period"
+                    maxLength={QUALIFICATION_LIMITS.period.max}
+                    placeholder={t("periodPlaceholder")}
+                    data-contact-field
+                    className={inputClassName}
+                  />
+                </div>
+              </>
+            )}
+            {askServiceType && (
+              <div className="sm:col-span-2">
+                <label htmlFor="contact-service-type" className={labelClassName}>{t("serviceTypeLabel")}</label>
+                <select
+                  id="contact-service-type"
+                  name="serviceType"
+                  value={serviceType}
+                  onChange={(event) => setServiceType(event.target.value as ServiceType | "")}
+                  data-contact-field
+                  className={inputClassName}
+                >
+                  <option value="">{t("serviceTypePlaceholder")}</option>
+                  {SERVICE_TYPES.map((key) => <option key={key} value={key}>{t(`serviceTypes.${key}`)}</option>)}
+                </select>
+              </div>
+            )}
+            {extendedDetails && (
+              <>
+                <div>
+                  <label htmlFor="contact-days" className={labelClassName}>{t("daysLabel")}</label>
+                  <input
+                    id="contact-days"
+                    name="days"
+                    type="number"
+                    inputMode="numeric"
+                    min={QUALIFICATION_LIMITS.days.min}
+                    max={QUALIFICATION_LIMITS.days.max}
+                    data-contact-field
+                    className={inputClassName}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-hours" className={labelClassName}>{t("hoursLabel")}</label>
+                  <input
+                    id="contact-hours"
+                    name="hoursPerDay"
+                    type="number"
+                    inputMode="numeric"
+                    min={QUALIFICATION_LIMITS.hoursPerDay.min}
+                    max={QUALIFICATION_LIMITS.hoursPerDay.max}
+                    data-contact-field
+                    className={inputClassName}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="contact-budget" className={labelClassName}>{t("budgetLabel")}</label>
+                  <input
+                    id="contact-budget"
+                    name="budget"
+                    type="number"
+                    inputMode="numeric"
+                    min={QUALIFICATION_LIMITS.budget.min}
+                    max={QUALIFICATION_LIMITS.budget.max}
+                    aria-describedby="contact-budget-hint"
+                    data-contact-field
+                    className={inputClassName}
+                  />
+                  <p id="contact-budget-hint" className="mt-1.5 text-xs text-secondary">{t("budgetHint")}</p>
+                </div>
+              </>
+            )}
             <div className="sm:col-span-2">
               <label htmlFor="contact-message" className={labelClassName}>{t("messageLabel")} *</label>
               <textarea
