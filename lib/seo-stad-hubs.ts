@@ -100,8 +100,8 @@ const NL_HUBS: StadHub[] = [
     routeSlug: "taxi-almere-schiphol",
     metaTitle: "Taxi Almere — vaste prijs vooraf, 24/7 reserveren",
     metaDescription:
-      "Taxi in Almere met een vaste prijs die u vooraf ziet. T4XI rijdt 24/7: " +
-      "luchthavenvervoer, zakelijk vervoer en dagtochten. Reserveer online.",
+      "Taxi in Almere met een vaste prijs die u vooraf ziet. Altijd online te boeken: " +
+      "luchthavenvervoer, zakelijk vervoer en dagtochten.",
     eyebrow: "Lokaal vervoer in Flevoland",
     intro:
       "T4XI heeft een vaste standplaats in Almere en rijdt er 24 uur per dag. Of het nu gaat om " +
@@ -172,7 +172,7 @@ const NL_HUBS: StadHub[] = [
     metaTitle: "Taxi Spijkenisse — vaste prijs, 24/7 reserveren",
     metaDescription:
       "Taxi in Spijkenisse met een vaste prijs, vooraf berekend op uw ophaaladres. " +
-      "T4XI rijdt 24/7 op Voorne-Putten. Reserveer online zonder taxameter.",
+      "T4XI rijdt op heel Voorne-Putten. Reserveer online zonder taxameter.",
     eyebrow: "Lokaal vervoer op Voorne-Putten",
     intro:
       "Spijkenisse is de tweede vaste standplaats van T4XI. Wij rijden er 24 uur per dag, met een " +
@@ -242,8 +242,8 @@ const EN_HUBS: StadHub[] = [
     routeSlug: "taxi-almere-schiphol",
     metaTitle: "Taxi Almere — fixed fare in advance, book 24/7",
     metaDescription:
-      "Taxi in Almere with a fixed fare you see before booking. T4XI operates 24/7: " +
-      "airport transfers, business travel and day trips. Book online.",
+      "Taxi in Almere with a fixed fare you see before booking. Bookable online at any time: " +
+      "airport transfers, business travel and day trips.",
     eyebrow: "Local transport in Flevoland",
     intro:
       "T4XI is based in Almere and operates 24 hours a day. Whether it is an early flight, a " +
@@ -313,7 +313,7 @@ const EN_HUBS: StadHub[] = [
     metaTitle: "Taxi Spijkenisse — fixed fare in advance, book 24/7",
     metaDescription:
       "Taxi in Spijkenisse with a fixed fare calculated on your pickup address. " +
-      "T4XI operates 24/7 across Voorne-Putten. Book online, no taximeter.",
+      "T4XI operates across Voorne-Putten. Book online, no taximeter.",
     eyebrow: "Local transport on Voorne-Putten",
     intro:
       "Spijkenisse is T4XI's second permanent base. We operate 24 hours a day, with a fixed fare " +
