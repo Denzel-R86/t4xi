@@ -45,3 +45,65 @@ export function contactPrefill(searchParams: {
     topic: allowedTopics.includes(requestedTopic) ? requestedTopic as ContactTopic : "",
   };
 }
+
+/**
+ * Kwalificatievragen, contextafhankelijk. Een luchthaventransfer vraagt alleen
+ * reizigers en datum; dagtochten, chauffeur per uur, groepen, meerdaagse ritten
+ * en bruiloften vragen ook dagen, uren per dag en een indicatief budget. Zo kan
+ * een aanvraag bij het eerste contact worden beoordeeld zonder heen-en-weer.
+ */
+export const TRIP_DETAIL_TOPICS: readonly ContactTopic[] = [
+  "privateRide",
+  "privateAirport",
+  "privateEvent",
+  "businessTransport",
+  "businessEvent",
+];
+
+export const SERVICE_TYPE_TOPICS: readonly ContactTopic[] = [
+  "privateRide",
+  "privateEvent",
+  "businessEvent",
+];
+
+export const SERVICE_TYPES = [
+  "transfer",
+  "dayTrip",
+  "hourly",
+  "group",
+  "multiDay",
+  "wedding",
+  "other",
+] as const;
+
+export type ServiceType = (typeof SERVICE_TYPES)[number];
+
+/** Diensttypen waarvoor duur, aantal dagen en budget de prijs bepalen. */
+export const EXTENDED_SERVICE_TYPES: readonly ServiceType[] = [
+  "dayTrip",
+  "hourly",
+  "group",
+  "multiDay",
+  "wedding",
+];
+
+export function showsTripDetails(topic: string): boolean {
+  return (TRIP_DETAIL_TOPICS as readonly string[]).includes(topic);
+}
+
+export function showsServiceType(topic: string): boolean {
+  return (SERVICE_TYPE_TOPICS as readonly string[]).includes(topic);
+}
+
+export function showsExtendedDetails(topic: string, serviceType: string): boolean {
+  return showsServiceType(topic) && (EXTENDED_SERVICE_TYPES as readonly string[]).includes(serviceType);
+}
+
+/** Grenzen die client en server delen. */
+export const QUALIFICATION_LIMITS = {
+  passengers: { min: 1, max: 50 },
+  days: { min: 1, max: 14 },
+  hoursPerDay: { min: 1, max: 16 },
+  budget: { min: 1, max: 100_000 },
+  period: { max: 80 },
+} as const;
