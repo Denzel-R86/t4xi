@@ -374,16 +374,16 @@
       "intro": "Van vaste Schipholritten tot zakelijk vervoer en events: heldere afspraken en een vaste prijs per rit, vooraf bekend.",
       "p1Naam": "Airport Membership",
       "p1Desc": "Uw vaste Schipholroute en de prijs per rit, vooraf schriftelijk vastgelegd.",
-      "p1Van": "Prijs op offerte",
-      "p2Naam": "Zakelijk vervoersplan",
-      "p2Desc": "Een vervoersplan op maat voor uw team, met één aanspreekpunt en een verzamelfactuur op afspraak.",
-      "p2Van": "Prijs op offerte",
+      "p1Van": "Vanaf €50 per rit",
+      "p2Naam": "Zakelijke rittenkaart",
+      "p2Desc": "Een vooraf afgesproken aantal ritten voor uw team, tegen de vaste prijs per route en op één verzamelfactuur.",
+      "p2Van": "Vanaf €50 per rit",
       "p3Naam": "Hotelcontract",
       "p3Desc": "Een representatieve transferpartner voor uw hotel en uw gasten.",
       "p3Van": "Offerte op maat",
       "p4Naam": "Events",
       "p4Desc": "Vervoer voor het bruidspaar, sprekers en gasten bij bruiloften, congressen en zakelijke events.",
-      "p4Van": "Op aanvraag",
+      "p4Van": "Vanaf €299 per dag",
       "alle": "Bekijk alle mobiliteitsproducten"
     },
     "heroKicker": "Meer dan een rit",
@@ -409,15 +409,15 @@
     "mTiers": [
       {
         "name": "Frequent",
-        "price": "Op offerte",
-        "per": "",
-        "desc": "Enkele vaste Schipholritten per maand · Uw route en prijs per rit vastgelegd"
+        "price": "Vanaf €50",
+        "per": "/rit",
+        "desc": "4 vaste Schipholritten per maand · Uw route en prijs per rit vastgelegd"
       },
       {
         "name": "Business",
-        "price": "Op offerte",
-        "per": "",
-        "desc": "Meerdere ritten per maand · Vaste adressen en vertrekregio"
+        "price": "Vanaf €50",
+        "per": "/rit",
+        "desc": "8 Schipholritten per maand · 2 vaste adressen, voorrang bij de planning"
       },
       {
         "name": "First Class",
@@ -461,27 +461,27 @@
       ]
     ],
     "zEyebrow": "Zakelijk",
-    "zKop1": "Eén afspraak voor",
+    "zKop1": "Een rittenkaart voor",
     "zKop2": "het vervoer van uw team",
-    "zIntro": "Wij stellen samen met u een vervoersplan op: welke routes, hoeveel ritten per maand en wie er reist. U ontvangt een offerte met de vaste prijs per rit, één aanspreekpunt en een factuur op bedrijfsnaam — per rit of als verzamelfactuur. Geen declaraties, geen losse bonnetjes.",
+    "zIntro": "Een rittenkaart voor uw bedrijf: een vooraf afgesproken aantal ritten tegen de vaste prijs per route. Wij plannen de ritten voor uw medewerkers en u ontvangt één verzamelfactuur per maand.",
     "zTiers": [
       {
         "name": "Starter",
-        "price": "Op offerte",
-        "per": "",
-        "desc": "Tot ongeveer 10 ritten per maand · Eén contactpersoon"
+        "price": "Vanaf €50",
+        "per": "/rit",
+        "desc": "10 ritten · Eén contactpersoon"
       },
       {
         "name": "Team",
-        "price": "Op offerte",
-        "per": "",
-        "desc": "Rond 20 ritten per maand · Meerdere reizigers via één contactpersoon"
+        "price": "Vanaf €50",
+        "per": "/rit",
+        "desc": "20 ritten · Meerdere reizigers via één contactpersoon"
       },
       {
         "name": "Corporate",
         "price": "Maatwerk",
         "per": "",
-        "desc": "Vanaf 40 ritten per maand · Afspraken per route en verzamelfactuur"
+        "desc": "Zakelijk vervoersplan · Vanaf 40 ritten per maand, afspraken per route en verzamelfactuur"
       }
     ],
     "zPerks": [

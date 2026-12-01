@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 // Bewaakt de commerciële claimcorrectie van /producten en de zakelijke blokken.
-// Zakelijke proposities (Airport Membership, zakelijk vervoersplan, hotel, events)
-// blijven bestaan, maar worden op offertebasis aangeboden: geen universele
-// pakketprijzen, geen voordeelclaim tegen een referentieprijs die niet in het
-// eigen tarief bestaat, en geen beloften over functionaliteit die er niet is.
+// De proposities (Airport Membership, zakelijke rittenkaart, zakelijk
+// vervoersplan, hotel, events) blijven bestaan. Prijzen worden per rit getoond,
+// afgeleid van de vaste routeprijs: geen bundel- of maandprijzen die niet uit
+// het eigen tarief volgen, geen voordeelclaim tegen een referentieprijs, en
+// geen beloften over functionaliteit die er niet is (ritcredits, doorrollen).
 
 const nl = JSON.parse(readFileSync("messages/nl.json", "utf8"));
 const en = JSON.parse(readFileSync("messages/en.json", "utf8"));
@@ -28,14 +29,28 @@ const locales = [
   ["en", en],
 ] as const;
 
-test("producten: geen pakketprijzen — bedragen alleen bij events, in afwachting van een eigenaarsbesluit", () => {
-  // Zakelijke proposities staan op offerte. De event- en dagtochtprijzen blijven
-  // ongewijzigd tot de eigenaar over de Keukenhof-prijs heeft besloten; elk
-  // ander bedrag op /producten is een regressie.
+// Toegestane bedragen op /producten: vanafprijzen PER RIT (afgeleid van de
+// goedkoopste vaste routeprijs), en de bestaande event- en dagtochtprijzen die
+// ongewijzigd blijven tot het eigenaarsbesluit over de Keukenhof-prijs.
+const ALLOWED_PRICE_PATHS = [
+  /^producten\.events\[\d+\]\.price$/,
+  /^producten\.teaser\.p4Van$/,
+  /^producten\.teaser\.p[12]Van$/,
+  /^producten\.[mz]Tiers\[\d+\]\.price$/,
+];
+
+test("producten: alleen vanafprijzen per rit en de bestaande eventprijzen, geen bundel- of maandprijzen", () => {
   for (const [locale, messages] of locales) {
     for (const [path, text] of strings(messages.producten, "producten")) {
       if (!text.includes("€")) continue;
-      assert.match(path, /^producten\.events\[\d+\]\.price$/, `${locale}: bedrag op ${path}: "${text}"`);
+      assert.ok(ALLOWED_PRICE_PATHS.some((re) => re.test(path)), `${locale}: bedrag op ${path}: "${text}"`);
+      if (/^producten\.(teaser\.p[12]Van|[mz]Tiers)/.test(path)) {
+        // Een prijs per rit, nooit een bundelprijs voor N ritten of een maandbedrag.
+        assert.match(text, /^(Vanaf|From) €50( per (rit|ride))?$/, `${locale}: ${path}: "${text}"`);
+      }
+    }
+    for (const tier of [...messages.producten.mTiers, ...messages.producten.zTiers]) {
+      if (String(tier.price).includes("€")) assert.match(tier.per, /^\/(rit|ride)$/, `${locale}: ${tier.name}`);
     }
   }
 });
@@ -47,7 +62,7 @@ test("producten en zakelijk: geen pakketprijzen, ritcredits, volumekorting of on
     ["volumekorting", /volumekorting|volume discount/i],
     ["onbeperkt", /onbeperkt|unlimited/i],
     ["shuttle", /shuttle/i],
-    ["rittenkaart", /rittenkaart|ride pass/i],
+    ["ritten die doorrollen", /rollen .*door|roll over/i],
   ];
   for (const [locale, messages] of locales) {
     const copy = [

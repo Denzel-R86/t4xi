@@ -374,16 +374,16 @@
       "intro": "From regular Schiphol transfers to business travel and events: clear arrangements and a fixed price per ride, known in advance.",
       "p1Naam": "Airport Membership",
       "p1Desc": "Your regular Schiphol route and the price per ride, agreed in writing in advance.",
-      "p1Van": "Price on quotation",
-      "p2Naam": "Business travel plan",
-      "p2Desc": "A travel plan tailored to your team, with one point of contact and a consolidated invoice by arrangement.",
-      "p2Van": "Price on quotation",
+      "p1Van": "From €50 per ride",
+      "p2Naam": "Business ride pass",
+      "p2Desc": "An agreed number of rides for your team, at the fixed price per route and on one consolidated invoice.",
+      "p2Van": "From €50 per ride",
       "p3Naam": "Hotel contract",
       "p3Desc": "A polished transfer partner for your hotel and your guests.",
       "p3Van": "Tailored quote",
       "p4Naam": "Events",
       "p4Desc": "Transport for the couple, speakers and guests at weddings, conferences and corporate events.",
-      "p4Van": "On request",
+      "p4Van": "From €299 per day",
       "alle": "Explore all mobility products"
     },
     "heroKicker": "More than a ride",
@@ -409,15 +409,15 @@
     "mTiers": [
       {
         "name": "Frequent",
-        "price": "On quotation",
-        "per": "",
-        "desc": "A few regular Schiphol rides per month · Your route and price per ride agreed"
+        "price": "From €50",
+        "per": "/ride",
+        "desc": "4 regular Schiphol rides per month · Your route and price per ride agreed"
       },
       {
         "name": "Business",
-        "price": "On quotation",
-        "per": "",
-        "desc": "Several rides per month · Fixed addresses and departure region"
+        "price": "From €50",
+        "per": "/ride",
+        "desc": "8 Schiphol rides per month · 2 fixed addresses, priority in scheduling"
       },
       {
         "name": "First Class",
@@ -461,27 +461,27 @@
       ]
     ],
     "zEyebrow": "Business",
-    "zKop1": "One arrangement for",
+    "zKop1": "A ride pass for",
     "zKop2": "your team's travel",
-    "zIntro": "Together with you we draw up a travel plan: which routes, how many rides per month and who travels. You receive a quotation with the fixed price per ride, one point of contact and an invoice in your company's name — per ride or as a consolidated invoice. No expense claims, no loose receipts.",
+    "zIntro": "A ride pass for your company: an agreed number of rides at the fixed price per route. We schedule the rides for your employees and you receive one consolidated invoice per month.",
     "zTiers": [
       {
         "name": "Starter",
-        "price": "On quotation",
-        "per": "",
-        "desc": "Up to about 10 rides per month · One contact person"
+        "price": "From €50",
+        "per": "/ride",
+        "desc": "10 rides · One point of contact"
       },
       {
         "name": "Team",
-        "price": "On quotation",
-        "per": "",
-        "desc": "Around 20 rides per month · Several travellers via one contact person"
+        "price": "From €50",
+        "per": "/ride",
+        "desc": "20 rides · Several travellers via one point of contact"
       },
       {
         "name": "Corporate",
         "price": "Custom",
         "per": "",
-        "desc": "From 40 rides per month · Arrangements per route and consolidated invoice"
+        "desc": "Business travel plan · From 40 rides per month, arrangements per route and consolidated invoice"
       }
     ],
     "zPerks": [
