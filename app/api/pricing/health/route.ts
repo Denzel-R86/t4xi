@@ -2,11 +2,18 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
+  HEALTH_QUERY_TIMEOUT_MS,
   HealthQueryTimeoutError,
   buildDistanceTariffHealthBody,
   collectDistanceTariffCounts,
   monitoringFailedBody,
 } from "@/lib/pricing/distance-tariff-health-query";
+import { safeErrorCode, withOneRetry } from "@/lib/pricing/health-retry";
+
+/** Wachttijd vóór de enige herhaling (overgenomen uit #113). */
+const RETRY_DELAY_MS = 300;
+/** Minimaal resterend budget waarbij een herhaling nog zin heeft. */
+const MIN_RETRY_BUDGET_MS = 1_000;
 
 /**
  * GET /api/pricing/health
@@ -65,19 +72,29 @@ export async function GET(request: Request) {
   }
 
   const now = new Date();
-  try {
-    const counts = await collectDistanceTariffCounts(supabase, now);
-    const body = buildDistanceTariffHealthBody(counts, now);
-    const health = body.health;
-    return NextResponse.json(body, {
-      status: health.status === "unhealthy" ? 503 : 200,
-      headers: { "cache-control": "no-store" },
-    });
-  } catch (e) {
-    const error = e instanceof HealthQueryTimeoutError ? "query_timeout" : "query_failed";
-    return NextResponse.json(monitoringFailedBody(error, now), {
-      status: 503,
-      headers: { "cache-control": "no-store" },
-    });
+  // Eén herhaling bij een databasefout (#113, 2026-12-01): Supabase weigert af en
+  // toe één van de gelijktijdige leesvragen met 401 PGRST303, wat vals alarm gaf.
+  // Beide pogingen delen samen HEALTH_QUERY_TIMEOUT_MS: de tweede krijgt alleen
+  // het resterende budget, en na een time-out wordt niet herhaald.
+  const startedAt = Date.now();
+  const remainingMs = () => HEALTH_QUERY_TIMEOUT_MS - (Date.now() - startedAt);
+  const result = await withOneRetry(
+    () => collectDistanceTariffCounts(supabase, now, Math.max(0, remainingMs())),
+    RETRY_DELAY_MS,
+    (error) =>
+      !(error instanceof HealthQueryTimeoutError) &&
+      remainingMs() - RETRY_DELAY_MS >= MIN_RETRY_BUDGET_MS
+  );
+  if (!result.ok) {
+    const error = result.error instanceof HealthQueryTimeoutError ? "query_timeout" : "query_failed";
+    return NextResponse.json(
+      { ...monitoringFailedBody(error, now), code: safeErrorCode(result.error), attempts: result.attempts },
+      { status: 503, headers: { "cache-control": "no-store" } }
+    );
   }
+  const body = { ...buildDistanceTariffHealthBody(result.value, now), attempts: result.attempts };
+  return NextResponse.json(body, {
+    status: body.health.status === "unhealthy" ? 503 : 200,
+    headers: { "cache-control": "no-store" },
+  });
 }

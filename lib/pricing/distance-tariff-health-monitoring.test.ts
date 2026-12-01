@@ -194,7 +194,7 @@ const query = readFileSync(new URL("./distance-tariff-health-query.ts", import.m
 const workflow = readFileSync(new URL("../../.github/workflows/pricing-health.yml", import.meta.url), "utf8");
 
 test("route: elke fout in de monitoring -> 503 met monitoringFailedBody", () => {
-  assert.match(route, /catch \(e\) \{[\s\S]*monitoringFailedBody\(error, now\)[\s\S]*status: 503/);
+  assert.match(route, /if \(!result\.ok\) \{[\s\S]*monitoringFailedBody\(error, now\)[\s\S]*status: 503/);
   assert.match(route, /monitoringFailedBody\("not_configured"/);
   assert.match(route, /monitoringFailedBody\("no_service_role_client"/);
 });
