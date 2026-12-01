@@ -1,6 +1,7 @@
 // SERVER-ONLY module: gebruikt de service-role client en mag nooit in een
 // client component worden geïmporteerd. (Idiomatische guard `import "server-only"`
 // kan later worden toegevoegd zodra het pakket als dependency wordt opgenomen.)
+import { marginShadowForLog } from "./margin-shadow";
 import {
   createPricingReadClient,
   createPricingLogClient,
@@ -2099,6 +2100,20 @@ export async function logQuote(
   // nooit voor bij een offer_on_request-uitkomst, dus `result.economicFloor`
   // is altijd de volledige, definitieve waarheid).
   const economicFloor = result.available ? result.economicFloor : null;
+  // marginShadow (fase 1, 2026-12) — rendementsbewaking in shadow. Alleen in de
+  // log, nooit in het antwoord aan de klant; uit zolang de server-only
+  // configuratie ontbreekt. Zie lib/pricing/margin-shadow.ts.
+  const marginShadow = marginShadowForLog(
+    result.available
+      ? {
+          priceCents: result.priceCents,
+          vatRate: result.vatRate,
+          distanceKm: result.distanceKm,
+          estimatedDurationMin: result.estimatedDurationMin,
+          returnApplied: result.returnApplied,
+        }
+      : null
+  );
   // `routingFailure` (2026-10-16) onder een eigen sleutel, net als
   // pickupApproach/economicFloor: bestaande queries op price_breakdown->>'...'
   // blijven ongemoeid. Dit is de DUURZAME vindplaats van fase, HTTP-status en
@@ -2108,13 +2123,14 @@ export async function logQuote(
   // zodat bestaande breakdown-vormen exact gelijk blijven. Zie infra-failure.ts.
   const infraFailure = result.available ? null : infraFailureFor(result);
   const breakdown: Json | null =
-    shadow || pickupApproach || economicFloor || routingFailure || infraFailure
+    shadow || pickupApproach || economicFloor || routingFailure || infraFailure || marginShadow
       ? ({
           ...(shadow as unknown as Record<string, Json>),
           pickupApproach: pickupApproach as unknown as Json,
           economicFloor: economicFloor as unknown as Json,
           routingFailure: routingFailure as unknown as Json,
           ...(infraFailure ? { infraFailure: infraFailure as unknown as Json } : {}),
+          ...(marginShadow ? { marginShadow: marginShadow as unknown as Json } : {}),
         } as Json)
       : null;
 
