@@ -28,12 +28,14 @@ const locales = [
   ["en", en],
 ] as const;
 
-test("producten: geen enkel bedrag — zakelijke proposities en dagtochten staan op offerte", () => {
-  // Ook de dagtochtprijs hoort hier niet: ADR-012 toont dat de Keukenhof-tocht van
-  // EUR 349 alleen als halve dag rendeert, terwijl het programma een volle dag beschrijft.
+test("producten: geen pakketprijzen — bedragen alleen bij events, in afwachting van een eigenaarsbesluit", () => {
+  // Zakelijke proposities staan op offerte. De event- en dagtochtprijzen blijven
+  // ongewijzigd tot de eigenaar over de Keukenhof-prijs heeft besloten; elk
+  // ander bedrag op /producten is een regressie.
   for (const [locale, messages] of locales) {
     for (const [path, text] of strings(messages.producten, "producten")) {
-      assert.doesNotMatch(text, /€/, `${locale}: bedrag op ${path}: "${text}"`);
+      if (!text.includes("€")) continue;
+      assert.match(path, /^producten\.events\[\d+\]\.price$/, `${locale}: bedrag op ${path}: "${text}"`);
     }
   }
 });
