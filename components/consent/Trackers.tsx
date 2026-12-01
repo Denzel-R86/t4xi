@@ -11,6 +11,7 @@ import {
   resolveGoogleTrackerActivation,
 } from "@/lib/consent/config";
 import { useConsent } from "@/components/consent/ConsentContext";
+import { classifyContactHref, track } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -98,6 +99,9 @@ export default function Trackers() {
   const ga4Initialized = useRef(false);
   const googleAdsInitialized = useRef(false);
   const lastGaPageView = useRef<string | null>(null);
+  // true direct na de eerste GA4-config: die config heeft de page_view van de
+  // huidige pagina al verstuurd, dus de eigen page_view voor die route vervalt.
+  const ga4ConfigCoversCurrentPage = useRef(false);
   const lastMetaPageView = useRef<string | null>(null);
   const activation = resolveGoogleTrackerActivation(
     { gaMeasurementId, googleAdsId },
@@ -119,25 +123,37 @@ export default function Trackers() {
       if (activation.loadGoogleTag) {
         if (!googleBootstrapped.current) {
           window.dataLayer = window.dataLayer || [];
-          window.gtag = (...args: unknown[]) => window.dataLayer?.push(args);
+          // gtag.js verwerkt UITSLUITEND entries die een `arguments`-object
+          // zijn (Google's eigen snippet: `dataLayer.push(arguments)`). Een
+          // rest-array wordt stil genegeerd: 0 hits naar GA4. Empirisch
+          // vastgesteld 2026-11-21. Daarom bewust geen arrow-functie.
+          window.gtag = function gtag() {
+            window.dataLayer?.push(arguments);
+          };
+          // Basic-mode: dit blok draait pas NÁ een expliciete keuze, dus de
+          // default IS die keuze. Eerder stond hier "default denied" gevolgd
+          // door een "update"; live (2026-11-21, G-V1SX1Q4HP7) ging de eerste
+          // page_view van iedere pagina dan uit met gcs=G100 (alleen default
+          // toegepast), ondanks toestemming. Latere wijzigingen, ook
+          // intrekking, lopen via `consent update` in het effect hieronder.
           window.gtag("consent", "default", {
-            analytics_storage: "denied",
-            ad_storage: "denied",
-            ad_user_data: "denied",
-            ad_personalization: "denied",
-          });
-          window.gtag("js", new Date());
-          window.gtag("consent", "update", {
             analytics_storage: statistics ? "granted" : "denied",
             ad_storage: marketing ? "granted" : "denied",
             ad_user_data: marketing ? "granted" : "denied",
             ad_personalization: marketing ? "granted" : "denied",
           });
+          window.gtag("js", new Date());
           googleBootstrapped.current = true;
         }
 
         if (activation.initializeGA4 && gaMeasurementId && !ga4Initialized.current) {
-          window.gtag?.("config", gaMeasurementId, { send_page_view: false });
+          // GA4 stuurt bij het initialiseren zelf een page_view voor de
+          // huidige pagina; live (2026-11-22) gebeurde dat zelfs met
+          // send_page_view:false, waardoor iedere paginalaad dubbel telde.
+          // Daarom expliciet aan, en slaat het route-effect hieronder de
+          // eerste page_view na deze config over.
+          window.gtag?.("config", gaMeasurementId, { send_page_view: true });
+          ga4ConfigCoversCurrentPage.current = true;
           ga4Initialized.current = true;
         }
         if (activation.initializeGA4 && gaMeasurementId) setGa4Ready(true);
@@ -189,6 +205,22 @@ export default function Trackers() {
     }
   }, [ready, hasChoice, statistics, marketing]);
 
+  // Funnelmeting (2026-11-22): klikken op WhatsApp-, bel- en reviewlinks,
+  // site-breed via één gedelegeerde listener in plaats van per component.
+  // track() handhaaft zelf de statistiektoestemming; alleen het linktype gaat
+  // mee, nooit het nummer of de URL.
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      const target = event.target as Element | null;
+      const link = target?.closest?.("a[href]");
+      if (!link) return;
+      const kind = classifyContactHref(link.getAttribute("href"));
+      if (kind) track(kind);
+    }
+    document.addEventListener("click", onClick, { capture: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
+
   // SPA-navigatie binnen de App Router ververst de pagina niet volledig, dus
   // page_view/PageView moeten na iedere route-wissel opnieuw worden gemeld.
   // De categorie-check hier is een tweede, eigen verdedigingslinie bovenop
@@ -202,6 +234,11 @@ export default function Trackers() {
       // Na intrekking mag opnieuw toestaan op dezelfde route één nieuwe
       // page_view opleveren; daarom wordt de deduplicatiesleutel gewist.
       lastGaPageView.current = null;
+    } else if (ga4ConfigCoversCurrentPage.current) {
+      // De page_view voor deze route is al door de GA4-config verstuurd.
+      // Alleen latere routewissels krijgen een eigen page_view.
+      ga4ConfigCoversCurrentPage.current = false;
+      lastGaPageView.current = page_path;
     } else if (lastGaPageView.current !== page_path && typeof window.gtag === "function") {
       window.gtag("event", "page_view", { page_path });
       lastGaPageView.current = page_path;
