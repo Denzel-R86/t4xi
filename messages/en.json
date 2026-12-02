@@ -374,10 +374,10 @@
       "intro": "From regular Schiphol transfers to business travel and events: clear arrangements and a fixed price per ride, known in advance.",
       "p1Naam": "Airport Membership",
       "p1Desc": "Your regular Schiphol route and the price per ride, agreed in writing in advance.",
-      "p1Van": "From €50 per ride",
+      "p1Van": "Fixed price per ride, per route",
       "p2Naam": "Business ride pass",
       "p2Desc": "An agreed number of rides for your team, at the fixed price per route and on one consolidated invoice.",
-      "p2Van": "From €50 per ride",
+      "p2Van": "Fixed price per ride, per route",
       "p3Naam": "Hotel contract",
       "p3Desc": "A polished transfer partner for your hotel and your guests.",
       "p3Van": "Tailored quote",
@@ -409,13 +409,13 @@
     "mTiers": [
       {
         "name": "Frequent",
-        "price": "From €50",
+        "price": "Route price",
         "per": "/ride",
         "desc": "4 regular Schiphol rides per month · Your route and price per ride agreed"
       },
       {
         "name": "Business",
-        "price": "From €50",
+        "price": "Route price",
         "per": "/ride",
         "desc": "8 Schiphol rides per month · 2 fixed addresses, priority in scheduling"
       },
@@ -467,13 +467,13 @@
     "zTiers": [
       {
         "name": "Starter",
-        "price": "From €50",
+        "price": "Route price",
         "per": "/ride",
         "desc": "10 rides · One point of contact"
       },
       {
         "name": "Team",
-        "price": "From €50",
+        "price": "Route price",
         "per": "/ride",
         "desc": "20 rides · Several travellers via one point of contact"
       },
@@ -484,6 +484,7 @@
         "desc": "Business travel plan · From 40 rides per month, arrangements per route and consolidated invoice"
       }
     ],
+    "routeVoorbeeld": "Example from the current rates: {route} €{price} per ride.",
     "zPerks": [
       "Invoice in your company's name with VAT breakdown, per ride or consolidated",
       "Several travellers, arranged via one contact person",

@@ -29,30 +29,27 @@ const locales = [
   ["en", en],
 ] as const;
 
-// Toegestane bedragen op /producten: vanafprijzen PER RIT (afgeleid van de
-// goedkoopste vaste routeprijs), en de bestaande event- en dagtochtprijzen die
-// ongewijzigd blijven tot het eigenaarsbesluit over de Keukenhof-prijs.
-const ALLOWED_PRICE_PATHS = [
-  /^producten\.events\[\d+\]\.price$/,
-  /^producten\.teaser\.p4Van$/,
-  /^producten\.teaser\.p[12]Van$/,
-  /^producten\.[mz]Tiers\[\d+\]\.price$/,
-];
-
-test("producten: alleen vanafprijzen per rit en de bestaande eventprijzen, geen bundel- of maandprijzen", () => {
+// Op /producten staan alleen de bestaande event- en dagtochtprijzen als vaste
+// tekst (in afwachting van een eigenaarsbesluit). Elke prijs per rit voor
+// membership en rittenkaart komt live uit loadRateCard(), nooit uit i18n.
+test("producten: geen hardgecodeerde prijs per rit, bundel- of maandprijs", () => {
   for (const [locale, messages] of locales) {
     for (const [path, text] of strings(messages.producten, "producten")) {
       if (!text.includes("€")) continue;
-      assert.ok(ALLOWED_PRICE_PATHS.some((re) => re.test(path)), `${locale}: bedrag op ${path}: "${text}"`);
-      if (/^producten\.(teaser\.p[12]Van|[mz]Tiers)/.test(path)) {
-        // Een prijs per rit, nooit een bundelprijs voor N ritten of een maandbedrag.
-        assert.match(text, /^(Vanaf|From) €50( per (rit|ride))?$/, `${locale}: ${path}: "${text}"`);
-      }
+      if (/^producten\.events\[\d+\]\.price$/.test(path) || path === "producten.teaser.p4Van") continue;
+      assert.equal(path, "producten.routeVoorbeeld", `${locale}: bedrag op ${path}: "${text}"`);
+      assert.doesNotMatch(text, /\d/, `${locale}: routeVoorbeeld bevat een vast getal`);
+      assert.match(text, /\{price\}/);
     }
     for (const tier of [...messages.producten.mTiers, ...messages.producten.zTiers]) {
-      if (String(tier.price).includes("€")) assert.match(tier.per, /^\/(rit|ride)$/, `${locale}: ${tier.name}`);
+      assert.doesNotMatch(String(tier.price), /\d/, `${locale}: vast bedrag in tier ${tier.name}`);
     }
   }
+});
+
+test("producten: het routevoorbeeld komt uit de live rate card", () => {
+  assert.match(productenSource, /loadRateCard\(\)/);
+  assert.match(productenSource, /findRouteExample\(/);
 });
 
 test("producten en zakelijk: geen pakketprijzen, ritcredits, volumekorting of onbeperkte ritten", () => {

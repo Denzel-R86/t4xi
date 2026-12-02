@@ -374,10 +374,10 @@
       "intro": "Van vaste Schipholritten tot zakelijk vervoer en events: heldere afspraken en een vaste prijs per rit, vooraf bekend.",
       "p1Naam": "Airport Membership",
       "p1Desc": "Uw vaste Schipholroute en de prijs per rit, vooraf schriftelijk vastgelegd.",
-      "p1Van": "Vanaf €50 per rit",
+      "p1Van": "Vaste prijs per rit, per route",
       "p2Naam": "Zakelijke rittenkaart",
       "p2Desc": "Een vooraf afgesproken aantal ritten voor uw team, tegen de vaste prijs per route en op één verzamelfactuur.",
-      "p2Van": "Vanaf €50 per rit",
+      "p2Van": "Vaste prijs per rit, per route",
       "p3Naam": "Hotelcontract",
       "p3Desc": "Een representatieve transferpartner voor uw hotel en uw gasten.",
       "p3Van": "Offerte op maat",
@@ -409,13 +409,13 @@
     "mTiers": [
       {
         "name": "Frequent",
-        "price": "Vanaf €50",
+        "price": "Routeprijs",
         "per": "/rit",
         "desc": "4 vaste Schipholritten per maand · Uw route en prijs per rit vastgelegd"
       },
       {
         "name": "Business",
-        "price": "Vanaf €50",
+        "price": "Routeprijs",
         "per": "/rit",
         "desc": "8 Schipholritten per maand · 2 vaste adressen, voorrang bij de planning"
       },
@@ -467,13 +467,13 @@
     "zTiers": [
       {
         "name": "Starter",
-        "price": "Vanaf €50",
+        "price": "Routeprijs",
         "per": "/rit",
         "desc": "10 ritten · Eén contactpersoon"
       },
       {
         "name": "Team",
-        "price": "Vanaf €50",
+        "price": "Routeprijs",
         "per": "/rit",
         "desc": "20 ritten · Meerdere reizigers via één contactpersoon"
       },
@@ -484,6 +484,7 @@
         "desc": "Zakelijk vervoersplan · Vanaf 40 ritten per maand, afspraken per route en verzamelfactuur"
       }
     ],
+    "routeVoorbeeld": "Voorbeeld uit het actuele tarief: {route} €{price} per rit.",
     "zPerks": [
       "Factuur op bedrijfsnaam met btw-specificatie, per rit of als verzamelfactuur",
       "Meerdere reizigers, geregeld via één contactpersoon",
