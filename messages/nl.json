@@ -383,7 +383,7 @@
       "p3Van": "Offerte op maat",
       "p4Naam": "Events",
       "p4Desc": "Vervoer voor het bruidspaar, sprekers en gasten bij bruiloften, congressen en zakelijke events.",
-      "p4Van": "Vanaf €299 per dag",
+      "p4Van": "Indicatie vanaf €319 (4 uur)",
       "alle": "Bekijk alle mobiliteitsproducten"
     },
     "heroKicker": "Meer dan een rit",
@@ -532,7 +532,7 @@
           "Vaste chauffeur voor bruidspaar",
           "Geduldige wachttijd voor fotografie"
         ],
-        "price": "Vanaf €299 per dag"
+        "price": "Indicatie vanaf €319 voor 4 uur · extra uur €71 · aanrit afhankelijk van ophaaladres"
       },
       {
         "name": "Bedrijfsevent",
@@ -542,7 +542,7 @@
           "Één factuur achteraf",
           "Ritplanning vooraf gedeeld met de organisator"
         ],
-        "price": "Op aanvraag — ritpakket"
+        "price": "Per rit volgens routeprijs, of per uur (indicatie €71/uur)"
       },
       {
         "name": "Congres en conferentie",
@@ -562,7 +562,7 @@
           "Discrete, stille service",
           "Wachten inbegrepen"
         ],
-        "price": "Op aanvraag"
+        "price": "Per uur, indicatie €71/uur · aanrit afhankelijk van ophaaladres"
       },
       {
         "name": "Toeristische dagtocht",
@@ -572,7 +572,7 @@
           "Max. 4 passagiers",
           "All-in dagtarief"
         ],
-        "price": "Vanaf €349 all-in"
+        "price": "Indicatie vanaf €449 retour (Keukenhof, 3 uur verblijf)"
       }
     ],
     "formMembership": {
@@ -1039,12 +1039,12 @@
     "passagiers": "1–4 passagiers",
     "details": "Details & programma",
     "aanvragen": "Dagtocht aanvragen",
-    "retourAuto": "retour, voor de gehele auto",
+    "retourAuto": "indicatie retour, hele auto, incl. {uren} uur verblijf",
     "opAanvraag": "Op aanvraag",
     "programma": "Indicatief dagprogramma",
     "programmaNa": "De volgorde en samenstelling stemmen wij met u af. De definitieve planning ontvangt u na bevestiging van uw reservering.",
-    "retourPrijs": "Retourprijs",
-    "heleAuto": "voor de gehele auto (max. 4 passagiers)",
+    "retourPrijs": "Prijsindicatie retour",
+    "heleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf · extra uur {extra} · definitieve prijs na bevestiging van datum en ophaaladres",
     "maatwerk": "planning en prijs stemmen wij op maat af",
     "sluiten": "Sluiten",
     "detailsBekijken": "Details bekijken"

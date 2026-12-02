@@ -29,14 +29,18 @@ const locales = [
   ["en", en],
 ] as const;
 
-// Op /producten staan alleen de bestaande event- en dagtochtprijzen als vaste
-// tekst (in afwachting van een eigenaarsbesluit). Elke prijs per rit voor
+// Op /producten staan event- en dagtochtbedragen alleen als prijsindicatie met
+// voorwaarden (herberekend 2026-12-02 vanuit de eigenaarsgrondslag). Elke prijs per rit voor
 // membership en rittenkaart komt live uit loadRateCard(), nooit uit i18n.
 test("producten: geen hardgecodeerde prijs per rit, bundel- of maandprijs", () => {
   for (const [locale, messages] of locales) {
     for (const [path, text] of strings(messages.producten, "producten")) {
       if (!text.includes("€")) continue;
-      if (/^producten\.events\[\d+\]\.price$/.test(path) || path === "producten.teaser.p4Van") continue;
+      if (/^producten\.events\[\d+\]\.price$/.test(path) || path === "producten.teaser.p4Van") {
+        // Event- en dagtochtbedragen zijn altijd een indicatie met voorwaarden.
+        assert.match(text, /Indicati|indicati/, `${locale}: ${path} is geen indicatie: "${text}"`);
+        continue;
+      }
       assert.equal(path, "producten.routeVoorbeeld", `${locale}: bedrag op ${path}: "${text}"`);
       assert.doesNotMatch(text, /\d/, `${locale}: routeVoorbeeld bevat een vast getal`);
       assert.match(text, /\{price\}/);
@@ -99,5 +103,24 @@ test("producten: de vergelijking met los boeken claimt geen prijsvoordeel", () =
     for (const text of rows) {
       assert.doesNotMatch(text, /\d/, `${locale}: getal in de vergelijkingstabel: "${text}"`);
     }
+  }
+});
+
+test("dagtochten: elke geprijsde route noemt de verblijfsduur waarop de indicatie is gebaseerd", async () => {
+  const { getRoutes } = await import("@/lib/dagtochten");
+  for (const route of getRoutes("nl")) {
+    if (route.onAanvraag || !route.price.includes("€")) continue;
+    assert.ok(typeof route.stayHours === "number" && route.stayHours > 0, route.slug);
+  }
+  for (const messages of [nl, en]) {
+    assert.match(messages.routes.heleAuto, /\{uren\}/);
+    assert.match(messages.routes.heleAuto, /\{extra\}/);
+  }
+});
+
+test("producten: geen oude onrendabele eventbedragen", () => {
+  for (const [locale, messages] of locales) {
+    const all = strings(messages.producten, "producten").map(([, t]) => t).join(" ");
+    assert.doesNotMatch(all, /€299 per dag|€349 all-in|€299 per day/, locale);
   }
 });

@@ -383,7 +383,7 @@
       "p3Van": "Tailored quote",
       "p4Naam": "Events",
       "p4Desc": "Transport for the couple, speakers and guests at weddings, conferences and corporate events.",
-      "p4Van": "From €299 per day",
+      "p4Van": "Indicative from €319 (4 hours)",
       "alle": "Explore all mobility products"
     },
     "heroKicker": "More than a ride",
@@ -532,7 +532,7 @@
           "A dedicated driver for the couple",
           "Patient waiting time for photography"
         ],
-        "price": "From €299 per day"
+        "price": "Indicative from €319 for 4 hours · extra hour €71 · approach depends on pick-up address"
       },
       {
         "name": "Corporate event",
@@ -542,7 +542,7 @@
           "One invoice afterwards",
           "Ride schedule shared with the organiser in advance"
         ],
-        "price": "On request — ride package"
+        "price": "Per ride at the route price, or per hour (indicative €71/hour)"
       },
       {
         "name": "Conferences & congresses",
@@ -562,7 +562,7 @@
           "Discreet, quiet service",
           "Waiting included"
         ],
-        "price": "On request"
+        "price": "Per hour, indicative €71/hour · approach depends on pick-up address"
       },
       {
         "name": "Sightseeing day trip",
@@ -572,7 +572,7 @@
           "Up to 4 passengers",
           "All-in day rate"
         ],
-        "price": "From €349 all-in"
+        "price": "Indicative from €449 return (Keukenhof, 3 hours on site)"
       }
     ],
     "formMembership": {
@@ -1039,12 +1039,12 @@
     "passagiers": "1–4 passengers",
     "details": "Details & itinerary",
     "aanvragen": "Request day trip",
-    "retourAuto": "return, for the whole car",
+    "retourAuto": "indicative return, whole car, incl. {uren} hours on site",
     "opAanvraag": "On request",
     "programma": "Indicative day programme",
     "programmaNa": "We agree the order and composition with you. You receive the final planning after your reservation is confirmed.",
-    "retourPrijs": "Return fare",
-    "heleAuto": "for the whole car (max. 4 passengers)",
+    "retourPrijs": "Indicative return fare",
+    "heleAuto": "for the whole car (max. 4 passengers), incl. {uren} hours on site · extra hour {extra} · final price once date and pick-up address are confirmed",
     "maatwerk": "planning and price are tailored personally",
     "sluiten": "Close",
     "detailsBekijken": "View details"
