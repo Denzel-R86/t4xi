@@ -5,6 +5,7 @@ import { amsterdamDepartureIso } from "@/lib/pricing/departure-time";
 import { quoteFingerprint, type AirportContext } from "@/lib/pricing/service";
 import { classifyLuggage } from "@/lib/pricing/luggage";
 import { readPriceSnapshot } from "@/lib/pricing/snapshot-store";
+import { parseDurationProduct } from "@/lib/pricing/duration-request";
 import { normalizeLocale } from "@/lib/notifications/booking-email";
 import { dispatch } from "@/lib/communication/orchestrator";
 import { supabaseDeliveryLog } from "@/lib/communication/delivery-log";
@@ -181,6 +182,15 @@ export async function POST(request: Request) {
   if (Date.parse(departureAt) <= Date.now()) return bad("Vertrekmoment ligt in het verleden.");
 
   const returnTrip = rideType === "retour";
+  // Duurproduct: exact dezelfde validatie als de quote-API. Het product hoort bij
+  // de vingerafdruk, dus een gewijzigde duur of vorm kan de getoonde prijs nooit
+  // binden (QUOTE_MISMATCH). Een duurproduct is nooit een losse retourrit.
+  const durationParse = parseDurationProduct(body.product);
+  if (!durationParse.ok) return json(400, { ok: false, error: "invalid_product", message: durationParse.message });
+  const product = durationParse.product;
+  if (product && returnTrip) {
+    return json(400, { ok: false, error: "invalid_product", message: "Een duurproduct is al een rit heen en terug." });
+  }
   // Retour-vertrekinstant (ISO) — nodig voor het nachttarief van het retour-ritdeel
   // én voor de quote-lock-vingerafdruk (die de vertrektijden meeneemt).
   let returnDepartureAt: string | undefined;
@@ -232,6 +242,7 @@ export async function POST(request: Request) {
       departureAt,
       ...(returnDepartureAt !== undefined ? { returnDepartureAt } : {}),
       quoteId: str(body.quoteId) || null,
+      product,
     },
     { now, readSnapshot: readPriceSnapshot }
   );
@@ -327,6 +338,7 @@ export async function POST(request: Request) {
         returnTrip,
         departureAt,
         ...(returnDepartureAt !== undefined ? { returnDepartureAt } : {}),
+        product,
       }),
       p_ride_type: rideType,
       p_from_address: pickup,

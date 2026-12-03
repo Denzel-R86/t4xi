@@ -2,6 +2,12 @@
 // client component worden geïmporteerd. (Idiomatische guard `import "server-only"`
 // kan later worden toegevoegd zodra het pakket als dependency wordt opgenomen.)
 import { qualifyStationInput } from "./ns-stations";
+import {
+  quoteDurationProduct,
+  readDurationRates,
+  type DayTripMode,
+  type DurationProductType,
+} from "./duration-product";
 import { marginShadowForLog } from "./margin-shadow";
 import {
   createPricingReadClient,
@@ -119,6 +125,35 @@ export type PricingQuoteInput = {
    * worden aangeroepen. De publieke quote-API zet dit nooit.
    */
   allowDistanceTariff?: boolean;
+  /**
+   * Duurproduct (dagtocht, chauffeur per uur, bruiloft, event). Aanwezig →
+   * de prijs komt uit de duurprijsregel in lib/pricing/duration-product.ts,
+   * met dezelfde aanrijbasis en routing als het afstand-tarief. Afwezig →
+   * ongewijzigd gedrag (vaste route of afstand-tarief).
+   */
+  product?: DurationProductRequest;
+};
+
+/** Door de klant gekozen duurproduct. */
+export type DurationProductRequest = {
+  type: DurationProductType;
+  /** Alleen dagtocht: brengen en ophalen, of chauffeur blijft. */
+  mode?: DayTripMode;
+  /** Dagtocht: verblijfsduur; uurproducten: dienstduur. Hele of halve uren. */
+  hours: number;
+};
+
+/** Publieke samenvatting van een geprijsd duurproduct (geen kostenparameters). */
+export type DurationProductSummary = {
+  type: DurationProductType;
+  mode: DayTripMode | null;
+  hours: number;
+  stayHours: number;
+  customerServiceHours: number;
+  minimumHours: number;
+  extraHourPriceCents: number;
+  /** Dagtocht met brengen/ophalen: chauffeur rijdt tussendoor terug of wacht. */
+  betweenLegs: "reposition" | "wait" | null;
 };
 
 export type UnavailableReason =
@@ -168,7 +203,16 @@ export type UnavailableReason =
    * staat achter het koppelteken, bijv. "routing_unavailable:service_disabled".
    * INTERNE reden; publiek blijft het "Offerte op aanvraag".
    */
-  | `routing_unavailable:${string}`;
+  | `routing_unavailable:${string}`
+  /** Duurproduct: tarieven niet (geldig) geconfigureerd. INTERN. */
+  | "duration_not_configured"
+  /**
+   * Duurproduct met een bestemming buiten Nederland. Bewust GEEN terugval op
+   * Nederlandse btw: internationale ritten wachten op de fiscale module.
+   */
+  | "duration_outside_nl"
+  /** Duurproduct langer dan één werkdag: meerdaags of partneropdracht. */
+  | "duration_too_long";
 
 /** Richting van de vlucht bij een luchthavenrit. */
 export type FlightDirection = "arrival" | "departure";
@@ -316,7 +360,9 @@ export type PickupApproachEconomicFloor = {
 export type PricingQuoteResult =
   | {
       available: true;
-      source: "fixed_route_prices" | "distance_tariff";
+      source: "fixed_route_prices" | "distance_tariff" | "duration_product";
+      /** Alleen bij een duurproduct: publieke samenvatting. */
+      durationProduct?: DurationProductSummary;
       /** toegepaste prijs (retour indien gevraagd én beschikbaar, anders enkel) — HELE euro's, uitsluitend presentatie. */
       price: number;
       singlePrice: number;
@@ -442,6 +488,7 @@ export function quoteFingerprint(input: {
   returnTrip?: boolean;
   departureAt?: string;
   returnDepartureAt?: string;
+  product?: DurationProductRequest | null;
 }): string {
   const pickup = slugify(input.pickup ?? "");
   const dropoff = slugify(input.dropoff ?? "");
@@ -452,7 +499,15 @@ export function quoteFingerprint(input: {
   // heen- of retourtijd (anders zou een dagprijs een nachtrit kunnen binden).
   const dep = (input.departureAt ?? "").trim();
   const retDep = (input.returnDepartureAt ?? "").trim();
-  return [pickup, dropoff, cls, ret, dep, retDep].join("|");
+  const parts = [pickup, dropoff, cls, ret, dep, retDep];
+  // Duurproduct: type, vorm en duur zijn prijsbepalend. Alleen toegevoegd als er
+  // een product is, zodat bestaande vingerafdrukken exact gelijk blijven.
+  if (input.product) {
+    const mode =
+      input.product.type === "day_trip" ? (input.product.mode === "drop_and_pick" ? "brengen" : "blijft") : "-";
+    parts.push(`duur:${input.product.type}:${mode}:${Number(input.product.hours)}`);
+  }
+  return parts.join("|");
 }
 
 // ── Publieke service ─────────────────────────────────────────────────────────
@@ -1009,6 +1064,14 @@ export async function resolveQuoteWith(
     );
   }
 
+  // Duurproduct → één prijsregel (lib/pricing/duration-product.ts) met de
+  // bestaande aanrijbasis en routing. Nooit een vaste route of afstand-tarief.
+  // Zonder routing (booking-tak zonder snapshot) bestaat er geen duurprijs.
+  if (input.product) {
+    if (input.allowDistanceTariff === false) return unavailable("route_not_fixed", airport);
+    return tryDurationProduct(deps, input, input.product, pickupRaw, dropoffRaw, pickup, dropoff, vehicleClass, airport);
+  }
+
   // Capaciteitscontrole tegen de hierboven gevalideerde, actieve klasse.
   const passengers = input.passengers ?? 1;
   const luggage = input.luggage ?? 0;
@@ -1454,6 +1517,141 @@ async function resolveEconomicFloorReferenceCents(
 }
 
 /** Uitkomst van resolvePickupApproach — zie de toelichting bij de aanroep in tryDistanceTariff. */
+/**
+ * Duurproduct prijzen. Ritdelen komen uit de bestaande routing:
+ *   standplaats → ophaaladres (aanrijbasis via resolvePickupApproach, dus ook
+ *   het servicegebied), ophaaladres → bestemming, bestemming → standplaats
+ *   (brengen/ophalen), ophaaladres → standplaats (lege terugweg).
+ * Een toekomstige, nog niet geboekte rit telt nooit mee.
+ */
+async function tryDurationProduct(
+  deps: ResolveQuoteDeps,
+  input: PricingQuoteInput,
+  product: DurationProductRequest,
+  pickupRaw: string,
+  dropoffRaw: string,
+  pickup: LocationRow | null,
+  dropoff: LocationRow | null,
+  vehicleClass: VehicleClassRow,
+  airport: AirportContext
+): Promise<PricingQuoteResult> {
+  const rates = readDurationRates();
+  if (!rates) return unavailable("duration_not_configured", airport);
+  const hours = Number(product.hours);
+  if (!Number.isFinite(hours) || hours <= 0 || Math.round(hours * 2) !== hours * 2) {
+    return unavailable("invalid_input", airport);
+  }
+  const passengers = input.passengers ?? 1;
+  if (!Number.isInteger(passengers) || passengers < 1) return unavailable("invalid_input", airport);
+  if (passengers > vehicleClass.max_passengers) return unavailable("capacity_exceeded", airport);
+
+  const pickupRoutable = qualifyStationInput(pickupRaw);
+  const approach = await resolvePickupApproach(deps, pickupRoutable, input.departureAt);
+  if (approach.outcome !== "applied") {
+    if (approach.reason === "unassigned_service_area") return unavailable("outside_service_area", airport);
+    if (approach.reason === "beyond_max_approach_km") return unavailable("beyond_max_approach", airport);
+    return unavailable("routing_unavailable:duration_approach", airport);
+  }
+  const baseAddress = `${approach.base.postcode} ${approach.base.label}`;
+  const route = (from: string, to: string) =>
+    deps.getRoute(from, to, input.departureAt, (f) => {
+      try { deps.recordRoutingFailure?.(toLogEntry("duration_product", f)); } catch { /* nooit fataal */ }
+    });
+
+  let outbound: { km: number; min: number } | undefined;
+  let destinationToBase: { km: number; min: number } | undefined;
+  if (product.type === "day_trip") {
+    const dropoffRoutable = qualifyStationInput(dropoffRaw);
+    // Bestemming moet in Nederland liggen: geen terugval op Nederlandse btw.
+    if (!deps.lookupOfficialGemeente) return unavailable("routing_unavailable:duration_destination", airport);
+    let destinationGemeente: string | null;
+    try {
+      destinationGemeente = await withTimeout(
+        deps.lookupOfficialGemeente(dropoffRoutable),
+        PDOK_ZONE_LOOKUP_OUTER_TIMEOUT_MS
+      );
+    } catch {
+      return unavailable("routing_unavailable:duration_destination", airport);
+    }
+    if (!destinationGemeente) return unavailable("duration_outside_nl", airport);
+    const [out, back] = await Promise.all([
+      route(pickupRoutable, dropoffRoutable),
+      route(dropoffRoutable, baseAddress),
+    ]);
+    if (!out || !back) return unavailable("routing_unavailable:duration_route", airport);
+    outbound = { km: out.distanceKm, min: out.durationMin };
+    destinationToBase = { km: back.distanceKm, min: back.durationMin };
+  }
+  const home = await route(pickupRoutable, baseAddress);
+  if (!home) return unavailable("routing_unavailable:duration_route", airport);
+
+  const q = quoteDurationProduct(
+    {
+      type: product.type,
+      mode: product.mode,
+      hours,
+      approach: { km: approach.breakdown.distanceKm, min: approach.breakdown.durationMin },
+      outbound,
+      destinationToBase,
+      returnToBase: { km: home.distanceKm, min: home.durationMin },
+      passengers,
+      vatRate: DEFAULT_DISTANCE_TARIFF.vatRate,
+    },
+    rates
+  );
+  if (!q.available) {
+    if (q.reason === "capacity_exceeded") return unavailable("capacity_exceeded", airport);
+    if (q.reason === "too_long") return unavailable("duration_too_long", airport);
+    if (q.reason === "not_configured") return unavailable("duration_not_configured", airport);
+    return unavailable("invalid_input", airport);
+  }
+
+  const euros = Math.round(q.priceCents / 100);
+  const servedHours = product.type === "day_trip" ? hours : Math.max(hours, q.minimumHours);
+  return {
+    available: true,
+    source: "duration_product",
+    durationProduct: {
+      type: q.type,
+      mode: q.mode,
+      hours: servedHours,
+      stayHours: q.stayHours,
+      customerServiceHours: q.customerServiceHours,
+      minimumHours: q.minimumHours,
+      extraHourPriceCents: q.extraHourPriceCents,
+      betweenLegs: q.betweenLegs,
+    },
+    price: euros,
+    singlePrice: euros,
+    returnPrice: null,
+    returnApplied: false,
+    priceCents: q.priceCents,
+    singlePriceCents: q.priceCents,
+    returnPriceCents: null,
+    // Geen nachttoeslag op een duurproduct: de prijs volgt uit gewerkte uren.
+    rideOnlySinglePriceCents: 0,
+    currency: "EUR",
+    vatRate: DEFAULT_DISTANCE_TARIFF.vatRate,
+    distanceKm: q.totalKm,
+    estimatedDurationMin: Math.round(q.customerServiceHours * 60),
+    vehicleClass: vehicleClass.code,
+    route: {
+      pickupSlug: pickup?.slug ?? slugify(pickupRaw),
+      dropoffSlug: dropoff?.slug ?? slugify(dropoffRaw),
+      label: null,
+    },
+    isAirportTransfer: airport.isAirportTransfer,
+    airport,
+    dataSource: "routing",
+    // De vingerafdruk bevat de GELEVERDE duur (opgehoogd naar het minimum), zodat
+    // de boeking exact die duur moet meesturen.
+    fingerprint: quoteFingerprint({ ...input, product: { ...product, hours: servedHours } }),
+    pickupApproach: null,
+    economicFloor: null,
+    airportArrival: null,
+  };
+}
+
 type PickupApproachOutcome =
   // `base` (2026-08-19, hotfix): de volledige standplaats, niet alleen
   // baseId/baseSlug — tryDistanceTariff heeft `base.postcode`/`base.label`
@@ -2148,7 +2346,10 @@ export async function logQuote(
     // BUGFIX: was hardcoded op "fixed_route_prices" ongeacht de echte bron,
     // waardoor distance_tariff-offertes verkeerd gelabeld werden. Nodig zodat
     // de shadow-logregels hieronder correct aan hun bron zijn toe te schrijven.
-    price_source: result.available ? result.source : null,
+    // DB-CHECK kent alleen fixed_route_prices/pricing_rules/distance_tariff:
+    // een duurproduct is een regelgebaseerde prijs → "pricing_rules" (de
+    // details staan in price_breakdown.durationProduct).
+    price_source: result.available ? (result.source === "duration_product" ? "pricing_rules" : result.source) : null,
     // NB: data_source blijft "supabase"/null — de DB-CHECK op deze kolom staat
     // uitsluitend ('supabase','fallback') toe, geen 'routing'. Dat is een
     // apart, hier niet meegenomen mankement (buiten scope van dit plan); een

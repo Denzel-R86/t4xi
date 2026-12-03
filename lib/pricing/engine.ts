@@ -11,6 +11,7 @@ import {
   type PricingQuoteInput,
   type PricingQuoteResult,
 } from "@/lib/pricing/service";
+import type { DurationProductRequest } from "@/lib/pricing/service";
 import {
   buildPriceSnapshot,
   checkSnapshotUsable,
@@ -290,6 +291,8 @@ export type BookingPriceRequest = {
   returnDepartureAt?: string;
   /** Quote-lock id uit de getoonde prijs; leeg/afwezig → geen lock. */
   quoteId?: string | null;
+  /** Duurproduct (dagtocht/uurdienst). Hoort bij de vingerafdruk. */
+  product?: DurationProductRequest | null;
 };
 
 export type BookingPriceDeps = {
@@ -375,6 +378,7 @@ export async function resolveBookingPrice(
         returnTrip: req.returnTrip,
         departureAt: req.departureAt,
         returnDepartureAt: req.returnDepartureAt,
+        product: req.product ?? null,
       }),
     });
     if (!usable.ok) {
@@ -408,6 +412,8 @@ export async function resolveBookingPrice(
     ...(req.luggage !== undefined ? { luggage: req.luggage } : {}),
     ...(req.departureAt !== undefined ? { departureAt: req.departureAt } : {}),
     ...(req.returnDepartureAt !== undefined ? { returnDepartureAt: req.returnDepartureAt } : {}),
+    // Duurproduct zonder geaccepteerde snapshot → nooit een bindende prijs.
+    ...(req.product ? { product: req.product } : {}),
     allowDistanceTariff: false,
   });
 

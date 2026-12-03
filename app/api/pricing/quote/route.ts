@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { calculateBookingPrice } from "@/lib/pricing/engine";
 import { persistPriceSnapshot } from "@/lib/pricing/snapshot-store";
+import { parseDurationProduct } from "@/lib/pricing/duration-request";
 import {
   DEFAULT_VEHICLE_CLASS,
   type PricingQuoteInput,
@@ -156,6 +157,14 @@ export async function POST(request: Request) {
 
   // 2. Input valideren (type-veilig)
   const { pickup, dropoff, returnTrip, passengers, luggageCategory, date, time, returnDate, returnTime } = body;
+  // Duurproduct (dagtocht, chauffeur per uur, bruiloft, event): zelfde validatie
+  // als /api/bookings, zodat preview en boeking dezelfde vingerafdruk hebben.
+  const durationParse = parseDurationProduct((body as Record<string, unknown>).product);
+  if (!durationParse.ok) return badRequest(durationParse.message);
+  const product = durationParse.product;
+  if (product && returnTrip === true) {
+    return badRequest("Een duurproduct is al een rit heen en terug; 'returnTrip' is niet toegestaan.");
+  }
 
   if (typeof pickup !== "string" || pickup.trim() === "") {
     return badRequest("Veld 'pickup' is verplicht en moet een niet-lege string zijn.");
@@ -270,6 +279,7 @@ export async function POST(request: Request) {
     ...(luggageClass.kind === "binding" ? { luggage: luggageClass.pieces } : {}),
     ...(departureAt !== undefined ? { departureAt } : {}),
     ...(returnDepartureAt !== undefined ? { returnDepartureAt } : {}),
+    ...(product ? { product } : {}),
   };
 
   // 3. Offerte ophalen via de centrale prijsfunctie (quote = pass-through om
@@ -381,10 +391,13 @@ export async function POST(request: Request) {
         returnPrice: result.returnPrice,
         returnApplied: result.returnApplied,
         vehicleClass: result.vehicleClass,
-        distanceKm: result.distanceKm,
-        estimatedDurationMin: result.estimatedDurationMin,
+        // Bij een duurproduct zijn dit operationele totalen (incl. aanrit en lege
+        // km); die horen niet in het klantantwoord.
+        distanceKm: result.durationProduct ? null : result.distanceKm,
+        estimatedDurationMin: result.durationProduct ? null : result.estimatedDurationMin,
         vatRate: result.vatRate,
         source: result.source,
+        ...(result.durationProduct ? { durationProduct: result.durationProduct } : {}),
         // Luchthavencontext uit de service — de enige plek waar richting wordt
         // bepaald. Het formulier leidt hier niets zelf uit af.
         isAirportTransfer: result.airport.isAirportTransfer,
