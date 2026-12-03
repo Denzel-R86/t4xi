@@ -11,9 +11,12 @@
  * ongefilterd in een trackerconfiguratie terechtkomt (zie Trackers.tsx).
  */
 
-const GA_ID_PATTERN = /^G-[A-Z0-9]+$/;
-const GOOGLE_ADS_ID_PATTERN = /^AW-[0-9]+$/;
-const META_PIXEL_ID_PATTERN = /^[0-9]{10,20}$/;
+// Geëxporteerd voor de report-only CSP (lib/security/csp.ts): één bron van
+// waarheid voor wat een geldig ID is. next.config.mjs (JS, geen TS-import)
+// houdt een kopie; csp.test.ts borgt dat beide policies dezelfde origins geven.
+export const GA_ID_PATTERN = /^G-[A-Z0-9]+$/;
+export const GOOGLE_ADS_ID_PATTERN = /^AW-[0-9]+$/;
+export const META_PIXEL_ID_PATTERN = /^[0-9]{10,20}$/;
 
 function readValidated(value: string | undefined, pattern: RegExp): string | null {
   const trimmed = value?.trim();
