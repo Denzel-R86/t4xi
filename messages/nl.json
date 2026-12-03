@@ -376,7 +376,7 @@
       "p1Desc": "Uw vaste Schipholroute en de prijs per rit, vooraf schriftelijk vastgelegd.",
       "p1Van": "Vaste prijs per rit, per route",
       "p2Naam": "Zakelijke rittenkaart",
-      "p2Desc": "Een vooraf afgesproken aantal ritten voor uw team, tegen de vaste prijs per route en op één verzamelfactuur.",
+      "p2Desc": "Een vooraf afgesproken aantal ritten voor uw team, tegen de vaste prijs per route.",
       "p2Van": "Vaste prijs per rit, per route",
       "p3Naam": "Hotelcontract",
       "p3Desc": "Een representatieve transferpartner voor uw hotel en uw gasten.",
@@ -394,7 +394,7 @@
     "heroStats": [
       "Uw prijs staat vast",
       "Vast aanspreekpunt",
-      "Of op één verzamelfactuur",
+      "Verzamelfactuur op afspraak",
       "Diensten"
     ],
     "heroStatValues": [
@@ -417,21 +417,21 @@
         "name": "Business",
         "price": "Routeprijs",
         "per": "/rit",
-        "desc": "8 Schipholritten per maand · 2 vaste adressen, voorrang bij de planning"
+        "desc": "8 Schipholritten per maand · 2 vaste adressen"
       },
       {
         "name": "First Class",
         "price": "Maatwerk",
         "per": "",
-        "desc": "Voor directie en teams · Verzamelfactuur en schriftelijke afspraken op maat"
+        "desc": "Voor directie en teams · Schriftelijke afspraken op maat, verzamelfactuur op afspraak"
       }
     ],
     "mPerks": [
       "Prijs per rit vooraf schriftelijk vastgelegd",
-      "Wij volgen uw vluchtstatus en passen het ophaalmoment aan",
+      "Vluchtnummer bij de boeking, zodat het ophaalmoment op uw vlucht wordt afgestemd",
       "Ophalen bij uw adres — u hoeft niet naar een opstapplaats te lopen",
-      "Betalen per rit of op één verzamelfactuur per maand",
-      "Geen jaarcontract en geen vooruitbetaling"
+      "Nieuwe klanten betalen vooraf; op rekening (14 dagen) na goedkeuring",
+      "Geen jaarcontract"
     ],
     "mTblHead": [
       "Bij terugkerende Schipholritten",
@@ -452,7 +452,7 @@
       [
         "Factuur",
         "Per rit",
-        "Per rit of als verzamelfactuur"
+        "Vooraf, of op rekening na goedkeuring"
       ],
       [
         "Aanspreekpunt",
@@ -463,7 +463,7 @@
     "zEyebrow": "Zakelijk",
     "zKop1": "Een rittenkaart voor",
     "zKop2": "het vervoer van uw team",
-    "zIntro": "Een rittenkaart voor uw bedrijf: een vooraf afgesproken aantal ritten tegen de vaste prijs per route. Wij plannen de ritten voor uw medewerkers en u ontvangt één verzamelfactuur per maand.",
+    "zIntro": "Een rittenkaart voor uw bedrijf: een vooraf afgesproken aantal ritten tegen de vaste prijs per route. Wij plannen de ritten voor uw medewerkers. Nieuwe klanten betalen vooraf; op rekening of met een verzamelfactuur na goedkeuring en op afspraak.",
     "zTiers": [
       {
         "name": "Starter",
@@ -481,14 +481,14 @@
         "name": "Corporate",
         "price": "Maatwerk",
         "per": "",
-        "desc": "Zakelijk vervoersplan · Vanaf 40 ritten per maand, afspraken per route en verzamelfactuur"
+        "desc": "Zakelijk vervoersplan · Vanaf 40 ritten per maand, afspraken per route, verzamelfactuur op afspraak"
       }
     ],
     "routeVoorbeeld": "Voorbeeld uit het actuele tarief: {route} €{price} per rit.",
     "zPerks": [
-      "Factuur op bedrijfsnaam met btw-specificatie, per rit of als verzamelfactuur",
+      "Factuur op bedrijfsnaam met btw-specificatie; verzamelfactuur op afspraak",
       "Meerdere reizigers, geregeld via één contactpersoon",
-      "Overzicht van uitgevoerde ritten bij de verzamelfactuur",
+      "Overzicht van uitgevoerde ritten bij de factuur",
       "Vaste prijs per rit vooraf — geen nieuwe offerte per rit",
       "Een vertrouwde chauffeur waar mogelijk"
     ],
@@ -546,9 +546,9 @@
       },
       {
         "name": "Congres en conferentie",
-        "desc": "Wij halen sprekers en internationale gasten op van Schiphol en brengen hen naar de locatie. Met naambordje bij aankomst en actieve vluchtmonitoring.",
+        "desc": "Wij halen sprekers en internationale gasten op van Schiphol en brengen hen naar de locatie, met naambordje bij aankomst. Het ophaalmoment stemmen we af op het vluchtnummer.",
         "details": [
-          "Vluchtmonitoring inbegrepen",
+          "Ophaalmoment afgestemd op vluchtnummer",
           "Ophalen met naambordje op Schiphol",
           "Engelstalige service beschikbaar"
         ],
@@ -821,8 +821,8 @@
     "kop1": "T4XI voor",
     "kop2": "zakelijke klanten",
     "intro": "Van maandelijkse afspraken tot een eenmalige rit voor directie of gasten: T4XI verzorgt betrouwbaar en representatief zakelijk vervoer.",
-    "p1Titel": "Facturatie op rekening",
-    "p1Sub": "Factuur per rit of maandelijkse verzamelfactuur",
+    "p1Titel": "Op rekening na goedkeuring",
+    "p1Sub": "Eerst vooraf betalen; daarna factuur per rit of verzamelfactuur op afspraak",
     "p2Titel": "Vertrouwde chauffeur",
     "p2Sub": "Waar mogelijk rijdt dezelfde chauffeur voor uw team",
     "p3Titel": "Maandelijkse ritten",
@@ -834,7 +834,7 @@
     "f1": "Verzamelfactuur op afspraak",
     "f2": "Vertrouwde chauffeur waar mogelijk",
     "f3": "Ritregistratie en overzicht",
-    "f4": "Voorrang bij planning en ondersteuning",
+    "f4": "Beschikbaarheid per aanvraag bevestigd",
     "f5": "Vaste prijs per rit vooraf",
     "f6": "Eén vast aanspreekpunt",
     "vertrouwen": "Eén aanspreekpunt, heldere ritafspraken en overzichtelijke maandfacturatie.",

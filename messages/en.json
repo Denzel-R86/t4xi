@@ -376,7 +376,7 @@
       "p1Desc": "Your regular Schiphol route and the price per ride, agreed in writing in advance.",
       "p1Van": "Fixed price per ride, per route",
       "p2Naam": "Business ride pass",
-      "p2Desc": "An agreed number of rides for your team, at the fixed price per route and on one consolidated invoice.",
+      "p2Desc": "An agreed number of rides for your team, at the fixed price per route.",
       "p2Van": "Fixed price per ride, per route",
       "p3Naam": "Hotel contract",
       "p3Desc": "A polished transfer partner for your hotel and your guests.",
@@ -394,7 +394,7 @@
     "heroStats": [
       "Your price is fixed",
       "One point of contact",
-      "Or on one consolidated invoice",
+      "Consolidated invoice by arrangement",
       "Services"
     ],
     "heroStatValues": [
@@ -417,21 +417,21 @@
         "name": "Business",
         "price": "Route price",
         "per": "/ride",
-        "desc": "8 Schiphol rides per month · 2 fixed addresses, priority in scheduling"
+        "desc": "8 Schiphol rides per month · 2 fixed addresses"
       },
       {
         "name": "First Class",
         "price": "Custom",
         "per": "",
-        "desc": "For management and teams · Consolidated invoice and tailored written arrangements"
+        "desc": "For management and teams · Tailored written arrangements, consolidated invoice by arrangement"
       }
     ],
     "mPerks": [
       "Price per ride agreed in writing in advance",
-      "We track your flight status and adjust the pick-up time",
+      "Flight number at booking, so the pick-up time is matched to your flight",
       "Pick-up at your address — no need to walk to a taxi rank",
-      "Pay per ride or on one consolidated monthly invoice",
-      "No annual contract and no prepayment"
+      "New customers pay in advance; on account (14 days) after approval",
+      "No annual contract"
     ],
     "mTblHead": [
       "For regular Schiphol rides",
@@ -452,7 +452,7 @@
       [
         "Invoice",
         "Per ride",
-        "Per ride or consolidated"
+        "In advance, or on account after approval"
       ],
       [
         "Point of contact",
@@ -463,7 +463,7 @@
     "zEyebrow": "Business",
     "zKop1": "A ride pass for",
     "zKop2": "your team's travel",
-    "zIntro": "A ride pass for your company: an agreed number of rides at the fixed price per route. We schedule the rides for your employees and you receive one consolidated invoice per month.",
+    "zIntro": "A ride pass for your company: an agreed number of rides at the fixed price per route. We schedule the rides for your employees. New customers pay in advance; on account or with a consolidated invoice after approval and by arrangement.",
     "zTiers": [
       {
         "name": "Starter",
@@ -481,14 +481,14 @@
         "name": "Corporate",
         "price": "Custom",
         "per": "",
-        "desc": "Business travel plan · From 40 rides per month, arrangements per route and consolidated invoice"
+        "desc": "Business travel plan · From 40 rides per month, arrangements per route, consolidated invoice by arrangement"
       }
     ],
     "routeVoorbeeld": "Example from the current rates: {route} €{price} per ride.",
     "zPerks": [
-      "Invoice in your company's name with VAT breakdown, per ride or consolidated",
+      "Invoice in your company's name with VAT breakdown; consolidated invoice by arrangement",
       "Several travellers, arranged via one contact person",
-      "Overview of completed rides with the consolidated invoice",
+      "Overview of completed rides with the invoice",
       "Fixed price per ride in advance — no new quotation per ride",
       "A trusted driver wherever possible"
     ],
@@ -546,9 +546,9 @@
       },
       {
         "name": "Conferences & congresses",
-        "desc": "We collect speakers and international guests from Schiphol and take them to the venue, with a name sign on arrival and active flight monitoring.",
+        "desc": "We collect speakers and international guests from Schiphol and take them to the venue, with a name sign on arrival. The pick-up time is matched to the flight number.",
         "details": [
-          "Flight monitoring included",
+          "Pick-up matched to flight number",
           "Name-sign pick-up at Schiphol",
           "English-speaking service available"
         ],
@@ -821,8 +821,8 @@
     "kop1": "T4XI for",
     "kop2": "business clients",
     "intro": "From monthly contracts to one-off boardroom rides. T4XI offers companies a reliable, representative mobility solution with everything taken care of.",
-    "p1Titel": "Invoiced billing",
-    "p1Sub": "Invoice per ride or one consolidated monthly invoice",
+    "p1Titel": "On account after approval",
+    "p1Sub": "Pay in advance first; then invoice per ride or consolidated invoice by arrangement",
     "p2Titel": "Trusted driver",
     "p2Sub": "Wherever possible, the same driver for your team",
     "p3Titel": "Monthly rides",
@@ -834,7 +834,7 @@
     "f1": "Consolidated invoice by arrangement",
     "f2": "Trusted driver wherever possible",
     "f3": "Ride logging & overview",
-    "f4": "Priority in planning and support",
+    "f4": "Availability confirmed per request",
     "f5": "Fixed price per ride in advance",
     "f6": "One dedicated point of contact",
     "vertrouwen": "One point of contact, clear journey agreements and straightforward monthly invoicing.",

@@ -124,3 +124,22 @@ test("producten: geen oude onrendabele eventbedragen", () => {
     assert.doesNotMatch(all, /€299 per dag|€349 all-in|€299 per day/, locale);
   }
 });
+
+test("producten en zakelijk: betaling, vluchtbewaking en voorrang conform de commerciële afspraken (02-12)", () => {
+  // Nieuwe zakelijke klant betaalt vooraf; op rekening pas na goedkeuring;
+  // verzamelfactuur alleen op afspraak; geen geautomatiseerde vluchtbewaking
+  // claimen; capaciteit per aanvraag, dus geen voorrang beloven.
+  const forbidden: Array<[string, RegExp]> = [
+    ["geen vooruitbetaling", /geen vooruitbetaling|no (advance|upfront) payment/i],
+    ["vluchtmonitoring", /vluchtmonitoring|flight monitoring|volgen uw vluchtstatus|track your flight/i],
+    ["voorrang", /voorrang|prioriteit|priority/i],
+    ["verzamelfactuur zonder afspraak", /^(Of op één verzamelfactuur|Or on one consolidated invoice)$/],
+  ];
+  for (const [locale, messages] of locales) {
+    for (const [path, text] of [...strings(messages.producten, "producten"), ...strings(messages.zakelijk, "zakelijk")]) {
+      for (const [label, pattern] of forbidden) {
+        assert.doesNotMatch(text, pattern, `${locale}: "${label}" in ${path}`);
+      }
+    }
+  }
+});
