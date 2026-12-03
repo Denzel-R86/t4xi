@@ -180,7 +180,30 @@
         "landed": "Geland",
         "departed": "Vertrokken"
       }
-    }
+    },
+    "duurProduct": {
+      "day_trip": "Dagtocht",
+      "hourly": "Chauffeur per uur",
+      "wedding": "Bruiloft",
+      "event": "Event"
+    },
+    "duurVorm": "Uitvoering",
+    "duurVormOptie": {
+      "driver_stays": "Chauffeur blijft beschikbaar",
+      "drop_and_pick": "Brengen en ophalen"
+    },
+    "duurVerblijf": "Verblijfsduur ter bestemming",
+    "duurDienst": "Chauffeursduur",
+    "duurUren": "{uren} uur",
+    "duurUitlegDagtocht": {
+      "driver_stays": "De chauffeur blijft tijdens uw verblijf beschikbaar en brengt u daarna terug naar het ophaaladres.",
+      "drop_and_pick": "De chauffeur brengt u naar de bestemming en haalt u na de gekozen verblijfsduur weer op."
+    },
+    "duurUitlegUur": "De chauffeur staat de gekozen tijd voor u klaar, vanaf en tot het ophaaladres. Rijtijd binnen die tijd is inbegrepen.",
+    "duurEindigtOpOphaaladres": "Ophalen en afzetten op hetzelfde adres; tussentijdse ritten binnen de gekozen duur.",
+    "duurBestemming": "Bestemming",
+    "duurSamenvattingDagtocht": "Inclusief {uren} uur verblijf en alle ritdelen; u bent {dienst} uur onderweg met T4XI. Extra uur verblijf: {extra}.",
+    "duurSamenvattingUur": "Inclusief {uren} uur chauffeursdienst en aanrijden. Extra uur: {extra}."
   },
   "autocomplete": {
     "zoeken": "Adressen zoeken…",

@@ -78,6 +78,16 @@ export default function PricePreview({
         </div>
       </div>
 
+      {quote.status === "ready" && quote.durationProduct && (
+        <p className="mt-3 rounded-xl border border-line bg-fog px-4 py-3 text-xs leading-relaxed text-secondary" data-duration-summary>
+          {t(quote.durationProduct.type === "day_trip" ? "duurSamenvattingDagtocht" : "duurSamenvattingUur", {
+            uren: String(quote.durationProduct.type === "day_trip" ? quote.durationProduct.stayHours : quote.durationProduct.hours).replace(".", ","),
+            dienst: String(quote.durationProduct.customerServiceHours).replace(".", ","),
+            extra: formatEuro(quote.durationProduct.extraHourPriceCents / 100),
+          })}
+        </p>
+      )}
+
       {priceUpdated && (
         <p className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-fog px-4 py-3 text-xs leading-relaxed text-ink" role="status">
           {t("prijsBijgewerkt")}

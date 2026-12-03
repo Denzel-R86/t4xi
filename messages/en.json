@@ -180,7 +180,30 @@
         "landed": "Landed",
         "departed": "Departed"
       }
-    }
+    },
+    "duurProduct": {
+      "day_trip": "Day trip",
+      "hourly": "Chauffeur by the hour",
+      "wedding": "Wedding",
+      "event": "Event"
+    },
+    "duurVorm": "Service",
+    "duurVormOptie": {
+      "driver_stays": "Driver stays available",
+      "drop_and_pick": "Drop off and pick up"
+    },
+    "duurVerblijf": "Time at the destination",
+    "duurDienst": "Chauffeur hours",
+    "duurUren": "{uren} hours",
+    "duurUitlegDagtocht": {
+      "driver_stays": "The driver stays available during your visit and then takes you back to the pick-up address.",
+      "drop_and_pick": "The driver takes you to the destination and collects you again after the chosen time."
+    },
+    "duurUitlegUur": "The driver is at your disposal for the chosen time, from and back to the pick-up address. Driving within that time is included.",
+    "duurEindigtOpOphaaladres": "Pick-up and drop-off at the same address; rides within the chosen time are included.",
+    "duurBestemming": "Destination",
+    "duurSamenvattingDagtocht": "Includes {uren} hours at the destination and all legs; you travel with T4XI for {dienst} hours. Extra hour: {extra}.",
+    "duurSamenvattingUur": "Includes {uren} chauffeur hours and the approach. Extra hour: {extra}."
   },
   "autocomplete": {
     "zoeken": "Searching addresses…",

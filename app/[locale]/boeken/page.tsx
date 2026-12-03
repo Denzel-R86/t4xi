@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo-locale";
+import { productFromQuery } from "@/lib/booking/duration";
 import BookingEntry from "@/components/booking/handoff/BookingEntry";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Icon from "@/components/ui/Icon";
@@ -52,6 +53,13 @@ export default async function BoekenPage({
   const initialReturnDate = returnDateRaw && /^\d{4}-\d{2}-\d{2}$/.test(returnDateRaw) ? returnDateRaw : undefined;
   const initialReturnTime = returnTimeRaw && /^([01]\d|2[0-3]):[0-5]\d$/.test(returnTimeRaw) ? returnTimeRaw : undefined;
   const luggageRaw = first(query?.luggage);
+  // Duurproduct (dagtocht, chauffeur per uur, bruiloft, event): alleen bekende
+  // types en geldige halve uren; anders gewone rit.
+  const initialProduct = productFromQuery({
+    product: first(query?.product),
+    mode: first(query?.mode),
+    hours: first(query?.hours),
+  });
   const initialLuggage =
     luggageRaw && Object.prototype.hasOwnProperty.call(LUGGAGE_PIECES, luggageRaw) ? luggageRaw : undefined;
   const t = await getTranslations({ locale, namespace: "boekenPagina" });
@@ -91,6 +99,7 @@ export default async function BoekenPage({
           initialReturnDate={initialReturnDate}
           initialReturnTime={initialReturnTime}
           initialLuggage={initialLuggage}
+          initialProduct={initialProduct}
         />
       </ScrollReveal>
     </section>

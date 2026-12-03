@@ -31,6 +31,7 @@ import PricePreview from "./steps/PricePreview";
 import StepPanel from "./steps/StepPanel";
 import StepProgress from "./steps/StepProgress";
 import { useStepFlow } from "./steps/useStepFlow";
+import { isHourlyProduct, type BookingProduct } from "@/lib/booking/duration";
 import { screenBookingStatus } from "@/lib/bookings/customer-status-copy";
 import type { ConfirmationDetails } from "@/lib/bookings/confirmation-details";
 import HandoffRouteLine from "./handoff/HandoffRouteLine";
@@ -71,6 +72,7 @@ export default function BookingSection({
   initialReturnTime,
   initialLuggage,
   handoff,
+  initialProduct,
 }: {
   /** Deep-link (?pickup=…): veld vooraf gevuld, prijs rekent direct. */
   initialPickup?: string;
@@ -93,16 +95,27 @@ export default function BookingSection({
    * geheugen, nooit uit storage; boeken uitsluitend op de quote van de hook).
    */
   handoff?: { shown: ShownPrice | null };
+  /**
+   * Deep-link (?product=day_trip|hourly|wedding|event, ?mode=, ?hours=): de
+   * klant kiest de duur in de boekingsflow; de prijs komt uit dezelfde engine.
+   */
+  initialProduct?: BookingProduct | null;
 } = {}) {
   const t = useTranslations("booking");
   const locale = useLocale();
-  const [tab, setTab] = useState<BookableRideType>(initialReturn ? "retour" : "enkel");
+  const [tab, setTab] = useState<BookableRideType>(initialReturn && !initialProduct ? "retour" : "enkel");
   const [pickup, setPickup] = useState<AddressSuggestion | null>(
     initialPickup ? { id: "deeplink", label: initialPickup, source: "free" } : null
   );
-  const [dropoff, setDropoff] = useState<AddressSuggestion | null>(
+  // Duurproduct (dagtocht/uurdienst). Null = gewone rit; dan verandert er niets.
+  const [product, setProduct] = useState<BookingProduct | null>(initialProduct ?? null);
+  const [dropoffInput, setDropoffInput] = useState<AddressSuggestion | null>(
     initialDropoff ? { id: "deeplink", label: initialDropoff, source: "free" } : null
   );
+  // Uurproducten (chauffeur per uur, bruiloft, event) eindigen op het
+  // ophaaladres: de bestemming is dan het ophaaladres zelf.
+  const hourlyProduct = product !== null && isHourlyProduct(product.type);
+  const dropoff = hourlyProduct ? pickup : dropoffInput;
   const [persons, setPersons] = useState(
     initialPersons && initialPersons >= 1 ? Math.min(4, Math.floor(initialPersons)) : 1
   );
@@ -203,7 +216,10 @@ export default function BookingSection({
 
     const form = new FormData(e.currentTarget);
     const payload = {
-      rideType: tab,
+      rideType: product ? "enkel" : tab,
+      // Duurproduct: hoort bij de vingerafdruk; de server bindt alleen de prijs
+      // die bij exact deze duur en vorm is getoond.
+      ...(product ? { product } : {}),
       pickup: pickup.label,
       dropoff: dropoff.label,
       // Quote-lock: het gelockte bedrag uit de getoonde prijs. De server bindt
@@ -308,7 +324,8 @@ export default function BookingSection({
   // Live richtprijs én luchthavencontext via de GEDEELDE quote-flow
   // (components/shared/useRouteQuote.ts) — dezelfde keten als de homepagehero.
   const quote = useRouteQuote(pickup, dropoff, {
-    returnTrip: tab === "retour",
+    product,
+    returnTrip: product ? false : tab === "retour",
     passengers: persons,
     date,
     time,
@@ -511,7 +528,9 @@ export default function BookingSection({
             tab={tab}
             onTab={setTab}
             onPickup={setPickup}
-            onDropoff={setDropoff}
+            onDropoff={setDropoffInput}
+            product={product}
+            onProduct={setProduct}
             initialPickup={initialPickup}
             initialDropoff={initialDropoff}
             meta={meta}
@@ -564,6 +583,17 @@ export default function BookingSection({
             returnFlightNumber={needsFlight ? returnFlightNumber : ""}
             contact={contact}
             onEdit={goTo}
+            {...(product
+              ? {
+                  productLabel: [
+                    t(`duurProduct.${product.type}`),
+                    product.type === "day_trip" && product.mode ? t(`duurVormOptie.${product.mode}`) : null,
+                    t("duurUren", { uren: String(product.hours).replace(".", ",") }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                }
+              : {})}
           />
         )}
 
