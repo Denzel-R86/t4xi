@@ -23,6 +23,14 @@ export type Route = {
    */
   stayHours?: number;
   /**
+   * Routeerbare bestemming voor directe boeking via de duurprijsengine
+   * (/boeken?product=day_trip). Alleen bij Nederlandse bestemmingen met één
+   * bestemming: internationale ritten wachten op de fiscale module, routes met
+   * meerdere stops worden (nog) niet automatisch geprijsd. Is dit veld gezet,
+   * dan komt het bedrag UITSLUITEND uit de engine en wordt `price` niet getoond.
+   */
+  bookingDestination?: string;
+  /**
    * Programmaonderdelen ZONDER kloktijden.
    *
    * Tot 2026-07-21 stonden hier vaste tijden ("07:30 vertrek — 10:30 aankomst").
@@ -238,8 +246,9 @@ const ROUTES: Route[] = [
     desc: "Van maart tot mei verandert de Bollenstreek in een kleurrijk landschap. Keukenhof toont in het voorjaar meer dan zeven miljoen bloembollen in bloei.",
     luggage: "Bagage in overleg",
     highlights: ["Keukenhof (maart–mei)", "Bollenvelden langs de N208", "Kasteel Keukenhof", "Amsterdamse Waterleidingduinen"],
-    price: "€449",
+    price: "",
     stayHours: 3,
+    bookingDestination: "Keukenhof, Stationsweg 166A, 2161 AM Lisse",
     image: "/dagtochten/keukenhof.jpg",
     itinerary: [
       "Vertrek vanuit Amsterdam",
@@ -684,4 +693,16 @@ export function getCountries(locale: Locale) {
         : `${n} route${n === 1 ? "" : "s"} available`;
     return { ...l, name: copy.name, desc: copy.desc, count };
   });
+}
+
+/** Deep-link naar de boekingsflow met de catalogusvoorinstelling. */
+export function catalogBookingHref(route: Route): string | null {
+  if (!route.bookingDestination || !route.stayHours) return null;
+  const q = new URLSearchParams({
+    product: "day_trip",
+    mode: "driver_stays",
+    hours: String(route.stayHours),
+    dropoff: route.bookingDestination,
+  });
+  return `/boeken?${q.toString()}`;
 }

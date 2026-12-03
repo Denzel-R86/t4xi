@@ -1070,7 +1070,13 @@
     "heleAuto": "for the whole car (max. 4 passengers), incl. {uren} hours on site · extra hour {extra} · final price once date and pick-up address are confirmed",
     "maatwerk": "planning and price are tailored personally",
     "sluiten": "Close",
-    "detailsBekijken": "View details"
+    "detailsBekijken": "View details",
+    "engineAuto": "from Amsterdam Centraal, whole car, incl. {uren} hours on site",
+    "enginePrijs": "Price from Amsterdam Centraal",
+    "engineHeleAuto": "for the whole car (max. 4 passengers), incl. {uren} hours on site and all legs · extra hour {extra} · choose your own pick-up address and duration when booking",
+    "berekenEnBoek": "Calculate and book",
+    "prijsBerekenen": "Price when booking",
+    "prijsBerekenenNote": "the price follows from your pick-up address, date and duration"
   },
   "partner": {
     "heroKicker": "Become a T4XI partner",

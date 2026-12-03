@@ -953,6 +953,15 @@ const cachedLoadServiceAreaBaseSlugs = cachedLoader(SHADOW_CONFIG_CACHE_TTL_MS, 
   )
 );
 
+/**
+ * Prijsvoorbeeld voor de catalogus (bv. /dagtochten) via EXACT dezelfde engine,
+ * maar zonder aanvraaglog: een paginaweergave is geen klantaanvraag en mag de
+ * funnel- en healthmeting niet vervuilen. Nooit bindend (geen snapshot).
+ */
+export async function previewQuote(input: PricingQuoteInput): Promise<PricingQuoteResult> {
+  return (await resolveQuote(input)).result;
+}
+
 async function resolveQuote(input: PricingQuoteInput): Promise<{
   result: PricingQuoteResult;
   shadow: ShadowLogEntry | null;

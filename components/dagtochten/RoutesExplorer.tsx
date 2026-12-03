@@ -4,7 +4,25 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import Icon from "@/components/ui/Icon";
-import { EXTRA_HOUR_PRICE, getFeatured, getRoutes, type Country, type Locale, type Route } from "@/lib/dagtochten";
+import { EXTRA_HOUR_PRICE, catalogBookingHref, getFeatured, getRoutes, type Country, type Locale, type Route } from "@/lib/dagtochten";
+import type { CatalogPrice } from "@/lib/dagtochten-prices";
+import { formatEuro } from "@/lib/format/currency";
+import { Link } from "@/i18n/navigation";
+
+/** Bedragen uit de centrale engine, per route-slug (alleen routes met bookingDestination). */
+export type EnginePrices = Record<string, CatalogPrice | null>;
+
+/**
+ * Wat een kaart/modal als prijs toont. Routes met `bookingDestination` tonen
+ * UITSLUITEND het enginebedrag (of geen bedrag); overige routes hun indicatie.
+ */
+function priceFor(route: Route, prices: EnginePrices | undefined): { amount: string; extra: string; engine: boolean } | null {
+  if (route.bookingDestination) {
+    const p = prices?.[route.slug];
+    return p ? { amount: formatEuro(p.priceCents / 100), extra: formatEuro(p.extraHourPriceCents / 100), engine: true } : null;
+  }
+  return route.price ? { amount: route.price, extra: EXTRA_HOUR_PRICE, engine: false } : null;
+}
 
 /**
  * Bestemmingsbeeld met terugval. Heeft de route een eigen foto
@@ -48,7 +66,7 @@ export function FeaturedDetailsButton() {
 }
 
 /** Filterbare routegrid + detailmodal uit dagtochten.html. */
-export default function RoutesExplorer() {
+export default function RoutesExplorer({ prices }: { prices?: EnginePrices } = {}) {
   const [filter, setFilter] = useState<Country | "all">("all");
   const [modal, setModal] = useState<Route | null>(null);
   const locale = useLocale() as Locale;
@@ -119,12 +137,14 @@ export default function RoutesExplorer() {
                 ))}
               </ul>
               <div className="mt-auto flex items-baseline gap-2 border-t border-line pt-4">
-                {r.onAanvraag ? (
-                  <span className="font-playfair text-[22px] font-bold text-accent">{t("opAanvraag")}</span>
+                {r.onAanvraag || !priceFor(r, prices) ? (
+                  <span className="font-playfair text-[22px] font-bold text-accent">{r.onAanvraag ? t("opAanvraag") : t("prijsBerekenen")}</span>
                 ) : (
                   <>
-                    <span className="font-playfair text-[28px] font-bold text-accent">{r.price}</span>
-                    <span className="text-xs text-secondary">{t("retourAuto", { uren: r.stayHours ?? 4 })}</span>
+                    <span className="font-playfair text-[28px] font-bold text-accent">{priceFor(r, prices)!.amount}</span>
+                    <span className="text-xs text-secondary">
+                      {priceFor(r, prices)!.engine ? t("engineAuto", { uren: r.stayHours ?? 3 }) : t("retourAuto", { uren: r.stayHours ?? 4 })}
+                    </span>
                   </>
                 )}
               </div>
@@ -149,12 +169,14 @@ export default function RoutesExplorer() {
         ))}
       </div>
 
-      {modal && <RouteModal route={modal} onClose={() => setModal(null)} />}
+      {modal && <RouteModal route={modal} prices={prices} onClose={() => setModal(null)} />}
     </>
   );
 }
 
-export function RouteModal({ route, onClose }: { route: Route; onClose: () => void }) {
+export function RouteModal({ route, onClose, prices }: { route: Route; onClose: () => void; prices?: EnginePrices }) {
+  const shown = priceFor(route, prices);
+  const bookHref = catalogBookingHref(route);
   const t = useTranslations("routes");
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -247,16 +269,20 @@ export function RouteModal({ route, onClose }: { route: Route; onClose: () => vo
           {t("programmaNa")}
         </p>
         <div className="mt-6 flex items-baseline gap-2.5 border-t border-line pt-6">
-          {route.onAanvraag ? (
+          {route.onAanvraag || !shown ? (
             <>
-              <span className="font-playfair text-2xl font-bold text-accent">{t("opAanvraag")}</span>
-              <span className="text-xs text-secondary">{t("maatwerk")}</span>
+              <span className="font-playfair text-2xl font-bold text-accent">{route.onAanvraag ? t("opAanvraag") : t("prijsBerekenen")}</span>
+              <span className="text-xs text-secondary">{route.onAanvraag ? t("maatwerk") : t("prijsBerekenenNote")}</span>
             </>
           ) : (
             <>
-              <span className="text-xs uppercase tracking-wider text-stone">{t("retourPrijs")}</span>
-              <span className="font-playfair text-4xl font-bold text-accent">{route.price}</span>
-              <span className="text-xs text-secondary">{t("heleAuto", { uren: route.stayHours ?? 4, extra: EXTRA_HOUR_PRICE })}</span>
+              <span className="text-xs uppercase tracking-wider text-stone">{shown.engine ? t("enginePrijs") : t("retourPrijs")}</span>
+              <span className="font-playfair text-4xl font-bold text-accent">{shown.amount}</span>
+              <span className="text-xs text-secondary">
+                {shown.engine
+                  ? t("engineHeleAuto", { uren: route.stayHours ?? 3, extra: shown.extra })
+                  : t("heleAuto", { uren: route.stayHours ?? 4, extra: shown.extra })}
+              </span>
             </>
           )}
         </div>
@@ -269,13 +295,22 @@ export function RouteModal({ route, onClose }: { route: Route; onClose: () => vo
             {t("sluiten")}
           </button>
           {/* onClose sluit de modal, anders scrollt de achtergrond onzichtbaar weg. */}
-          <a
-            href="#aanvragen"
-            onClick={onClose}
-            className="flex min-h-11 items-center justify-center rounded-md bg-accent text-sm font-medium text-white shadow-cta hover:bg-accent-hover"
-          >
-            {t("aanvragen")}
-          </a>
+          {bookHref ? (
+            <Link
+              href={bookHref}
+              className="flex min-h-11 items-center justify-center rounded-md bg-accent text-sm font-medium text-white shadow-cta hover:bg-accent-hover"
+            >
+              {t("berekenEnBoek")}
+            </Link>
+          ) : (
+            <a
+              href="#aanvragen"
+              onClick={onClose}
+              className="flex min-h-11 items-center justify-center rounded-md bg-accent text-sm font-medium text-white shadow-cta hover:bg-accent-hover"
+            >
+              {t("aanvragen")}
+            </a>
+          )}
         </div>
       </div>
     </div>

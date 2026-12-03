@@ -1070,7 +1070,13 @@
     "heleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf · extra uur {extra} · definitieve prijs na bevestiging van datum en ophaaladres",
     "maatwerk": "planning en prijs stemmen wij op maat af",
     "sluiten": "Sluiten",
-    "detailsBekijken": "Details bekijken"
+    "detailsBekijken": "Details bekijken",
+    "engineAuto": "vanaf Amsterdam Centraal, hele auto, incl. {uren} uur verblijf",
+    "enginePrijs": "Prijs vanaf Amsterdam Centraal",
+    "engineHeleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf en alle ritdelen · extra uur {extra} · uw eigen ophaaladres en duur kiest u bij het boeken",
+    "berekenEnBoek": "Bereken en boek",
+    "prijsBerekenen": "Prijs bij boeken",
+    "prijsBerekenenNote": "de prijs volgt uit uw ophaaladres, datum en duur"
   },
   "partner": {
     "heroKicker": "Word partner van T4XI",
