@@ -428,7 +428,7 @@
     ],
     "mPerks": [
       "Price per ride agreed in writing in advance",
-      "Flight number at booking, so the pick-up time is matched to your flight",
+      "We track your flight status and adjust the pick-up time",
       "Pick-up at your address — no need to walk to a taxi rank",
       "New customers pay in advance; on account (14 days) after approval",
       "No annual contract"
@@ -548,7 +548,7 @@
         "name": "Conferences & congresses",
         "desc": "We collect speakers and international guests from Schiphol and take them to the venue, with a name sign on arrival. The pick-up time is matched to the flight number.",
         "details": [
-          "Pick-up matched to flight number",
+          "Flight status tracked, pick-up adjusted",
           "Name-sign pick-up at Schiphol",
           "English-speaking service available"
         ],

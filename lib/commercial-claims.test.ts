@@ -131,7 +131,9 @@ test("producten en zakelijk: betaling, vluchtbewaking en voorrang conform de com
   // claimen; capaciteit per aanvraag, dus geen voorrang beloven.
   const forbidden: Array<[string, RegExp]> = [
     ["geen vooruitbetaling", /geen vooruitbetaling|no (advance|upfront) payment/i],
-    ["vluchtmonitoring", /vluchtmonitoring|flight monitoring|volgen uw vluchtstatus|track your flight/i],
+    // Vluchtstatus volgen mag (Schiphol-koppeling live, 03-12); geautomatiseerde
+    // bewaking niet, zolang de geplande monitor niet draait.
+    ["vluchtmonitoring", /vluchtmonitoring|flight monitoring|automatisch.*vlucht|automatic.*flight/i],
     ["voorrang", /voorrang|prioriteit|priority/i],
     ["verzamelfactuur zonder afspraak", /^(Of op één verzamelfactuur|Or on one consolidated invoice)$/],
   ];

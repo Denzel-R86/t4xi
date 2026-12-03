@@ -428,7 +428,7 @@
     ],
     "mPerks": [
       "Prijs per rit vooraf schriftelijk vastgelegd",
-      "Vluchtnummer bij de boeking, zodat het ophaalmoment op uw vlucht wordt afgestemd",
+      "Wij volgen uw vluchtstatus en passen het ophaalmoment aan",
       "Ophalen bij uw adres — u hoeft niet naar een opstapplaats te lopen",
       "Nieuwe klanten betalen vooraf; op rekening (14 dagen) na goedkeuring",
       "Geen jaarcontract"
@@ -548,7 +548,7 @@
         "name": "Congres en conferentie",
         "desc": "Wij halen sprekers en internationale gasten op van Schiphol en brengen hen naar de locatie, met naambordje bij aankomst. Het ophaalmoment stemmen we af op het vluchtnummer.",
         "details": [
-          "Ophaalmoment afgestemd op vluchtnummer",
+          "Vluchtstatus gevolgd, ophaalmoment afgestemd",
           "Ophalen met naambordje op Schiphol",
           "Engelstalige service beschikbaar"
         ],
