@@ -394,19 +394,19 @@
       "kicker": "Meer dan losse ritten",
       "kop1": "Mobiliteit die",
       "kop2": "met u meebeweegt",
-      "intro": "Van vaste Schipholritten tot zakelijk vervoer en events: kies een product met heldere afspraken en voorspelbare kosten.",
+      "intro": "Van vaste Schipholritten tot zakelijk vervoer en events: heldere afspraken en een vaste prijs per rit, vooraf bekend.",
       "p1Naam": "Airport Membership",
-      "p1Desc": "Vier of acht vaste Schipholritten per maand, met prioriteit en heldere afspraken.",
-      "p1Van": "Vanaf €279 per maand",
+      "p1Desc": "Uw vaste Schipholroute en de prijs per rit, vooraf schriftelijk vastgelegd.",
+      "p1Van": "Vaste prijs per rit, per route",
       "p2Naam": "Zakelijke rittenkaart",
-      "p2Desc": "Gedeelde ritcredits voor uw team, met één overzichtelijke maandfactuur.",
-      "p2Van": "Vanaf €499 voor 10 ritten",
+      "p2Desc": "Een vooraf afgesproken aantal ritten voor uw team, tegen de vaste prijs per route.",
+      "p2Van": "Vaste prijs per rit, per route",
       "p3Naam": "Hotelcontract",
       "p3Desc": "Een representatieve transferpartner voor uw hotel en uw gasten.",
       "p3Van": "Offerte op maat",
-      "p4Naam": "Event Shuttles",
-      "p4Desc": "Gecoördineerd vervoer voor bruiloften, congressen en zakelijke events.",
-      "p4Van": "Vanaf €299 per dag",
+      "p4Naam": "Events",
+      "p4Desc": "Vervoer voor het bruidspaar, sprekers en gasten bij bruiloften, congressen en zakelijke events.",
+      "p4Van": "Indicatie vanaf €319 (4 uur)",
       "alle": "Bekijk alle mobiliteitsproducten"
     },
     "heroKicker": "Meer dan een rit",
@@ -415,98 +415,105 @@
     "heroIntro": "T4XI maakt terugkerend luchthaven- en zakelijk vervoer voorspelbaar. U boekt sneller, betaalt een vaste prijs en krijgt duidelijke afspraken over chauffeur, voertuig, passagiers en bagage.",
     "ctaZakelijk": "Zakelijk",
     "heroStats": [
-      "Membership vanaf",
-      "Rittenkaart 20 ritten",
-      "Maanden geldigheid ritcredits",
+      "Uw prijs staat vast",
+      "Vast aanspreekpunt",
+      "Verzamelfactuur op afspraak",
       "Diensten"
+    ],
+    "heroStatValues": [
+      "Vooraf",
+      "1",
+      "Per rit",
+      "4"
     ],
     "mKop1": "Nooit meer",
     "mKop2": "nadenken over Schiphol",
-    "mIntro": "Vliegt u regelmatig? Met een T4XI Airport Membership reserveert u eenvoudig uw ritten voor een vast maandbedrag. Geen lastminuteboeking of onverwachte prijsstijging bij druk verkeer.",
+    "mIntro": "Vliegt u regelmatig? Met een T4XI Airport Membership leggen we uw vaste route en de prijs per rit vooraf schriftelijk met u vast. U hoeft niet elke rit opnieuw een prijs aan te vragen en betaalt per rit of op één verzamelfactuur.",
     "mTiers": [
       {
         "name": "Frequent",
-        "price": "€279",
-        "per": "/maand",
-        "desc": "4 Schiphol-ritten · Vaste vertrekregio, daluren mogelijk"
+        "price": "Routeprijs",
+        "per": "/rit",
+        "desc": "4 vaste Schipholritten per maand · Uw route en prijs per rit vastgelegd"
       },
       {
         "name": "Business",
-        "price": "€549",
-        "per": "/maand",
-        "desc": "8 Schiphol-ritten · 2 vaste adressen, prioriteit"
+        "price": "Routeprijs",
+        "per": "/rit",
+        "desc": "8 Schipholritten per maand · 2 vaste adressen"
       },
       {
         "name": "First Class",
         "price": "Maatwerk",
-        "per": "/maand",
-        "desc": "Voor directie en teams · Maandfactuur en schriftelijke afspraken op maat"
+        "per": "",
+        "desc": "Voor directie en teams · Schriftelijke afspraken op maat, verzamelfactuur op afspraak"
       }
     ],
     "mPerks": [
-      "Vaste maandprijs — ook bij vertraging, files of vroeg vertrek",
-      "Vluchttijden worden automatisch gemonitord",
+      "Prijs per rit vooraf schriftelijk vastgelegd",
+      "Vluchtnummer bij de boeking, zodat het ophaalmoment op uw vlucht wordt afgestemd",
       "Ophalen bij uw adres — u hoeft niet naar een opstapplaats te lopen",
-      "Ongebruikte ritten rollen 1 maand door",
-      "Altijd opzegbaar — geen jaarcontract"
+      "Nieuwe klanten betalen vooraf; op rekening (14 dagen) na goedkeuring",
+      "Geen jaarcontract"
     ],
     "mTblHead": [
-      "Per maand: 8 Schiphol-ritten",
+      "Bij terugkerende Schipholritten",
       "Los boeken",
-      "T4XI Business"
+      "Airport Membership"
     ],
     "mTblRows": [
       [
-        "Vaste maandprijs",
-        "✕",
-        "✓"
+        "Prijs per rit",
+        "Vaste prijs vooraf",
+        "Dezelfde vaste prijs, schriftelijk vastgelegd"
       ],
       [
-        "Prijs vooraf vastgelegd",
+        "Aanvragen",
         "Per rit opnieuw",
-        "Ja"
+        "Eén keer afspreken"
       ],
       [
-        "Indicatie losse kosten (8 × €79)",
-        "± €632",
-        "€549"
+        "Factuur",
+        "Per rit",
+        "Vooraf, of op rekening na goedkeuring"
       ],
       [
-        "Voordeel per maand",
+        "Aanspreekpunt",
         "—",
-        "± €83 + prioriteit"
+        "Eén vast aanspreekpunt"
       ]
     ],
     "zEyebrow": "Zakelijk",
-    "zKop1": "Ritcredits voor",
-    "zKop2": "uw hele team",
-    "zIntro": "Koop een blok ritcredits voor uw bedrijf. Medewerkers boeken zelf hun rit via T4XI — u ontvangt één overzichtelijke factuur per maand. Geen declaraties, geen bonnetjes, geen gedoe.",
+    "zKop1": "Een rittenkaart voor",
+    "zKop2": "het vervoer van uw team",
+    "zIntro": "Een rittenkaart voor uw bedrijf: een vooraf afgesproken aantal ritten tegen de vaste prijs per route. Wij plannen de ritten voor uw medewerkers. Nieuwe klanten betalen vooraf; op rekening of met een verzamelfactuur na goedkeuring en op afspraak.",
     "zTiers": [
       {
         "name": "Starter",
-        "price": "€499",
-        "per": " incl.",
-        "desc": "10 ritten · 1 reiziger"
+        "price": "Routeprijs",
+        "per": "/rit",
+        "desc": "10 ritten · Eén contactpersoon"
       },
       {
         "name": "Team",
-        "price": "€899",
-        "per": " incl.",
-        "desc": "20 ritten · tot 5 reizigers, €45/rit"
+        "price": "Routeprijs",
+        "per": "/rit",
+        "desc": "20 ritten · Meerdere reizigers via één contactpersoon"
       },
       {
         "name": "Corporate",
-        "price": "€1.599",
-        "per": " incl.",
-        "desc": "40 ritten · onbeperkt aantal reizigers, €40/rit"
+        "price": "Maatwerk",
+        "per": "",
+        "desc": "Zakelijk vervoersplan · Vanaf 40 ritten per maand, afspraken per route, verzamelfactuur op afspraak"
       }
     ],
+    "routeVoorbeeld": "Voorbeeld uit het actuele tarief: {route} €{price} per rit.",
     "zPerks": [
-      "Eén maandfactuur op bedrijfsnaam, met btw-specificatie",
-      "Meerdere medewerkers reizen op dezelfde ritcredits",
-      "Ritoverzicht per medewerker bij de maandfactuur",
-      "Credits geldig 6 maanden",
-      "Voorrang bij de planning van uw ritten"
+      "Factuur op bedrijfsnaam met btw-specificatie; verzamelfactuur op afspraak",
+      "Meerdere reizigers, geregeld via één contactpersoon",
+      "Overzicht van uitgevoerde ritten bij de factuur",
+      "Vaste prijs per rit vooraf — geen nieuwe offerte per rit",
+      "Een vertrouwde chauffeur waar mogelijk"
     ],
     "zIdeaal": "Ideaal voor",
     "zTags": [
@@ -526,7 +533,7 @@
       "Maandfactuur of per rit — uw keuze",
       "Ook voor late aankomsten en vroege vluchten, vooraf ingepland",
       "Vaste chauffeur voor uw hotel mogelijk",
-      "Maandrapportage voor uw administratie"
+      "Ritoverzicht bij de maandfactuur"
     ],
     "hHoe": "Hoe het werkt",
     "hSteps": [
@@ -535,7 +542,7 @@
       "De gast ontvangt een bevestiging en de naam van de chauffeur",
       "U ontvangt één maandfactuur voor uw administratie"
     ],
-    "eEyebrow": "Event Shuttles",
+    "eEyebrow": "Events",
     "eKop1": "Eén aanspreekpunt",
     "eKop2": "voor uw hele event",
     "eIntro": "Van bruiloften tot bedrijfsevents — T4XI regelt het vervoer. U heeft één aanspreekpunt, één factuur en de zekerheid dat uw gasten op tijd aankomen.",
@@ -548,23 +555,23 @@
           "Vaste chauffeur voor bruidspaar",
           "Geduldige wachttijd voor fotografie"
         ],
-        "price": "Vanaf €299 per dag"
+        "price": "Indicatie vanaf €319 voor 4 uur · extra uur €71 · aanrit afhankelijk van ophaaladres"
       },
       {
         "name": "Bedrijfsevent",
         "desc": "Meerdere ritten voor directie, sprekers of VIP-gasten. Wij coördineren de planning — u concentreert zich op het event.",
         "details": [
-          "Meerdere ritten tegelijk mogelijk",
+          "Meerdere ritten achter elkaar in te plannen",
           "Één factuur achteraf",
           "Ritplanning vooraf gedeeld met de organisator"
         ],
-        "price": "Op aanvraag — ritpakket"
+        "price": "Per rit volgens routeprijs, of per uur (indicatie €71/uur)"
       },
       {
         "name": "Congres en conferentie",
-        "desc": "Wij halen sprekers en internationale gasten op van Schiphol en brengen hen naar de locatie. Met naambordje bij aankomst en actieve vluchtmonitoring.",
+        "desc": "Wij halen sprekers en internationale gasten op van Schiphol en brengen hen naar de locatie, met naambordje bij aankomst. Het ophaalmoment stemmen we af op het vluchtnummer.",
         "details": [
-          "Vluchtmonitoring inbegrepen",
+          "Ophaalmoment afgestemd op vluchtnummer",
           "Ophalen met naambordje op Schiphol",
           "Engelstalige service beschikbaar"
         ],
@@ -578,7 +585,7 @@
           "Discrete, stille service",
           "Wachten inbegrepen"
         ],
-        "price": "Op aanvraag"
+        "price": "Per uur, indicatie €71/uur · aanrit afhankelijk van ophaaladres"
       },
       {
         "name": "Toeristische dagtocht",
@@ -588,12 +595,12 @@
           "Max. 4 passagiers",
           "All-in dagtarief"
         ],
-        "price": "Vanaf €349 all-in"
+        "price": "Indicatie vanaf €449 retour (Keukenhof, 3 uur verblijf)"
       }
     ],
     "formMembership": {
       "title": "Membership aanvragen",
-      "intro": "Kies uw pakket en wij nemen binnen 24 uur contact met u op.",
+      "intro": "Vertel ons uw vaste route en hoe vaak u vliegt. Wij nemen binnen 24 uur contact met u op met een offerte voor de prijs per rit.",
       "cta": "Membership aanvragen",
       "note": "Geen jaarcontract. Altijd opzegbaar.",
       "naam": "Naam",
@@ -612,14 +619,14 @@
       ],
       "pakket": "Pakket voorkeur",
       "pakketOpts": [
-        "Frequent — €279/maand (4 ritten)",
-        "Business — €549/maand (8 ritten)",
+        "Frequent — enkele ritten per maand",
+        "Business — meerdere ritten per maand",
         "First Class — maatwerk"
       ],
       "mailSubject": "Aanvraag Airport Membership"
     },
     "formZakelijk": {
-      "title": "Zakelijke rittenkaart aanvragen",
+      "title": "Zakelijk vervoersplan aanvragen",
       "intro": "Voor bedrijven, met een factuur op naam en vermelding van uw btw-nummer.",
       "cta": "Offerte aanvragen",
       "contact": "Contactpersoon",
@@ -640,14 +647,14 @@
       ],
       "pakket": "Pakket voorkeur",
       "pakketOpts": [
-        "Starter — €499 (10 ritten)",
-        "Team — €899 (20 ritten)",
-        "Corporate — €1.599 (40 ritten)",
+        "Starter — tot ongeveer 10 ritten per maand",
+        "Team — rond 20 ritten per maand",
+        "Corporate — vanaf 40 ritten per maand",
         "Maatwerk — ik wil een offerte op maat"
       ],
       "route": "Gebruikelijk traject",
       "routePl": "Bijv. Amsterdam/Almere → Schiphol",
-      "mailSubject": "Offerteaanvraag zakelijke rittenkaart"
+      "mailSubject": "Offerteaanvraag zakelijk vervoersplan"
     },
     "formHotel": {
       "title": "Partnerschap bespreken",
@@ -837,22 +844,22 @@
     "kop1": "T4XI voor",
     "kop2": "zakelijke klanten",
     "intro": "Van maandelijkse afspraken tot een eenmalige rit voor directie of gasten: T4XI verzorgt betrouwbaar en representatief zakelijk vervoer.",
-    "p1Titel": "Facturatie op rekening",
-    "p1Sub": "Maandelijkse factuur, geen gedoe met declaraties",
-    "p2Titel": "Vaste chauffeur",
-    "p2Sub": "Uw medewerkers kennen hun chauffeur persoonlijk",
+    "p1Titel": "Op rekening na goedkeuring",
+    "p1Sub": "Eerst vooraf betalen; daarna factuur per rit of verzamelfactuur op afspraak",
+    "p2Titel": "Vertrouwde chauffeur",
+    "p2Sub": "Waar mogelijk rijdt dezelfde chauffeur voor uw team",
     "p3Titel": "Maandelijkse ritten",
-    "p3Sub": "Volumekorting vanaf 10 ritten per maand",
+    "p3Sub": "Vaste prijs per rit, vastgelegd in één afspraak",
     "p4Titel": "Zakelijk account",
     "p4Sub": "Ritoverzicht en direct contact",
     "contactCta": "Neem contact op",
     "accountKop": "Zakelijk account",
-    "f1": "Maandelijkse factuur",
-    "f2": "Vaste chauffeur",
+    "f1": "Verzamelfactuur op afspraak",
+    "f2": "Vertrouwde chauffeur waar mogelijk",
     "f3": "Ritregistratie en overzicht",
-    "f4": "Voorrang bij planning en ondersteuning",
-    "f5": "Volumekorting",
-    "f6": "Onbeperkte ritten",
+    "f4": "Beschikbaarheid per aanvraag bevestigd",
+    "f5": "Vaste prijs per rit vooraf",
+    "f6": "Eén vast aanspreekpunt",
     "vertrouwen": "Eén aanspreekpunt, heldere ritafspraken en overzichtelijke maandfacturatie.",
     "aanvragen": "Vraag zakelijk account aan"
   },
@@ -1055,12 +1062,12 @@
     "passagiers": "1–4 passagiers",
     "details": "Details & programma",
     "aanvragen": "Dagtocht aanvragen",
-    "retourAuto": "retour, voor de gehele auto",
+    "retourAuto": "indicatie retour, hele auto, incl. {uren} uur verblijf",
     "opAanvraag": "Op aanvraag",
     "programma": "Indicatief dagprogramma",
     "programmaNa": "De volgorde en samenstelling stemmen wij met u af. De definitieve planning ontvangt u na bevestiging van uw reservering.",
-    "retourPrijs": "Retourprijs",
-    "heleAuto": "voor de gehele auto (max. 4 passagiers)",
+    "retourPrijs": "Prijsindicatie retour",
+    "heleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf · extra uur {extra} · definitieve prijs na bevestiging van datum en ophaaladres",
     "maatwerk": "planning en prijs stemmen wij op maat af",
     "sluiten": "Sluiten",
     "detailsBekijken": "Details bekijken"
@@ -1392,7 +1399,7 @@
     "partnerTitle": "Partner worden",
     "partnerDesc": "Word chauffeurspartner van T4XI. Kies een transparant pakket met 5–20% ritcommissie, onboarding in 5 werkdagen en wekelijkse uitbetaling. Instappen kan vanaf €0 per maand.",
     "productenTitle": "Mobiliteitsproducten",
-    "productenDesc": "Airport Memberships, zakelijke rittenkaarten, hotelcontracten en event shuttles. Vaste mobiliteit met voorspelbare kosten.",
+    "productenDesc": "Airport Membership, zakelijk vervoersplan, hotelcontract en vervoer voor events. Vaste prijs per rit, vooraf bekend.",
     "contactTitle": "Contact",
     "contactDesc": "Neem contact op met T4XI: bel, mail of WhatsApp. Altijd online te boeken, voor ritten in Amsterdam, Rotterdam, Almere en Den Haag.",
     "businessTitle": "Zakelijk vervoer voor bedrijven",

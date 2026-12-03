@@ -3,14 +3,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Icon from "@/components/ui/Icon";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { MembershipForm, StrippenkaartForm, HotelForm } from "@/components/producten/ProductForms";
+import { loadRateCard } from "@/lib/pricing/rate-card";
+import { findRouteExample } from "@/lib/producten/route-example";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return pageMetadata(locale, "/producten", "productenTitle", "productenDesc");
 }
 
-/** Taalneutrale cijfers/iconen; alle tekst komt uit i18n. */
-const HERO_STAT_NUMS = ["€279", "€899", "6", "4"];
+/** Taalneutrale iconen; alle tekst — ook de waarden in de herostatistiek — komt uit i18n. */
 const EVENT_ICONS = ["heart", "building", "plane", "star", "map-pin"];
 const EVENT_DETAIL_ICONS = [
   ["clock", "user", "camera"],
@@ -68,11 +69,15 @@ function Perks({ perks, icons }: { perks: string[]; icons: string[] }) {
   );
 }
 
+// Live routeprijs (zelfde bron als /tarieven), daarom dynamisch zoals /tarieven en de homepage.
+export const dynamic = "force-dynamic";
+
 export default async function ProductenPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "producten" });
   const heroStats = t.raw("heroStats") as string[];
+  const heroStatValues = t.raw("heroStatValues") as string[];
   const mTiers = t.raw("mTiers") as Tier[];
   const mPerks = t.raw("mPerks") as string[];
   const mTblHead = t.raw("mTblHead") as string[];
@@ -83,6 +88,11 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
   const hPerks = t.raw("hPerks") as string[];
   const hSteps = t.raw("hSteps") as string[];
   const events = t.raw("events") as EventCopy[];
+  // Prijs per rit volgt uit de live routeprijs, niet uit een vaste tekst.
+  const example = findRouteExample(await loadRateCard());
+  const exampleLine = example ? (
+    <p className="mt-3 text-xs text-stone">{t("routeVoorbeeld", { route: example.route, price: example.price })}</p>
+  ) : null;
 
   return (
     <>
@@ -115,7 +125,7 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
           <div className="mt-10 flex flex-wrap gap-8 rounded-card border border-line bg-white/80 px-6 py-5 shadow-card">
             {heroStats.map((label, i) => (
               <div key={label}>
-                <div className="font-display text-[26px] font-bold leading-none text-accent">{HERO_STAT_NUMS[i]}</div>
+                <div className="font-display text-[26px] font-bold leading-none text-accent">{heroStatValues[i]}</div>
                 <div className="mt-1.5 text-xs text-secondary">{label}</div>
               </div>
             ))}
@@ -137,6 +147,7 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
               {t("mIntro")}
             </p>
             <Tiers tiers={mTiers} highlightIndex={1} />
+            {exampleLine}
             <Perks perks={mPerks} icons={MEMBERSHIP_PERK_ICONS} />
             <div className="mt-7 overflow-hidden rounded-card border border-line bg-card shadow-card">
               <table className="w-full text-sm">
@@ -181,6 +192,7 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
               {t("zIntro")}
             </p>
             <Tiers tiers={zTiers} highlightIndex={1} />
+            {exampleLine}
             <Perks perks={zPerks} icons={ZAKELIJK_PERK_ICONS} />
             <div className="mt-7 rounded-card border border-line bg-card p-5 shadow-card">
               <p className="mb-3 text-[11px] uppercase tracking-[3px] text-accent">{t("zIdeaal")}</p>
