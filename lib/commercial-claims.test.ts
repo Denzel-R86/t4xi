@@ -32,18 +32,12 @@ const locales = [
 // Op /producten staan event- en dagtochtbedragen alleen als prijsindicatie met
 // voorwaarden (herberekend 2026-12-02 vanuit de eigenaarsgrondslag). Elke prijs per rit voor
 // membership en rittenkaart komt live uit loadRateCard(), nooit uit i18n.
-test("producten: geen hardgecodeerde prijs per rit, bundel- of maandprijs", () => {
+test("producten: geen enkel vast bedrag in de teksten — bedragen komen uit de engine", () => {
+  // Sinds de duurproducten (#119) komen event-, bruiloft- en dagtochtbedragen
+  // live uit de centrale engine; teksten bevatten alleen {price}-placeholders.
   for (const [locale, messages] of locales) {
     for (const [path, text] of strings(messages.producten, "producten")) {
-      if (!text.includes("€")) continue;
-      if (/^producten\.events\[\d+\]\.price$/.test(path) || path === "producten.teaser.p4Van") {
-        // Event- en dagtochtbedragen zijn altijd een indicatie met voorwaarden.
-        assert.match(text, /Indicati|indicati/, `${locale}: ${path} is geen indicatie: "${text}"`);
-        continue;
-      }
-      assert.equal(path, "producten.routeVoorbeeld", `${locale}: bedrag op ${path}: "${text}"`);
-      assert.doesNotMatch(text, /\d/, `${locale}: routeVoorbeeld bevat een vast getal`);
-      assert.match(text, /\{price\}/);
+      assert.doesNotMatch(text, /€\s?\d|\d+\s?€/, `${locale}: vast bedrag op ${path}: "${text}"`);
     }
     for (const tier of [...messages.producten.mTiers, ...messages.producten.zTiers]) {
       assert.doesNotMatch(String(tier.price), /\d/, `${locale}: vast bedrag in tier ${tier.name}`);
@@ -109,7 +103,7 @@ test("producten: de vergelijking met los boeken claimt geen prijsvoordeel", () =
 test("dagtochten: elke geprijsde route noemt de verblijfsduur waarop de indicatie is gebaseerd", async () => {
   const { getRoutes } = await import("@/lib/dagtochten");
   for (const route of getRoutes("nl")) {
-    if (route.onAanvraag || !route.price.includes("€")) continue;
+    if (route.onAanvraag || (!route.price.includes("€") && !route.bookingDestination)) continue;
     assert.ok(typeof route.stayHours === "number" && route.stayHours > 0, route.slug);
   }
   for (const messages of [nl, en]) {
@@ -140,6 +134,19 @@ test("producten en zakelijk: betaling, vluchtbewaking en voorrang conform de com
       for (const [label, pattern] of forbidden) {
         assert.doesNotMatch(text, pattern, `${locale}: "${label}" in ${path}`);
       }
+    }
+  }
+});
+
+test("dagtochten: één prijsbron — Nederlandse routes uit de engine, vaste indicatie alleen tijdelijk bij buitenlandse routes", async () => {
+  const { getRoutes, catalogBookingHref } = await import("@/lib/dagtochten");
+  for (const route of getRoutes("nl")) {
+    if (route.bookingDestination) {
+      assert.equal(route.price, "", `${route.slug}: enginebedrag, geen vaste tekst`);
+      assert.match(catalogBookingHref(route) ?? "", /^\/boeken\?product=day_trip&/);
+    } else if (route.price.includes("€")) {
+      // Tijdelijk: internationale dagtochten wachten op de fiscale module.
+      assert.notEqual(route.country, "nl", `${route.slug}: Nederlandse route met vaste prijs`);
     }
   }
 });

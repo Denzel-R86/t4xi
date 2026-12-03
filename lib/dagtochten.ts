@@ -290,8 +290,12 @@ const ROUTES: Route[] = [
     desc: "Een dag vol Vermeer, Delfts blauw en koninklijke allure. Van de schilderachtige grachten van Delft naar het Mauritshuis in Den Haag, met desgewenst een strandwandeling in Scheveningen.",
     luggage: "Bagage in overleg",
     highlights: ["Royal Delft — De Porceleyne Fles", "Mauritshuis — Meisje met de parel", "Binnenhof & Hofvijver", "Strand van Scheveningen"],
-    price: "€499",
-    stayHours: 3,
+    price: "",
+    // Engine-prijs met Delft als bestemming en 4 uur verblijf voor beide steden.
+    // Beperking: de rit Delft ↔ Den Haag (±15 km) binnen het verblijf telt niet
+    // apart mee (meerdere stops worden nog niet automatisch geprijsd).
+    stayHours: 4,
+    bookingDestination: "Markt, Delft",
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst Delft — Markt & Nieuwe Kerk",

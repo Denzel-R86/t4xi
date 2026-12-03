@@ -406,7 +406,7 @@
       "p3Van": "Tailored quote",
       "p4Naam": "Events",
       "p4Desc": "Transport for the couple, speakers and guests at weddings, conferences and corporate events.",
-      "p4Van": "Indicative from €319 (4 hours)",
+      "p4Van": "Price calculated instantly when booking",
       "alle": "Explore all mobility products"
     },
     "heroKicker": "More than a ride",
@@ -555,7 +555,7 @@
           "A dedicated driver for the couple",
           "Patient waiting time for photography"
         ],
-        "price": "Indicative from €319 for 4 hours · extra hour €71 · approach depends on pick-up address"
+        "price": "From {price} for {hours} hours, from Amsterdam Centraal · extra hour {extra}"
       },
       {
         "name": "Corporate event",
@@ -565,7 +565,7 @@
           "One invoice afterwards",
           "Ride schedule shared with the organiser in advance"
         ],
-        "price": "Per ride at the route price, or per hour (indicative €71/hour)"
+        "price": "Per ride at the route price, or per hour: from {price} for {hours} hours"
       },
       {
         "name": "Conferences & congresses",
@@ -575,7 +575,7 @@
           "Name-sign pick-up at Schiphol",
           "English-speaking service available"
         ],
-        "price": "Per ride or day package"
+        "price": "Per ride at the fixed route price"
       },
       {
         "name": "VIP & Gala",
@@ -585,7 +585,7 @@
           "Discreet, quiet service",
           "Waiting included"
         ],
-        "price": "Per hour, indicative €71/hour · approach depends on pick-up address"
+        "price": "Per hour: from {price} for {hours} hours, from Amsterdam Centraal · extra hour {extra}"
       },
       {
         "name": "Sightseeing day trip",
@@ -595,7 +595,7 @@
           "Up to 4 passengers",
           "All-in day rate"
         ],
-        "price": "Indicative from €449 return (Keukenhof, 3 hours on site)"
+        "price": "From {price} (Keukenhof, {hours} hours on site, from Amsterdam Centraal)"
       }
     ],
     "formMembership": {
@@ -688,7 +688,10 @@
     "privacyNote": "By submitting, you confirm that you have read our",
     "privacyLink": "privacy statement",
     "sendNote": "Your request is sent directly and securely to T4XI. We handle it personally.",
-    "orWhatsapp": "Or send us a WhatsApp directly"
+    "orWhatsapp": "Or send us a WhatsApp directly",
+    "eventPrijsBijBoeken": "Price calculated instantly when booking",
+    "eventBerekenEnBoek": "Calculate and book",
+    "eventBekijkDagtochten": "View day trips"
   },
   "boekenPagina": {
     "kicker": "Book directly",

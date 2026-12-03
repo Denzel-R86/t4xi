@@ -185,3 +185,25 @@ test("validatie van het product-veld is dezelfde voor quote en boeking", () => {
   }
   assert.match(readFileSync("app/api/bookings/route.ts", "utf8"), /quoteFingerprint\(\{[\s\S]*?product,\s*\}\)/);
 });
+
+test("catalogus: Keukenhof-bedrag via de engine; zonder engineprijs geen bedrag", async () => {
+  const { loadCatalogPrices } = await import("@/lib/dagtochten-prices");
+  const prices = await loadCatalogPrices(new Date("2027-03-01T10:00:00Z"), async (input) => {
+    assert.equal(input.product?.type, "day_trip");
+    return { available: true, priceCents: 44_900, durationProduct: { extraHourPriceCents: 5_900 } } as never;
+  });
+  assert.deepEqual(prices.keukenhof, { priceCents: 44_900, extraHourPriceCents: 5_900, stayHours: 3 });
+  const none = await loadCatalogPrices(new Date("2027-03-01T10:00:00Z"), async () => ({ available: false }) as never);
+  assert.equal(none.keukenhof, null);
+});
+
+test("events op /producten: bruiloft en event via de engine met minimale duur", async () => {
+  const { loadEventPrices } = await import("@/lib/producten/event-prices");
+  const seen: string[] = [];
+  const p = await loadEventPrices(new Date("2027-03-01T10:00:00Z"), async (input) => {
+    seen.push(`${input.product?.type}:${input.product?.hours}`);
+    return { available: true, priceCents: 31_900, durationProduct: { extraHourPriceCents: 7_100, hours: input.product!.hours } } as never;
+  });
+  assert.deepEqual(seen.sort(), ["event:3", "wedding:4"]);
+  assert.equal(p.wedding?.hours, 4);
+});

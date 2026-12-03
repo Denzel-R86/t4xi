@@ -406,7 +406,7 @@
       "p3Van": "Offerte op maat",
       "p4Naam": "Events",
       "p4Desc": "Vervoer voor het bruidspaar, sprekers en gasten bij bruiloften, congressen en zakelijke events.",
-      "p4Van": "Indicatie vanaf €319 (4 uur)",
+      "p4Van": "Prijs direct berekend bij boeken",
       "alle": "Bekijk alle mobiliteitsproducten"
     },
     "heroKicker": "Meer dan een rit",
@@ -555,7 +555,7 @@
           "Vaste chauffeur voor bruidspaar",
           "Geduldige wachttijd voor fotografie"
         ],
-        "price": "Indicatie vanaf €319 voor 4 uur · extra uur €71 · aanrit afhankelijk van ophaaladres"
+        "price": "Vanaf {price} voor {hours} uur, vanaf Amsterdam Centraal · extra uur {extra}"
       },
       {
         "name": "Bedrijfsevent",
@@ -565,7 +565,7 @@
           "Één factuur achteraf",
           "Ritplanning vooraf gedeeld met de organisator"
         ],
-        "price": "Per rit volgens routeprijs, of per uur (indicatie €71/uur)"
+        "price": "Per rit volgens routeprijs, of per uur: vanaf {price} voor {hours} uur"
       },
       {
         "name": "Congres en conferentie",
@@ -575,7 +575,7 @@
           "Ophalen met naambordje op Schiphol",
           "Engelstalige service beschikbaar"
         ],
-        "price": "Per rit of dagpakket"
+        "price": "Per rit volgens de vaste routeprijs"
       },
       {
         "name": "VIP & Gala",
@@ -585,7 +585,7 @@
           "Discrete, stille service",
           "Wachten inbegrepen"
         ],
-        "price": "Per uur, indicatie €71/uur · aanrit afhankelijk van ophaaladres"
+        "price": "Per uur: vanaf {price} voor {hours} uur, vanaf Amsterdam Centraal · extra uur {extra}"
       },
       {
         "name": "Toeristische dagtocht",
@@ -595,7 +595,7 @@
           "Max. 4 passagiers",
           "All-in dagtarief"
         ],
-        "price": "Indicatie vanaf €449 retour (Keukenhof, 3 uur verblijf)"
+        "price": "Vanaf {price} (Keukenhof, {hours} uur verblijf, vanaf Amsterdam Centraal)"
       }
     ],
     "formMembership": {
@@ -688,7 +688,10 @@
     "privacyNote": "Door te verzenden bevestigt u dat u onze",
     "privacyLink": "privacyverklaring",
     "sendNote": "Uw aanvraag wordt rechtstreeks en veilig naar T4XI verzonden. Wij verwerken deze persoonlijk.",
-    "orWhatsapp": "Of stuur ons direct een WhatsApp"
+    "orWhatsapp": "Of stuur ons direct een WhatsApp",
+    "eventPrijsBijBoeken": "Prijs direct berekend bij boeken",
+    "eventBerekenEnBoek": "Bereken en boek",
+    "eventBekijkDagtochten": "Bekijk de dagtochten"
   },
   "boekenPagina": {
     "kicker": "Direct reserveren",
