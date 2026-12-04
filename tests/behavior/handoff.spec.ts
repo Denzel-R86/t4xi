@@ -35,7 +35,7 @@ test.describe("Handoff hero → /boeken (PR 2.3)", () => {
     await open(page, "/");
     await fillSentence(page);
 
-    const confirm = sentence(page).getByRole("link", { name: "Bekijk mijn vaste prijs" });
+    const confirm = sentence(page).getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ });
     const href = (await confirm.getAttribute("href")) ?? "";
     expect(href).toMatch(/\/boeken\?h=1$/);
 
@@ -77,7 +77,7 @@ test.describe("Handoff hero → /boeken (PR 2.3)", () => {
 
     const held: Route[] = [];
     await page.route("**/api/pricing/quote", (route) => void held.push(route));
-    await sentence(page).getByRole("link", { name: "Bekijk mijn vaste prijs" }).click();
+    await sentence(page).getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ }).click();
     await expect(page).toHaveURL(/\/boeken\?h=1$/);
     await expect.poll(() => held.length).toBeGreaterThan(0);
 
@@ -176,7 +176,7 @@ test.describe("Handoff-overgang desktop @desktop", () => {
     });
     await open(page, "/");
     await fillSentence(page);
-    await sentence(page).getByRole("link", { name: "Bekijk mijn vaste prijs" }).click();
+    await sentence(page).getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ }).click();
     await expect(page).toHaveURL(/\/boeken\?h=1$/);
     const line = page.locator(".hx-handoff-journey").first();
     await expect(line).toBeVisible();
