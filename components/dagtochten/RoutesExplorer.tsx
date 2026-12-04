@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import Icon from "@/components/ui/Icon";
-import { EXTRA_HOUR_PRICE, catalogBookingHref, getFeatured, getRoutes, type Country, type Locale, type Route } from "@/lib/dagtochten";
+import { catalogBookingHref, getFeatured, getRoutes, type Country, type Locale, type Route } from "@/lib/dagtochten";
 import type { CatalogPrice } from "@/lib/dagtochten-prices";
 import { formatEuro } from "@/lib/format/currency";
 import { Link } from "@/i18n/navigation";
@@ -13,15 +13,14 @@ import { Link } from "@/i18n/navigation";
 export type EnginePrices = Record<string, CatalogPrice | null>;
 
 /**
- * Wat een kaart/modal als prijs toont. Routes met `bookingDestination` tonen
- * UITSLUITEND het enginebedrag (of geen bedrag); overige routes hun indicatie.
+ * Wat een kaart/modal als prijs toont: UITSLUITEND het enginebedrag van een
+ * route met `bookingDestination`, anders geen bedrag (op aanvraag). Er is geen
+ * vaste tekst als terugval.
  */
-function priceFor(route: Route, prices: EnginePrices | undefined): { amount: string; extra: string; engine: boolean } | null {
-  if (route.bookingDestination) {
-    const p = prices?.[route.slug];
-    return p ? { amount: formatEuro(p.priceCents / 100), extra: formatEuro(p.extraHourPriceCents / 100), engine: true } : null;
-  }
-  return route.price ? { amount: route.price, extra: EXTRA_HOUR_PRICE, engine: false } : null;
+function priceFor(route: Route, prices: EnginePrices | undefined): { amount: string; extra: string } | null {
+  if (!route.bookingDestination) return null;
+  const p = prices?.[route.slug];
+  return p ? { amount: formatEuro(p.priceCents / 100), extra: formatEuro(p.extraHourPriceCents / 100) } : null;
 }
 
 /**
@@ -143,7 +142,7 @@ export default function RoutesExplorer({ prices }: { prices?: EnginePrices } = {
                   <>
                     <span className="font-playfair text-[28px] font-bold text-accent">{priceFor(r, prices)!.amount}</span>
                     <span className="text-xs text-secondary">
-                      {priceFor(r, prices)!.engine ? t("engineAuto", { uren: r.stayHours ?? 3 }) : t("retourAuto", { uren: r.stayHours ?? 4 })}
+                      {t("engineAuto", { uren: r.stayHours ?? 3 })}
                     </span>
                   </>
                 )}
@@ -276,12 +275,10 @@ export function RouteModal({ route, onClose, prices }: { route: Route; onClose: 
             </>
           ) : (
             <>
-              <span className="text-xs uppercase tracking-wider text-stone">{shown.engine ? t("enginePrijs") : t("retourPrijs")}</span>
+              <span className="text-xs uppercase tracking-wider text-stone">{t("enginePrijs")}</span>
               <span className="font-playfair text-4xl font-bold text-accent">{shown.amount}</span>
               <span className="text-xs text-secondary">
-                {shown.engine
-                  ? t("engineHeleAuto", { uren: route.stayHours ?? 3, extra: shown.extra })
-                  : t("heleAuto", { uren: route.stayHours ?? 4, extra: shown.extra })}
+                {t("engineHeleAuto", { uren: route.stayHours ?? 3, extra: shown.extra })}
               </span>
             </>
           )}

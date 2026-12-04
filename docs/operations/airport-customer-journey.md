@@ -1,6 +1,6 @@
 # Klantreis — ophalen op de luchthaven
 
-**Laatst bijgewerkt:** 20 juli 2026
+**Laatst bijgewerkt:** 4 december 2026 (vluchtcontrole door de chauffeur)
 
 Deze reis beschrijft wat het systeem en de operatie **kunnen waarmaken**. Waar een
 stap afhangt van een onbevestigd gegeven, staat dat erbij.
@@ -11,7 +11,7 @@ stap afhangt van een onbevestigd gegeven, staat dat erbij.
 
 ```mermaid
 flowchart TD
-    A[Klant boekt met vluchtnummer] --> B[Vluchtstatus wordt gevolgd]
+    A[Klant boekt met vluchtnummer] --> B[Chauffeur controleert vluchtstatus vóór de ophaalrit]
     B --> C[Passagier landt]
     C --> D[60 minuten inbegrepen tijd start]
     D --> E[Passagier haalt bagage op]
@@ -47,7 +47,7 @@ Zie `docs/risk/airport-risk-register.md`, risico A2.
 | Stap | Systeem | Mens |
 |---|---|---|
 | Boeking | Vluchtnummer verplicht, richting afgeleid als `arrival` | — |
-| Volgen | — | Dispatch controleert handmatig |
+| Vluchtcontrole | Vluchtnummer verplicht; vluchtkaart controleert het nummer bij boeken | Chauffeur controleert de vluchtstatus vóór de ophaalrit (zie hieronder) |
 | Landing | — | Dispatch stelt vast op basis van vluchtinformatie |
 | Inbegrepen tijd | Beleid vastgelegd in de voorwaarden | Dispatch bewaakt overschrijding |
 | Bagage | — | Passagier |
@@ -57,9 +57,28 @@ Zie `docs/risk/airport-risk-register.md`, risico A2.
 | Instappen | — | — |
 | Rit | Prijs stond vooraf vast | Chauffeur |
 
-Er is **geen automatische vluchtkoppeling**. Het volgen gebeurt met de hand; dat
-is ook precies zo geformuleerd naar de klant: *"wij volgen uw vluchtstatus"*, nooit
-*"realtime monitoring"*.
+Er is **geen automatische vluchtbewaking**. De Schiphol-koppeling werkt alleen
+als eenmalige controle van het vluchtnummer tijdens het boeken. De pollende monitor
+in de code is nooit ingepland: op productie ontbreken pg_cron en pg_net, en er is
+op 4 december 2026 nog geen enkele monitorronde gedraaid. Automatische bewaking
+blijft een toekomstige verbetering; tot die er aantoonbaar is, claimen we hem niet.
+
+### Werkwijze: vluchtcontrole door de chauffeur (besluit eigenaar 4 december 2026)
+
+De chauffeur die de rit rijdt, controleert na de boeking zelf de vluchtstatus. Dat
+is onderdeel van de dienst en mag zo naar de klant worden gecommuniceerd.
+
+| Moment | Wat de chauffeur doet |
+|---|---|
+| Bij het inplannen van de rit | Vluchtnummer, datum en geplande landingstijd naast elkaar leggen. Klopt het nummer niet, dan de klant vóór de ritdag benaderen |
+| Vóór vertrek naar de luchthaven | Actuele vluchtstatus opzoeken (luchthaven- of maatschappijsite) en het ophaalmoment daarop afstemmen |
+| Bij vertraging | Ophaalmoment laten meeschuiven; de klant hoeft niets te doen. De inbegrepen wachttijd loopt vanaf de werkelijke landing |
+| Bij vervroeging of annulering | Klant actief benaderen met het werkelijke ophaalmoment, of de annuleringsregel toepassen |
+
+Naar de klant formuleren we het als: *"Uw chauffeur controleert vóór de ophaalrit de
+actuele vluchtstatus en stemt het ophaalmoment daarop af."* Nooit *"wij volgen uw
+vlucht"*, *"automatisch"*, *"continu"* of *"realtime"*. Dat bewaakt
+`lib/commercial-claims.test.ts`.
 
 ---
 
@@ -84,7 +103,7 @@ De ophaallocatie komt bewust pas ná de landing. Zie ADR-011.
 | Klant meldt zich niet | Bij 45 minuten contact opnemen — vóór de inbegrepen tijd volloopt |
 | Boven 60 minuten | Meerkosten bespreken vóórdat ze ontstaan, niet achteraf factureren |
 | Vlucht geannuleerd | Klant mag kosteloos annuleren, mits gemeld vóór het geplande ophaalmoment |
-| Geen of onjuist vluchtnummer | Vlucht kan niet gevolgd worden; het oorspronkelijk afgesproken ophaalmoment geldt |
+| Geen of onjuist vluchtnummer | Vlucht kan niet gecontroleerd worden; het oorspronkelijk afgesproken ophaalmoment geldt |
 
 Het contactmoment bij 45 minuten is bewust gekozen: dat is het laatste moment
 waarop nog iets af te spreken valt in plaats van achteraf te verrekenen.

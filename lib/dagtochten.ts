@@ -1,5 +1,6 @@
 /** Dagtochten-routedata — overgenomen uit het t4xi_v14 bronbestand (dagtochten.html). */
 
+
 export type Country = "be" | "nl" | "de" | "lu";
 
 export type Route = {
@@ -17,9 +18,8 @@ export type Route = {
   highlights: string[];
   price: string;
   /**
-   * Verblijfsduur ter bestemming waarop de prijsindicatie is gebaseerd
-   * (chauffeur blijft beschikbaar). Herberekend 2026-12-02 vanuit de
-   * eigenaarsgrondslag; extra uren volgens EXTRA_HOUR_PRICE.
+   * Standaard verblijfsduur ter bestemming (chauffeur blijft beschikbaar)
+   * waarmee de engine het catalogusbedrag en de boekingsvoorinstelling maakt.
    */
   stayHours?: number;
   /**
@@ -43,7 +43,10 @@ export type Route = {
    * productdefinitie uit ADR-012 vaststaat.
    */
   itinerary: string[];
-  /** True als de route niet als standaardarrangement leverbaar is. */
+  /**
+   * True als de route geen standaardprijs toont: niet als standaardarrangement
+   * leverbaar, of (buitenland) nog geen fiscaal bepaalde prijs per land.
+   */
   onAanvraag?: boolean;
   /**
    * Optioneel bestemmingsbeeld onder /public/dagtochten/<slug>.jpg. Wanneer leeg
@@ -76,8 +79,10 @@ const BRUGGE: Route = {
   desc: "Brugge is een van de best bewaarde middeleeuwse steden van Europa. De kanalen, het belfort en de ambachtelijke chocolade maken het een onvergetelijke bestemming. T4XI brengt u rechtstreeks naar het hart van deze sprookjesstad.",
   luggage: "Bagage in overleg",
   highlights: [],
-  price: "€1.029",
-  stayHours: 4,
+  // Buitenland (besluit eigenaar 04-12): op aanvraag tot de fiscale module de btw
+  // per land bepaalt. Geen bedrag incl. 9% NL-btw als terugval.
+  price: "Op aanvraag",
+  onAanvraag: true,
   image: "/dagtochten/brugge.jpg",
   itinerary: [
     "Vertrek vanuit Amsterdam, Almere of Rotterdam",
@@ -117,8 +122,10 @@ const ROUTES: Route[] = [
     desc: "Gent combineert middeleeuwse grandeur met een bruisende studentencultuur. Het Gravensteen, de Graslei en de culinaire Patershol-wijk maken het tot een perfecte dagtrip.",
     luggage: "Bagage in overleg",
     highlights: ["Gravensteen (Kasteel van de Graven)", "Korenmarkt & historische binnenstad", "Patershol — culinaire wijk", "Kunstmuseum MSK Gent"],
-    price: "€939",
-    stayHours: 4,
+    // Buitenland (besluit eigenaar 04-12): op aanvraag tot de fiscale module de btw
+    // per land bepaalt. Geen bedrag incl. 9% NL-btw als terugval.
+    price: "Op aanvraag",
+    onAanvraag: true,
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst — start bij Gravensteen (kasteel)",
@@ -138,8 +145,10 @@ const ROUTES: Route[] = [
     desc: "De hoofdstad van Europa barst van cultuur: de Grote Markt op de UNESCO-Werelderfgoedlijst, het Atomium, prachtige art-nouveauarchitectuur en de beroemde Belgische keuken.",
     luggage: "Bagage op aanvraag",
     highlights: ["Grand Place — UNESCO Werelderfgoed", "Atomium & Mini-Europe", "Koninklijk Paleis & Kunstberg", "Chocolade- en bierproeverij"],
-    price: "€919",
-    stayHours: 4,
+    // Buitenland (besluit eigenaar 04-12): op aanvraag tot de fiscale module de btw
+    // per land bepaalt. Geen bedrag incl. 9% NL-btw als terugval.
+    price: "Op aanvraag",
+    onAanvraag: true,
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst — Grand Place & Manneken Pis",
@@ -159,8 +168,10 @@ const ROUTES: Route[] = [
     desc: "De Kölner Dom domineert het stadssilhouet en is een absolute must-see. Combineer dit met moderne kunst, de Rijnpromenade en authentiek Kölsch-bier in een traditioneel Brauhaus.",
     luggage: "Bagage in overleg",
     highlights: ["Kölner Dom — UNESCO-Werelderfgoed", "Museum Ludwig (moderne kunst)", "Rijnpromenade & Altstadt", "Kölsch-bierproeverij in een Brauhaus"],
-    price: "€1.029",
-    stayHours: 4,
+    // Buitenland (besluit eigenaar 04-12): op aanvraag tot de fiscale module de btw
+    // per land bepaalt. Geen bedrag incl. 9% NL-btw als terugval.
+    price: "Op aanvraag",
+    onAanvraag: true,
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst Keulen — Kölner Dom bezoek",
@@ -179,8 +190,10 @@ const ROUTES: Route[] = [
     desc: "Antwerpen is een internationale diamant- en modestad. Van Rubens tot hedendaagse couture — de compacte binnenstad is verrassend veelzijdig.",
     luggage: "Bagage in overleg",
     highlights: ["Rubenshuis & Koninklijk Museum", "Diamantwijk", "Grote Markt & Onze-Lieve-Vrouwekathedraal", "Modemuseum MoMu"],
-    price: "€819",
-    stayHours: 4,
+    // Buitenland (besluit eigenaar 04-12): op aanvraag tot de fiscale module de btw
+    // per land bepaalt. Geen bedrag incl. 9% NL-btw als terugval.
+    price: "Op aanvraag",
+    onAanvraag: true,
     image: "/dagtochten/antwerpen.jpg",
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
@@ -269,8 +282,10 @@ const ROUTES: Route[] = [
     desc: "Düsseldorf is Duitslands meest elegante stad — mode, design en de beroemde \"Kö\" (Königsallee). Combineer high-end shopping met kunst en een Altbier in de Altstadt.",
     luggage: "Bagage in overleg",
     highlights: ["Königsallee (de \"Kö\") — luxe shopping", "Altstadt & Rijnpromenade", "Kunstsammlung NRW (K20 & K21)", "MedienHafen — avant-garde architectuur"],
-    price: "€939",
-    stayHours: 4,
+    // Buitenland (besluit eigenaar 04-12): op aanvraag tot de fiscale module de btw
+    // per land bepaalt. Geen bedrag incl. 9% NL-btw als terugval.
+    price: "Op aanvraag",
+    onAanvraag: true,
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst — Königsallee wandeling",
@@ -663,9 +678,6 @@ function localizeRoute(r: Route, locale: Locale): Route {
     itinerary: c.itinerary,
   };
 }
-
-/** Prijsindicatie per extra uur verblijf (incl. btw), herberekend 2026-12-02. */
-export const EXTRA_HOUR_PRICE = "€59";
 
 /** DE routes voor een locale — prijzen/slugs/afstanden onveranderd. */
 export function getRoutes(locale: Locale): Route[] {

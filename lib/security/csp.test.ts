@@ -304,3 +304,55 @@ test("SSG-lijst klopt met de laatste build (alleen als .next aanwezig is)", (t) 
     .filter((r) => r !== "/dashboard" && r !== "/klant").sort();
   assert.deepEqual(ssg, [...SSG_PAGE_PATHS].sort());
 });
+
+// ── Report-only volgt de afgedwongen tracker-origins ───────────────────────
+// Zonder deze pariteit meldt report-only iedere toegestane GA4-/Meta-hit als
+// overtreding en vervuilt dat de S1-observatie vóór het enforce-besluit.
+const TRACKER_ORIGINS = [GOOGLE_SCRIPT, ...GOOGLE_CONNECT, META_SCRIPT, META_ENDPOINT];
+const trackerSources = (sources: string[]) => sources.filter((s) => TRACKER_ORIGINS.includes(s)).sort();
+
+for (const scenario of trackerMatrix) {
+  test(`report-only CSP: ${scenario.name} heeft exact de tracker-origins van de afgedwongen CSP`, () => {
+    const enforced = enforcedCsp(scenario.env);
+    const sources = cspSourcesFromEnv({
+      NEXT_PUBLIC_SANITY_PROJECT_ID: "95pzjxjq",
+      NEXT_PUBLIC_SANITY_DATASET: "production",
+      NEXT_PUBLIC_SUPABASE_URL: "https://abcdefgh.supabase.co",
+      ...scenario.env,
+    })!;
+    const nonce = generateNonce();
+    const reportOnly = buildReportOnlyCsp(nonce, sources, { isDev: false });
+    for (const name of ["script-src", "connect-src", "img-src"]) {
+      assert.deepEqual(
+        trackerSources(directive(reportOnly, name)),
+        trackerSources(directive(enforced, name)),
+        `${scenario.name}: ${name} wijkt af van de afgedwongen CSP`,
+      );
+    }
+    // Trackers raken de nonce-kern niet: geen 'unsafe-inline', wel nonce + strict-dynamic.
+    const script = directive(reportOnly, "script-src");
+    assert.ok(!script.includes("'unsafe-inline'"));
+    assert.ok(script.includes(`'nonce-${nonce}'`) && script.includes("'strict-dynamic'"));
+    // Zonder trackers blijft de policy exact de snapshot.
+    if (!scenario.google && !scenario.meta) assert.equal(reportOnly.replace(nonce, "<NONCE>"), SNAPSHOT);
+  });
+}
+
+test("report-only CSP: ongeldige tracker-ID's voegen geen origins of directives toe", () => {
+  const sources = cspSourcesFromEnv({
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-lowercase; script-src *",
+    NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-NIET-NUMERIEK",
+    NEXT_PUBLIC_META_PIXEL_ID: "12345",
+  })!;
+  assert.deepEqual(sources.trackers, { google: false, meta: false });
+  const policy = buildReportOnlyCsp(generateNonce(), sources, { isDev: false });
+  const all = policy.split(/; | /);
+  for (const forbidden of [...TRACKER_ORIGINS, "*"]) assert.ok(!all.includes(forbidden), `ongeldig ID liet ${forbidden} toe`);
+});
+
+test("proxy.ts geeft de tracker-ID's letterlijk door (NEXT_PUBLIC_* wordt bij de build ingelijnd)", () => {
+  const proxy = read("proxy.ts");
+  for (const key of TRACKER_ENV_KEYS) {
+    assert.ok(proxy.includes(`${key}: process.env.${key},`), `proxy.ts mist ${key}`);
+  }
+});
