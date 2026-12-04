@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
@@ -22,6 +22,9 @@ import { trapSheetTab, useSheetDialog } from "./sheet-dialog";
  * /boeken (F-26: appearance:none + vaste 52px, zodat iOS het veld niet breder
  * of lager maakt dan de andere velden).
  */
+
+/** Geen externe bron: alleen het onderscheid server/client (hydratieveilig). */
+const noopSubscribe = () => () => {};
 
 export const HERO_LUGGAGE = [
   { value: "geen-bagage", labelKey: "bagageGeen" },
@@ -48,10 +51,13 @@ export function InlineDetails({
 }) {
   const t = useTranslations("zin");
   const format = useFormatter();
-  const today = todayISO();
-  const dates = withCurrent(heroDateOptions(today), details.date);
+  // De datumlijst hangt af van "vandaag": pas in de browser opbouwen, zodat de
+  // server (andere klok/tijdzone) geen afwijkende HTML rendert (React #418).
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const today = mounted ? todayISO() : "";
+  const dates = withCurrent(mounted ? heroDateOptions(today) : [], details.date);
   const times = withCurrent(heroTimeOptions(), details.time);
-  const tomorrow = heroDateOptions(today, 2)[1];
+  const tomorrow = mounted ? heroDateOptions(today, 2)[1] : "";
   // "vandaag", "morgen", daarna "do 12 nov" — als kalenderdag (UTC), zodat de
   // tijdzone de dag niet verschuift.
   const labelForDate = (iso: string) =>
