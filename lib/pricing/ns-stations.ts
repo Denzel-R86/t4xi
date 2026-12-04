@@ -54,3 +54,45 @@ export const nsStations: LocalLocation[] = (stationsData as RawStation[])
     type: "popular_destination",
     category: "station",
   }));
+
+function normalizeStationKey(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(new RegExp("[\\u0300-\\u036f]", "g"), "")
+    .toLowerCase()
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const stationByKey: ReadonlyMap<string, LocalLocation> = (() => {
+  const map = new Map<string, LocalLocation>();
+  for (const s of nsStations) {
+    for (const key of [s.name, ...(s.aliases ?? [])]) {
+      const k = normalizeStationKey(key);
+      // Een alias die bij twee stations hoort is dubbelzinnig: dan niet kwalificeren.
+      if (map.has(k) && map.get(k) !== s) map.set(k, null as unknown as LocalLocation);
+      else map.set(k, s);
+    }
+  }
+  return map;
+})();
+
+/**
+ * Kale stationsnaam → routeerbaar adres "Station <naam>, <woonplaats>".
+ *
+ * Waarom (2026-12-02): "Amsterdam Amstel" werd door de gemeentelookup buiten
+ * de gemeente Amsterdam geplaatst en gaf daardoor `outside_service_area`,
+ * terwijl "Station Amsterdam Amstel, Amsterdam" wel een prijs gaf. Alleen een
+ * EXACTE match op naam of alias van één station wordt gekwalificeerd; adressen
+ * met een komma of huisnummer, en onbekende tekst, blijven ongewijzigd.
+ * Raakt alleen de afstand-tariefroute (gemeente + routering), niet de vaste-
+ * routeherkenning.
+ */
+export function qualifyStationInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || /[,\d]/.test(trimmed)) return raw;
+  const station = stationByKey.get(normalizeStationKey(trimmed));
+  if (!station) return raw;
+  return `Station ${station.name}, ${station.city}`;
+}
