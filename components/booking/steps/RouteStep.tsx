@@ -6,7 +6,7 @@ import { BOOKING_FIELD_ID, fieldErrorId, type BookingField } from "@/lib/booking
 import type { AddressMeta, RitType } from "@/lib/booking-meta";
 import { FieldError, type FieldErrorState } from "./fields";
 import DurationFields from "./DurationFields";
-import { isHourlyProduct, type BookingProduct } from "@/lib/booking/duration";
+import { isHourlyService, type BookingProduct } from "@/lib/booking/duration";
 
 export type BookableRideType = Extract<RitType, "enkel" | "retour">;
 
@@ -107,7 +107,7 @@ export default function RouteStep({
           <AddressAutocomplete label={t("van")} placeholder={t("vertrekadresPh")} onSelect={onPickup} initialValue={initialPickup} autoCompleteSection="booking-pickup" />
           <FieldError field="pickup" error={error} />
         </div>
-        {product && isHourlyProduct(product.type) ? (
+        {product && isHourlyService(product) ? (
           <p className="self-center text-xs leading-relaxed text-secondary">{t("duurEindigtOpOphaaladres")}</p>
         ) : (
           <div id={BOOKING_FIELD_ID.dropoff} ref={dropoffRef} className="min-w-0">

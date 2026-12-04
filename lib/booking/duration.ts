@@ -6,9 +6,13 @@ export type BookingDurationType = (typeof DURATION_TYPES)[number];
 export type BookingDayTripMode = (typeof DAY_TRIP_MODES)[number];
 export type BookingProduct = { type: BookingDurationType; mode?: BookingDayTripMode; hours: number };
 
-/** Uurproducten eindigen op het ophaaladres: geen aparte bestemming. */
-export function isHourlyProduct(type: BookingDurationType): boolean {
-  return type !== "day_trip";
+/**
+ * Uurdienst: een uurproduct waarbij de chauffeur blijft. Die eindigt op het
+ * ophaaladres en heeft geen aparte bestemming. Een dagtocht en "brengen en
+ * ophalen" (bij elk product) hebben wél een bestemming.
+ */
+export function isHourlyService(product: Pick<BookingProduct, "type" | "mode">): boolean {
+  return product.type !== "day_trip" && product.mode !== "drop_and_pick";
 }
 
 /** Kiesbare duren in halve uren. */
@@ -25,11 +29,9 @@ export function productFromQuery(q: { product?: string; mode?: string; hours?: s
   const parsed = q.hours !== undefined && /^\d{1,2}(\.5)?$/.test(q.hours) ? Number(q.hours) : NaN;
   const fallback = type === "day_trip" ? 3 : type === "wedding" ? 4 : 3;
   const hours = Number.isFinite(parsed) && parsed >= DURATION_HOURS_MIN && parsed <= DURATION_HOURS_MAX ? parsed : fallback;
-  if (type === "day_trip") {
-    const mode = (DAY_TRIP_MODES as readonly string[]).includes(q.mode ?? "") ? (q.mode as BookingDayTripMode) : "driver_stays";
-    return { type, mode, hours };
-  }
-  return { type: type as BookingDurationType, hours };
+  const mode = (DAY_TRIP_MODES as readonly string[]).includes(q.mode ?? "") ? (q.mode as BookingDayTripMode) : undefined;
+  if (type === "day_trip") return { type, mode: mode ?? "driver_stays", hours };
+  return mode === "drop_and_pick" ? { type: type as BookingDurationType, mode, hours } : { type: type as BookingDurationType, hours };
 }
 
 /** Wat de server terugstuurt als samenvatting (zie DurationProductSummary). */

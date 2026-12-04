@@ -31,7 +31,7 @@ import PricePreview from "./steps/PricePreview";
 import StepPanel from "./steps/StepPanel";
 import StepProgress from "./steps/StepProgress";
 import { useStepFlow } from "./steps/useStepFlow";
-import { isHourlyProduct, type BookingProduct } from "@/lib/booking/duration";
+import { isHourlyService, type BookingProduct } from "@/lib/booking/duration";
 import { screenBookingStatus } from "@/lib/bookings/customer-status-copy";
 import type { ConfirmationDetails } from "@/lib/bookings/confirmation-details";
 import HandoffRouteLine from "./handoff/HandoffRouteLine";
@@ -114,7 +114,7 @@ export default function BookingSection({
   );
   // Uurproducten (chauffeur per uur, bruiloft, event) eindigen op het
   // ophaaladres: de bestemming is dan het ophaaladres zelf.
-  const hourlyProduct = product !== null && isHourlyProduct(product.type);
+  const hourlyProduct = product !== null && isHourlyService(product);
   const dropoff = hourlyProduct ? pickup : dropoffInput;
   const [persons, setPersons] = useState(
     initialPersons && initialPersons >= 1 ? Math.min(4, Math.floor(initialPersons)) : 1
@@ -587,7 +587,7 @@ export default function BookingSection({
               ? {
                   productLabel: [
                     t(`duurProduct.${product.type}`),
-                    product.type === "day_trip" && product.mode ? t(`duurVormOptie.${product.mode}`) : null,
+                    product.mode ? t(`duurVormOptie.${product.mode}`) : null,
                     t("duurUren", { uren: String(product.hours).replace(".", ",") }),
                   ]
                     .filter(Boolean)

@@ -26,6 +26,8 @@ const RATES: DurationRates = {
   paymentFixedCents: 0,
   serviceKmPerHour: 20,
   minServiceHours: { hourly: 3, wedding: 4, event: 3 },
+  bufferMinutesPerJob: 0,
+  stayParkingPerHourCents: 0,
 };
 
 const BASE: OperationalBase = {
@@ -169,13 +171,19 @@ test("quote-lock: een gewijzigde duur of vorm kan de snapshot niet binden", asyn
 test("validatie van het product-veld is dezelfde voor quote en boeking", () => {
   assert.deepEqual(parseDurationProduct(undefined), { ok: true, product: null });
   assert.deepEqual(parseDurationProduct({ type: "hourly", hours: 3.5 }), { ok: true, product: { type: "hourly", hours: 3.5 } });
+  // Vorm geldt voor elk product; "chauffeur blijft" bij een uurproduct = de uurdienst zelf.
+  assert.deepEqual(parseDurationProduct({ type: "hourly", hours: 3, mode: "driver_stays" }), { ok: true, product: { type: "hourly", hours: 3 } });
+  assert.deepEqual(parseDurationProduct({ type: "wedding", hours: 5, mode: "drop_and_pick" }), {
+    ok: true,
+    product: { type: "wedding", mode: "drop_and_pick", hours: 5 },
+  });
   for (const bad of [
     { type: "boat", hours: 3 },
     { type: "hourly", hours: 0 },
     { type: "hourly", hours: 13 },
     { type: "hourly", hours: 2.25 },
     { type: "day_trip", hours: 3 },
-    { type: "hourly", hours: 3, mode: "driver_stays" },
+    { type: "hourly", hours: 3, mode: "x" },
     "dagtocht",
   ]) {
     assert.equal(parseDurationProduct(bad).ok, false, JSON.stringify(bad));
@@ -206,4 +214,25 @@ test("events op /producten: bruiloft en event via de engine met minimale duur", 
   });
   assert.deepEqual(seen.sort(), ["event:3", "wedding:4"]);
   assert.equal(p.wedding?.hours, 4);
+});
+
+test("bruiloft, brengen en ophalen: bestemming gerouteerd en in Nederland; zonder bestemming geen prijs", async () => {
+  const calls: string[] = [];
+  const wedding: PricingQuoteInput = { ...DAY_TRIP, product: { type: "wedding", mode: "drop_and_pick", hours: 5 } };
+  const r = await withRates(RATES, () => resolveQuoteWith(wedding, deps({ calls })));
+  assert.ok(r.available);
+  assert.equal(r.durationProduct?.mode, "drop_and_pick");
+  assert.equal(r.durationProduct?.hours, 5);
+  assert.ok(calls.includes("Keukenhof, Lisse > 1361BP Almere"));
+  const abroad = await withRates(RATES, () => resolveQuoteWith(wedding, deps({ destinationGemeente: null })));
+  assert.equal(!abroad.available && abroad.reason, "duration_outside_nl");
+  const noDestination = await withRates(RATES, () =>
+    resolveQuoteWith({ ...wedding, dropoff: wedding.pickup }, deps())
+  );
+  assert.equal(noDestination.available, false);
+  // Vingerafdruk onderscheidt de vorm.
+  assert.notEqual(
+    quoteFingerprint(wedding),
+    quoteFingerprint({ ...wedding, product: { type: "wedding", hours: 5 } })
+  );
 });

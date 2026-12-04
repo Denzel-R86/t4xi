@@ -137,7 +137,7 @@ export type PricingQuoteInput = {
 /** Door de klant gekozen duurproduct. */
 export type DurationProductRequest = {
   type: DurationProductType;
-  /** Alleen dagtocht: brengen en ophalen, of chauffeur blijft. */
+  /** Brengen en ophalen, of chauffeur blijft (verplicht bij een dagtocht). */
   mode?: DayTripMode;
   /** Dagtocht: verblijfsduur; uurproducten: dienstduur. Hele of halve uren. */
   hours: number;
@@ -503,8 +503,13 @@ export function quoteFingerprint(input: {
   // Duurproduct: type, vorm en duur zijn prijsbepalend. Alleen toegevoegd als er
   // een product is, zodat bestaande vingerafdrukken exact gelijk blijven.
   if (input.product) {
+    // Uurproducten zonder vorm (chauffeur blijft) houden "-" als vorm.
     const mode =
-      input.product.type === "day_trip" ? (input.product.mode === "drop_and_pick" ? "brengen" : "blijft") : "-";
+      input.product.mode === "drop_and_pick"
+        ? "brengen"
+        : input.product.type === "day_trip"
+          ? "blijft"
+          : "-";
     parts.push(`duur:${input.product.type}:${mode}:${Number(input.product.hours)}`);
   }
   return parts.join("|");
@@ -1569,7 +1574,11 @@ async function tryDurationProduct(
 
   let outbound: { km: number; min: number } | undefined;
   let destinationToBase: { km: number; min: number } | undefined;
-  if (product.type === "day_trip") {
+  // Een bestemming hoort bij elke dagtocht en bij brengen en ophalen; een
+  // uurdienst waarbij de chauffeur blijft eindigt op het ophaaladres.
+  const hasDestination = product.type === "day_trip" || product.mode === "drop_and_pick";
+  if (hasDestination) {
+    if (slugify(dropoffRaw) === slugify(pickupRaw)) return unavailable("invalid_input", airport);
     const dropoffRoutable = qualifyStationInput(dropoffRaw);
     // Bestemming moet in Nederland liggen: geen terugval op Nederlandse btw.
     if (!deps.lookupOfficialGemeente) return unavailable("routing_unavailable:duration_destination", airport);
@@ -1616,7 +1625,8 @@ async function tryDurationProduct(
   }
 
   const euros = Math.round(q.priceCents / 100);
-  const servedHours = product.type === "day_trip" ? hours : Math.max(hours, q.minimumHours);
+  // Uurdienst: opgehoogd naar de minimale dienstduur; verblijf blijft zoals gekozen.
+  const servedHours = hasDestination ? hours : Math.max(hours, q.minimumHours);
   return {
     available: true,
     source: "duration_product",

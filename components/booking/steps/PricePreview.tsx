@@ -80,8 +80,9 @@ export default function PricePreview({
 
       {quote.status === "ready" && quote.durationProduct && (
         <p className="mt-3 rounded-xl border border-line bg-fog px-4 py-3 text-xs leading-relaxed text-secondary" data-duration-summary>
-          {t(quote.durationProduct.type === "day_trip" ? "duurSamenvattingDagtocht" : "duurSamenvattingUur", {
-            uren: String(quote.durationProduct.type === "day_trip" ? quote.durationProduct.stayHours : quote.durationProduct.hours).replace(".", ","),
+          {/* mode is null bij een uurdienst; dagtocht en brengen/ophalen hebben een verblijf. */}
+          {t(quote.durationProduct.mode !== null ? "duurSamenvattingDagtocht" : "duurSamenvattingUur", {
+            uren: String(quote.durationProduct.mode !== null ? quote.durationProduct.stayHours : quote.durationProduct.hours).replace(".", ","),
             dienst: String(quote.durationProduct.customerServiceHours).replace(".", ","),
             extra: formatEuro(quote.durationProduct.extraHourPriceCents / 100),
           })}

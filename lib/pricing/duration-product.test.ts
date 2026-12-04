@@ -21,6 +21,8 @@ const RATES: DurationRates = {
   paymentFixedCents: 0,
   serviceKmPerHour: 20,
   minServiceHours: { hourly: 3, wedding: 4, event: 3 },
+  bufferMinutesPerJob: 0,
+  stayParkingPerHourCents: 0,
 };
 
 const base = {
@@ -48,7 +50,7 @@ test("dagtocht, chauffeur blijft: verblijf, klantdiensttijd en gewerkte tijd zij
   assert.equal(q.customerServiceHours, 6); // 1 + 4 + 1
   assert.equal(q.workedHours, 7); // + aanrit 0,5 + lege terugweg 0,5
   assert.equal(q.totalKm, 260); // 30 + 100 + 100 + 30
-  assert.deepEqual(q.legs.map((l) => l.kind), ["approach", "outbound", "stay", "inbound", "return_to_base"]);
+  assert.deepEqual(q.legs.map((l) => l.kind), ["approach", "buffer", "outbound", "stay", "inbound", "return_to_base"]);
   // 260 km × 10 + 7 u × 6.000 + 1.000 = 45.600
   assert.equal(q.priceCents, 45_600);
   assert.equal(q.extraHourPriceCents, 6_000);
@@ -72,7 +74,7 @@ test("een toekomstige aansluitende rit telt nooit mee: lege ritdelen zijn altijd
   const q = quoteDurationProduct(dayTrip({ mode: "driver_stays" }), RATES);
   assert.ok(q.available);
   const unpaid = q.legs.filter((l) => !l.paid).map((l) => l.kind);
-  assert.deepEqual(unpaid, ["approach", "return_to_base"]);
+  assert.deepEqual(unpaid, ["approach", "buffer", "return_to_base"]);
 });
 
 test("uurproduct: minimum dienstduur per producttype en dezelfde prijsregel", () => {
@@ -122,4 +124,53 @@ test("de module bevat geen hardgecodeerde tarieven of margenormen", () => {
   const src = readFileSync("lib/pricing/duration-product.ts", "utf8");
   assert.doesNotMatch(src, /\b0[.,]\d+\b/);
   assert.doesNotMatch(src, /perWorkedHourCents:\s*\d/);
+});
+
+test("buffer per opdracht telt als gewerkte, onbetaalde tijd; parkeren alleen bij wachten", () => {
+  const rates = { ...RATES, bufferMinutesPerJob: 30, stayParkingPerHourCents: 500 };
+  const blijft = quoteDurationProduct(dayTrip({ mode: "driver_stays" }), rates);
+  assert.ok(blijft.available);
+  assert.equal(blijft.workedHours, 7.5); // 7 + 0,5 buffer
+  // 260 km × 10 + 7,5 u × 6.000 + 1.000 + 4 u × 500 parkeren = 50.600
+  assert.equal(blijft.priceCents, 50_600);
+  assert.equal(blijft.costs.parkingAndPassThroughCents, 2_000);
+  // Extra uur verblijf: gebonden tijd + parkeren.
+  assert.equal(blijft.extraHourPriceCents, 6_500);
+  // Uurdienst: geen parkeerpost (de chauffeur rijdt).
+  const uur = quoteDurationProduct({ ...base, type: "hourly", hours: 3 }, rates);
+  assert.ok(uur.available);
+  assert.equal(uur.costs.parkingAndPassThroughCents, 0);
+});
+
+test("brengen en ophalen geldt voor elk duurproduct en vraagt een bestemming", () => {
+  const bruiloft = quoteDurationProduct(
+    { ...base, type: "wedding", mode: "drop_and_pick", hours: 5, outbound: { km: 40, min: 40 }, destinationToBase: { km: 50, min: 45 } },
+    RATES
+  );
+  assert.ok(bruiloft.available);
+  assert.equal(bruiloft.mode, "drop_and_pick");
+  assert.equal(bruiloft.minimumHours, 1); // verblijf, geen uurdienst-minimum
+  assert.ok(bruiloft.betweenLegs === "wait" || bruiloft.betweenLegs === "reposition");
+  assert.deepEqual(bruiloft.legs.filter((l) => l.paid).map((l) => l.kind), ["outbound", "inbound"]);
+  assert.deepEqual(
+    quoteDurationProduct({ ...base, type: "event", mode: "drop_and_pick", hours: 3 }, RATES),
+    { available: false, reason: "invalid_input" }
+  );
+  // Chauffeur blijft bij een uurproduct = uurdienst (geen bestemming nodig).
+  const event = quoteDurationProduct({ ...base, type: "event", mode: "driver_stays", hours: 3 }, RATES);
+  assert.ok(event.available);
+  assert.equal(event.mode, null);
+});
+
+test("kostenopbouw sluit exact op de klantprijs; afronding valt in de marge", () => {
+  const rates = { ...RATES, riskShare: 0.03, marginShare: 0.1, paymentPct: 0.015, paymentFixedCents: 25, bufferMinutesPerJob: 15, stayParkingPerHourCents: 300 };
+  for (const input of [dayTrip({ mode: "driver_stays", vatRate: 9 }), { ...base, type: "wedding" as const, hours: 4, vatRate: 9 }]) {
+    const q = quoteDurationProduct(input, rates);
+    assert.ok(q.available);
+    const c = q.costs;
+    const sum = c.vehicleCents + c.rewardCents + c.fixedCents + c.parkingAndPassThroughCents + c.riskCents + c.paymentCents + c.marginCents + c.vatCents;
+    assert.ok(Math.abs(sum - q.priceCents) <= 4, `${sum} ≠ ${q.priceCents}`);
+    // De marge haalt minimaal de norm (prijs is naar boven afgerond).
+    assert.ok(c.marginCents >= (q.priceCents / 1.09) * 0.1 - 2, `marge ${c.marginCents}`);
+  }
 });

@@ -38,6 +38,13 @@ export type DurationRates = {
   serviceKmPerHour: number;
   /** Minimale dienstduur per uurproduct, in uren. */
   minServiceHours: { hourly: number; wedding: number; event: number };
+  /**
+   * Operationele buffer per opdracht in minuten (eerder aanwezig zijn,
+   * overdracht, voertuig klaarzetten). Telt als gewerkte, onbetaalde tijd.
+   */
+  bufferMinutesPerJob: number;
+  /** Parkeerkosten per uur dat de chauffeur ter plaatse wacht, excl. btw, cent. */
+  stayParkingPerHourCents: number;
 };
 
 export type DurationProductType = "day_trip" | "hourly" | "wedding" | "event";
@@ -48,13 +55,16 @@ export type Leg = { km: number; min: number };
 
 export type DurationQuoteInput = {
   type: DurationProductType;
-  /** Alleen dagtocht: brengen en ophalen, of chauffeur blijft beschikbaar. */
+  /**
+   * Brengen en ophalen, of chauffeur blijft beschikbaar. Voor elk duurproduct;
+   * zonder waarde: chauffeur blijft. Brengen en ophalen vraagt een bestemming.
+   */
   mode?: DayTripMode;
-  /** Dagtocht: gewenste verblijfsduur. Uurproducten: gewenste dienstduur. */
+  /** Verblijfsduur (dagtocht, brengen en ophalen) of dienstduur (uurproduct). */
   hours: number;
   /** Standplaats → ophaaladres. */
   approach: Leg;
-  /** Ophaaladres → bestemming (dagtocht). Niet nodig voor uurproducten. */
+  /** Ophaaladres → bestemming (dagtocht en brengen/ophalen). */
   outbound?: Leg;
   /** Bestemming → standplaats (alleen dagtocht met brengen en ophalen). */
   destinationToBase?: Leg;
@@ -67,7 +77,7 @@ export type DurationQuoteInput = {
 };
 
 export type DurationLeg = {
-  kind: "approach" | "outbound" | "stay" | "service" | "inbound" | "reposition" | "return_to_base";
+  kind: "approach" | "buffer" | "outbound" | "stay" | "service" | "inbound" | "reposition" | "return_to_base";
   km: number;
   min: number;
   paid: boolean;
@@ -89,10 +99,26 @@ export type DurationQuote =
       extraHourPriceCents: number;
       priceExVatCents: number;
       priceCents: number;
-      /** Dagtocht met brengen/ophalen: gekozen tussenvorm (goedkoopste). */
+      /** Brengen en ophalen: gekozen tussenvorm (goedkoopste). */
       betweenLegs: "reposition" | "wait" | null;
+      /**
+       * INTERN (nooit naar de klant): kostenopbouw excl. btw in cent, voor
+       * rendementsrapportage. Beloning = gewerkte uren × uurbeloning.
+       */
+      costs: DurationCostBreakdown;
     }
   | { available: false; reason: "not_configured" | "invalid_input" | "capacity_exceeded" | "too_long" };
+
+export type DurationCostBreakdown = {
+  vehicleCents: number;
+  rewardCents: number;
+  fixedCents: number;
+  parkingAndPassThroughCents: number;
+  riskCents: number;
+  paymentCents: number;
+  marginCents: number;
+  vatCents: number;
+};
 
 const MAX_PASSENGERS = 4;
 /** Maximale gewerkte tijd per dag; daarboven is het een meerdaagse of partneropdracht. */
@@ -127,6 +153,7 @@ export function readDurationRates(
     !fraction(c.riskShare) || !fraction(c.marginShare) || !fraction(c.paymentPct) ||
     !nonNeg(c.paymentFixedCents) || !nonNeg(c.serviceKmPerHour) ||
     !min || !nonNeg(min.hourly) || !nonNeg(min.wedding) || !nonNeg(min.event) ||
+    !nonNeg(c.bufferMinutesPerJob) || !nonNeg(c.stayParkingPerHourCents) ||
     (c.riskShare as number) + (c.marginShare as number) + 2 * (c.paymentPct as number) >= 1
   ) {
     return null;
@@ -141,6 +168,8 @@ export function readDurationRates(
     paymentFixedCents: c.paymentFixedCents,
     serviceKmPerHour: c.serviceKmPerHour,
     minServiceHours: { hourly: min.hourly as number, wedding: min.wedding as number, event: min.event as number },
+    bufferMinutesPerJob: c.bufferMinutesPerJob as number,
+    stayParkingPerHourCents: c.stayParkingPerHourCents as number,
   };
 }
 
@@ -163,16 +192,23 @@ export function quoteDurationProduct(input: DurationQuoteInput, rates: DurationR
   if (!Number.isInteger(input.passengers) || input.passengers < 1) return { available: false, reason: "invalid_input" };
   if (input.passengers > MAX_PASSENGERS) return { available: false, reason: "capacity_exceeded" };
 
-  const legs: DurationLeg[] = [{ kind: "approach", ...input.approach, paid: false }];
+  const legs: DurationLeg[] = [
+    { kind: "approach", ...input.approach, paid: false },
+    { kind: "buffer", km: 0, min: rates.bufferMinutesPerJob, paid: false },
+  ];
   let stayHours = 0;
   let customerServiceHours: number;
   let minimumHours: number;
   let betweenLegs: "reposition" | "wait" | null = null;
-  let mode: DayTripMode | null = null;
+  /** Uren dat de chauffeur ter plaatse wacht (parkeren). */
+  let waitingHours = 0;
+  const mode: DayTripMode = input.mode === "drop_and_pick" ? "drop_and_pick" : "driver_stays";
+  const hourlyService = input.type !== "day_trip" && mode === "driver_stays";
 
-  if (input.type === "day_trip") {
+  if (!hourlyService) {
+    // Dagtocht (beide vormen) en brengen/ophalen bij een uurproduct: heen naar
+    // de bestemming, verblijf, terug naar het ophaaladres.
     if (!validLeg(input.outbound)) return { available: false, reason: "invalid_input" };
-    mode = input.mode === "drop_and_pick" ? "drop_and_pick" : "driver_stays";
     stayHours = input.hours;
     minimumHours = 1;
     if (stayHours < minimumHours) return { available: false, reason: "invalid_input" };
@@ -180,12 +216,13 @@ export function quoteDurationProduct(input: DurationQuoteInput, rates: DurationR
     legs.push({ kind: "outbound", ...out, paid: true });
     if (mode === "driver_stays") {
       legs.push({ kind: "stay", km: 0, min: stayHours * 60, paid: true });
+      waitingHours = stayHours;
     } else {
       // Brengen en ophalen: de engine kiest automatisch de goedkoopste
       // tussenvorm — terug naar de standplaats en weer heen, of ter plaatse
       // wachten. Een toekomstige, nog niet geboekte rit telt nooit mee.
       const back = input.destinationToBase;
-      const waitCost = stayHours * 60 * (rates.perWorkedHourCents / 60);
+      const waitCost = stayHours * (rates.perWorkedHourCents + rates.stayParkingPerHourCents);
       const repositionPossible = validLeg(back) && back.min * 2 < stayHours * 60;
       const repositionCost = repositionPossible
         ? back.km * 2 * rates.perKmCents + back.min * 2 * (rates.perWorkedHourCents / 60)
@@ -197,12 +234,15 @@ export function quoteDurationProduct(input: DurationQuoteInput, rates: DurationR
       } else {
         betweenLegs = "wait";
         legs.push({ kind: "stay", km: 0, min: stayHours * 60, paid: false });
+        waitingHours = stayHours;
       }
     }
     legs.push({ kind: "inbound", ...out, paid: true });
     customerServiceHours = (out.min * 2) / 60 + stayHours;
   } else {
-    minimumHours = rates.minServiceHours[input.type];
+    // Uurdienst (chauffeur per uur, bruiloft, event): de chauffeur rijdt de
+    // klant gedurende de dienstduur en eindigt op het ophaaladres.
+    minimumHours = rates.minServiceHours[input.type as "hourly" | "wedding" | "event"];
     const serviceHours = Math.max(input.hours, minimumHours);
     legs.push({ kind: "service", km: serviceHours * rates.serviceKmPerHour, min: serviceHours * 60, paid: true });
     customerServiceHours = serviceHours;
@@ -214,23 +254,23 @@ export function quoteDurationProduct(input: DurationQuoteInput, rates: DurationR
   if (workedHours > MAX_WORKED_HOURS) return { available: false, reason: "too_long" };
   const totalKm = legs.reduce((s, l) => s + l.km, 0);
 
-  const costExVatCents =
-    totalKm * rates.perKmCents +
-    workedHours * rates.perWorkedHourCents +
-    rates.fixedPerJobCents +
-    (input.extraCostCents ?? 0);
+  const vehicleCents = totalKm * rates.perKmCents;
+  const rewardCents = workedHours * rates.perWorkedHourCents;
+  const parkingAndPassThroughCents = waitingHours * rates.stayParkingPerHourCents + (input.extraCostCents ?? 0);
+  const costExVatCents = vehicleCents + rewardCents + rates.fixedPerJobCents + parkingAndPassThroughCents;
   const { priceExVatCents, priceCents, denominator, vat } = toPrice(costExVatCents, rates, input.vatRate);
-  // Extra uur: bij een dagtocht alleen gebonden tijd; bij een uurdienst ook de
-  // kilometers die in dat uur gereden worden.
-  const extraHourCostCents =
-    rates.perWorkedHourCents + (input.type === "day_trip" ? 0 : rates.serviceKmPerHour * rates.perKmCents);
+  // Extra uur: wachten kost gebonden tijd (en parkeren); bij een uurdienst
+  // ook de kilometers die in dat uur gereden worden.
+  const extraHourCostCents = hourlyService
+    ? rates.perWorkedHourCents + rates.serviceKmPerHour * rates.perKmCents
+    : rates.perWorkedHourCents + (waitingHours > 0 ? rates.stayParkingPerHourCents : 0);
   const extraHourPriceCents = Math.ceil(((extraHourCostCents / denominator) * vat) / 100) * 100;
 
   const round = (n: number) => Math.round(n * 100) / 100;
   return {
     available: true,
     type: input.type,
-    mode,
+    mode: hourlyService ? null : mode,
     legs,
     stayHours,
     customerServiceHours: round(customerServiceHours),
@@ -241,5 +281,36 @@ export function quoteDurationProduct(input: DurationQuoteInput, rates: DurationR
     priceExVatCents,
     priceCents,
     betweenLegs,
+    costs: costBreakdown(costExVatCents, rewardCents, vehicleCents, rates, parkingAndPassThroughCents, priceCents, vat),
+  };
+}
+
+/**
+ * Kostenopbouw per post. Gerekend over de werkelijke klantprijs (naar boven
+ * afgerond op hele euro's): de afronding valt in de marge, nooit in de kosten.
+ */
+function costBreakdown(
+  costExVatCents: number,
+  rewardCents: number,
+  vehicleCents: number,
+  rates: DurationRates,
+  parkingAndPassThroughCents: number,
+  priceCents: number,
+  vat: number
+): DurationCostBreakdown {
+  const netCents = priceCents / vat;
+  const riskCents = netCents * rates.riskShare;
+  const paymentCents = priceCents * rates.paymentPct + rates.paymentFixedCents;
+  const marginCents = netCents - costExVatCents - riskCents - paymentCents;
+  const r = Math.round;
+  return {
+    vehicleCents: r(vehicleCents),
+    rewardCents: r(rewardCents),
+    fixedCents: r(rates.fixedPerJobCents),
+    parkingAndPassThroughCents: r(parkingAndPassThroughCents),
+    riskCents: r(riskCents),
+    paymentCents: r(paymentCents),
+    marginCents: r(marginCents),
+    vatCents: r(priceCents - netCents),
   };
 }

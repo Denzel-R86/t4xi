@@ -35,12 +35,18 @@ export function parseDurationProduct(raw: unknown): DurationParse {
   ) {
     return { ok: false, message: `'product.hours' moet tussen ${DURATION_HOURS_MIN} en ${DURATION_HOURS_MAX} liggen, in halve uren.` };
   }
+  if (r.mode !== undefined && (typeof r.mode !== "string" || !(DAY_TRIP_MODES as readonly string[]).includes(r.mode))) {
+    return { ok: false, message: "'product.mode' is ongeldig: brengen en ophalen, of chauffeur blijft." };
+  }
+  const mode = r.mode as DurationProductRequest["mode"] | undefined;
   if (type === "day_trip") {
-    if (typeof r.mode !== "string" || !(DAY_TRIP_MODES as readonly string[]).includes(r.mode)) {
+    if (!mode) {
       return { ok: false, message: "'product.mode' is verplicht bij een dagtocht: brengen en ophalen, of chauffeur blijft." };
     }
-    return { ok: true, product: { type, mode: r.mode as DurationProductRequest["mode"], hours } };
+    return { ok: true, product: { type, mode, hours } };
   }
-  if (r.mode !== undefined) return { ok: false, message: "'product.mode' hoort alleen bij een dagtocht." };
-  return { ok: true, product: { type, hours } };
+  // Uurproduct: alleen "brengen en ophalen" is een aparte vorm; "chauffeur
+  // blijft" is de uurdienst zelf en wordt genormaliseerd naar géén vorm, zodat
+  // preview en boeking dezelfde vingerafdruk hebben.
+  return { ok: true, product: mode === "drop_and_pick" ? { type, mode, hours } : { type, hours } };
 }

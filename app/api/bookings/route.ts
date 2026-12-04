@@ -5,6 +5,7 @@ import { amsterdamDepartureIso } from "@/lib/pricing/departure-time";
 import { quoteFingerprint, type AirportContext } from "@/lib/pricing/service";
 import { classifyLuggage } from "@/lib/pricing/luggage";
 import { readPriceSnapshot } from "@/lib/pricing/snapshot-store";
+import type { DurationProductSummary } from "@/lib/pricing/service";
 import { parseDurationProduct } from "@/lib/pricing/duration-request";
 import { normalizeLocale } from "@/lib/notifications/booking-email";
 import { dispatch } from "@/lib/communication/orchestrator";
@@ -254,6 +255,7 @@ export async function POST(request: Request) {
   let quoteOnRequest = true;
   let returnApplied = false;
   let lockedQuoteId: string | null = null; // te consumeren snapshot (pad a)
+  let durationProduct: DurationProductSummary | null = null; // uit de gevalideerde snapshot
   const currency: "EUR" = "EUR";
   const airport: AirportContext = outcome.airport;
   // Onbekende of gecombineerde capaciteit → NOOIT bindend: forceer offerte op
@@ -262,6 +264,7 @@ export async function POST(request: Request) {
     priceEuros = outcome.priceEuros;
     returnApplied = outcome.returnApplied;
     lockedQuoteId = outcome.lockedQuoteId;
+    durationProduct = outcome.durationProduct;
     quoteOnRequest = false;
   }
   // outcome.kind === "on_request" (of overleg) → offerte op aanvraag (prijs null).
@@ -538,6 +541,14 @@ export async function POST(request: Request) {
         customerPhone: phone,
         customerEmail: email,
         locale: normalizeLocale(body.locale),
+        durationProduct: durationProduct
+          ? {
+              type: durationProduct.type,
+              mode: durationProduct.mode,
+              hours: durationProduct.hours,
+              extraHourPriceCents: durationProduct.extraHourPriceCents,
+            }
+          : null,
       },
     }, { log: supabaseDeliveryLog(supabase) });
     if (communication.delivered) {
