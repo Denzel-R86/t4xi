@@ -5,6 +5,7 @@ import ScrollReveal from "@/components/ui/ScrollReveal";
 import { MembershipForm, StrippenkaartForm, HotelForm } from "@/components/producten/ProductForms";
 import { loadRateCard } from "@/lib/pricing/rate-card";
 import { findRouteExample } from "@/lib/producten/route-example";
+import { eventPrijsIndicatie } from "@/lib/producten/prijsindicaties";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -276,7 +277,7 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-2 border-t border-line pt-3 text-sm font-semibold text-accent">{ev.price}</p>
+                  <p className="mt-2 border-t border-line pt-3 text-sm font-semibold text-accent">{eventPrijsIndicatie(i, ev.price)}</p>
                 </article>
               </ScrollReveal>
             ))}

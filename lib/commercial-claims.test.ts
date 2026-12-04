@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 // Bewaakt de commerciële claimcorrectie van /producten en de zakelijke blokken.
@@ -29,22 +30,21 @@ const locales = [
   ["en", en],
 ] as const;
 
-// Op /producten staan event- en dagtochtbedragen alleen als prijsindicatie met
-// voorwaarden (herberekend 2026-12-02 vanuit de eigenaarsgrondslag). Elke prijs per rit voor
-// membership en rittenkaart komt live uit loadRateCard(), nooit uit i18n.
-test("producten: geen hardgecodeerde prijs per rit, bundel- of maandprijs", () => {
+// Op /producten en /dagtochten staat geen enkel vast bedrag in de teksten.
+// Membership en rittenkaart: prijs per rit live uit loadRateCard(). Events en
+// Nederlandse dagtochten: tijdelijke indicatie via placeholders, gevuld uit
+// lib/producten/prijsindicaties.ts (zie de test "één tijdelijke bron" hieronder).
+test("producten en dagtochten: geen vast bedrag in de teksten, alleen placeholders", () => {
   for (const [locale, messages] of locales) {
-    for (const [path, text] of strings(messages.producten, "producten")) {
-      if (!text.includes("€")) continue;
-      if (/^producten\.events\[\d+\]\.price$/.test(path) || path === "producten.teaser.p4Van") {
-        // Event- en dagtochtbedragen zijn altijd een indicatie met voorwaarden.
-        assert.match(text, /Indicati|indicati/, `${locale}: ${path} is geen indicatie: "${text}"`);
-        continue;
-      }
-      assert.equal(path, "producten.routeVoorbeeld", `${locale}: bedrag op ${path}: "${text}"`);
-      assert.doesNotMatch(text, /\d/, `${locale}: routeVoorbeeld bevat een vast getal`);
-      assert.match(text, /\{price\}/);
+    for (const [path, text] of [...strings(messages.producten, "producten"), ...strings(messages.routes, "routes")]) {
+      assert.doesNotMatch(text, /€\s?\d|\d\s?€/, `${locale}: vast bedrag op ${path}: "${text}"`);
     }
+    for (const [i, ev] of (messages.producten.events as Array<{ price: string }>).entries()) {
+      if (ev.price.includes("{price}")) {
+        assert.match(ev.price, /ndicati/, `${locale}: events[${i}].price is geen indicatie: "${ev.price}"`);
+      }
+    }
+    assert.match(messages.producten.routeVoorbeeld, /\{price\}/);
     for (const tier of [...messages.producten.mTiers, ...messages.producten.zTiers]) {
       assert.doesNotMatch(String(tier.price), /\d/, `${locale}: vast bedrag in tier ${tier.name}`);
     }
@@ -127,13 +127,10 @@ test("producten: geen oude onrendabele eventbedragen", () => {
 
 test("producten en zakelijk: betaling, vluchtbewaking en voorrang conform de commerciële afspraken (02-12)", () => {
   // Nieuwe zakelijke klant betaalt vooraf; op rekening pas na goedkeuring;
-  // verzamelfactuur alleen op afspraak; geen geautomatiseerde vluchtbewaking
-  // claimen; capaciteit per aanvraag, dus geen voorrang beloven.
+  // verzamelfactuur alleen op afspraak; capaciteit per aanvraag, dus geen
+  // voorrang beloven. Vluchtclaims: zie de sitebrede vluchttest hieronder.
   const forbidden: Array<[string, RegExp]> = [
     ["geen vooruitbetaling", /geen vooruitbetaling|no (advance|upfront) payment/i],
-    // Vluchtstatus volgen mag (Schiphol-koppeling live, 03-12); geautomatiseerde
-    // bewaking niet, zolang de geplande monitor niet draait.
-    ["vluchtmonitoring", /vluchtmonitoring|flight monitoring|automatisch.*vlucht|automatic.*flight/i],
     ["voorrang", /voorrang|prioriteit|priority/i],
     ["verzamelfactuur zonder afspraak", /^(Of op één verzamelfactuur|Or on one consolidated invoice)$/],
   ];
@@ -142,6 +139,120 @@ test("producten en zakelijk: betaling, vluchtbewaking en voorrang conform de com
       for (const [label, pattern] of forbidden) {
         assert.doesNotMatch(text, pattern, `${locale}: "${label}" in ${path}`);
       }
+    }
+  }
+});
+
+// ─── Besluiten eigenaar 04-12 ────────────────────────────────────────────────
+
+/** Klantgerichte broncode zonder commentaar (commentaar mag over de monitor gaan). */
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) return sourceFiles(full);
+    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [full] : [];
+  });
+}
+const NOT_CUSTOMER_FACING = [
+  "lib/flight-monitoring/", // de (nog niet geplande) monitor zelf
+  "lib/scheduler/",
+  "app/api/flights/monitor/",
+  "lib/home/editorial-claims.ts", // bevat de verboden patronen als guard
+  "lib/security/",
+];
+function customerSource(): Array<[string, string]> {
+  const files = [...sourceFiles("app"), ...sourceFiles("components"), ...sourceFiles("lib"), "scripts/seed-sanity-content.ts"];
+  return files
+    .filter((f) => !NOT_CUSTOMER_FACING.some((prefix) => f.startsWith(prefix)))
+    .map((f) => [
+      f,
+      readFileSync(f, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "") // blokcommentaar
+        .replace(/(^|[^:])\/\/[^\n]*/g, "$1") // regelcommentaar
+        .replace(/\bfrom\s+"[^"]*"|\bimport\(\s*"[^"]*"\s*\)/g, ""), // modulepaden
+    ]);
+}
+
+test("vluchtclaims: de chauffeur controleert de vluchtstatus vóór de ophaalrit; geen automatische of continue bewaking", () => {
+  // Productie 04-12: de vluchtmonitor heeft nooit gedraaid (geen pg_cron/pg_net,
+  // 0 executions). De chauffeur controleert na boeking zelf de vluchtstatus —
+  // dat mag en moet duidelijk zijn. "Wij volgen", "automatisch", "continu" niet.
+  const forbidden: Array<[string, RegExp]> = [
+    ["vluchtmonitoring/-bewaking", /vluchtmonitoring|vluchtbewaking|flight[- ]monitoring/i],
+    ["wij volgen uw vlucht", /\b(wij|we) volgen\b[^.]{0,40}\b(vlucht|landing)|volgen wij uw vlucht|landing kunnen volgen/i],
+    ["vlucht wordt gevolgd", /vlucht\w*\s+(wordt|worden)\s+(gevolgd|gemonitord|bewaakt)|vluchtstatus gevolgd/i],
+    ["we track/monitor", /\bwe (track|monitor|follow)\b|\b(track|monitor)(s|ing)? (your|the|this) (flight|landing)/i],
+    ["flight tracked/monitored", /flight (status |times? )?(is |are )?(tracked|monitored)|\b(tracked|monitored) (flight|landing)/i],
+    ["automatisch", /automatisch[^.]{0,40}vlucht|vlucht[^.]{0,40}automatisch|automatic[^.]{0,40}flight|flight[^.]{0,40}automatic/i],
+    ["continu/realtime", /(continu|realtime|real-time)[^.]{0,30}(vlucht|flight)/i],
+  ];
+  const corpus: Array<[string, string]> = [
+    ...locales.flatMap(([locale, messages]) => strings(messages).map(([p, t]) => [`${locale}:${p}`, t] as [string, string])),
+    ...customerSource(),
+  ];
+  for (const [where, text] of corpus) {
+    for (const [label, pattern] of forbidden) {
+      const hit = text.match(pattern);
+      assert.ok(!hit, `"${label}" in ${where}: "${hit?.[0]}"`);
+    }
+  }
+  // De handmatige controle staat er wél, in boekingsflow, producten en voorwaarden.
+  assert.match(nl.booking.vluchtHelpAankomst, /chauffeur controleert/);
+  assert.match(en.booking.vluchtHelpAankomst, /driver checks/);
+  assert.match(nl.producten.mPerks.join(" "), /chauffeur controleert/);
+  assert.match(en.producten.mPerks.join(" "), /driver checks/);
+  const voorwaarden = readFileSync("app/[locale]/voorwaarden/page.tsx", "utf8");
+  assert.match(voorwaarden, /chauffeur controleert vóór de ophaalrit/);
+  assert.match(voorwaarden, /driver checks the current flight status/);
+});
+
+test("betaling (02-12): vooraf; op rekening alleen na goedkeuring; geen verzamel- of maandfactuur aanbieden", () => {
+  const scopes = ["producten", "zakelijk", "businessPage", "diensten", "routezoeker"] as const;
+  for (const [locale, messages] of locales) {
+    const copy: Array<[string, string]> = [
+      ...scopes.flatMap((ns) => strings(messages[ns], ns)),
+      ["seo.businessDesc", messages.seo.businessDesc],
+    ];
+    for (const [path, text] of copy) {
+      assert.doesNotMatch(text, /verzamelfactuur|consolidated invoice|maandfactu|maandelijkse factu|monthly invoic|facturatie achteraf|factuur achteraf|invoic\w* afterwards|invoice afterwards|facturatie op rekening|invoiced billing/i, `${locale}: ${path}: "${text}"`);
+      if (/op rekening|on account/i.test(text) && !/question|faqV/.test(path)) {
+        assert.match(text, /goedkeuring|approval/i, `${locale}: op rekening zonder goedkeuring in ${path}: "${text}"`);
+      }
+    }
+    for (const ns of ["producten", "zakelijk", "businessPage"] as const) {
+      const all = strings(messages[ns]).map(([, t]) => t).join(" ");
+      assert.match(all, /betalen vooraf|pay in advance/i, `${locale}: ${ns} noemt de vooruitbetaling niet`);
+    }
+  }
+});
+
+test("capaciteit (02-12): per aanvraag bevestigd, nooit gegarandeerd", () => {
+  for (const [locale, messages] of locales) {
+    for (const ns of ["producten", "zakelijk", "businessPage", "diensten"] as const) {
+      for (const [path, text] of strings(messages[ns], ns)) {
+        assert.doesNotMatch(text, /24\/7|altijd beschikbaar|gegarandeerd|zekerheid dat|always available|guaranteed|the certainty that/i, `${locale}: ${path}: "${text}"`);
+      }
+    }
+  }
+});
+
+test("prijsindicaties: één tijdelijke bron, nooit in quote, boeking of betaling, nooit voor het buitenland", async () => {
+  // Besluit eigenaar 04-12: rekenkundige indicaties mogen geen permanente tweede
+  // prijsbron naast de engine worden. Ze staan alleen in prijsindicaties.ts;
+  // #119 vervangt die module door de centrale duurprijsberekening.
+  for (const f of ["lib/dagtochten.ts", "app/[locale]/producten/page.tsx", "components/dagtochten/RoutesExplorer.tsx"]) {
+    assert.doesNotMatch(readFileSync(f, "utf8"), /€\s?\d/, `vast bedrag in ${f}`);
+  }
+  const engineSide = [...sourceFiles("lib/pricing"), ...sourceFiles("lib/payments"), ...sourceFiles("app/api")];
+  for (const f of engineSide) {
+    assert.doesNotMatch(readFileSync(f, "utf8"), /prijsindicaties/, `${f} gebruikt de tijdelijke indicaties`);
+  }
+  const { getRoutes } = await import("@/lib/dagtochten");
+  for (const route of getRoutes("nl")) {
+    if (route.country !== "nl") {
+      // Geen terugval naar 9% NL-btw: buitenland pas met de fiscale module.
+      assert.equal(route.onAanvraag, true, `${route.slug}: buitenlandse dagtocht met prijs`);
+      assert.doesNotMatch(route.price, /\d/, route.slug);
     }
   }
 });

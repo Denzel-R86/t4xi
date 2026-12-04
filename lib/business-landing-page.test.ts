@@ -53,12 +53,15 @@ test("zakelijk-vervoer beperkt proposities tot aantoonbaar bestaande zakelijke d
   const nlCopy = flattenStrings(nl.businessPage).join("\n");
   const enCopy = flattenStrings(en.businessPage).join("\n");
 
-  assert.match(nlCopy, /Facturatie op rekening/);
+  // Betaalafspraak 02-12: vooraf; op rekening (14 dagen) pas na goedkeuring.
+  assert.match(nlCopy, /Op rekening na goedkeuring/);
+  assert.match(nlCopy, /betalen vooraf/);
   assert.match(nlCopy, /Vaste chauffeur waar afgesproken/);
   assert.match(nlCopy, /ritoverzicht/i);
   assert.match(nlCopy, /airport/i);
   assert.match(nlCopy, /event/i);
-  assert.match(enCopy, /Invoiced billing/);
+  assert.match(enCopy, /On account after approval/);
+  assert.match(enCopy, /pay in advance/);
   assert.match(enCopy, /Dedicated driver where agreed/);
   assert.match(enCopy, /journey overview/i);
 
