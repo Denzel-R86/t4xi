@@ -47,7 +47,7 @@ async function handoffInFlight(page: Page): Promise<Route[]> {
 
   const held: Route[] = [];
   await page.route("**/api/pricing/quote", (route) => void held.push(route));
-  await sentence(page).getByRole("link", { name: "Bekijk mijn vaste prijs" }).click();
+  await sentence(page).getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ }).click();
   await expect(page).toHaveURL(/\/boeken\?h=1$/);
   await expect.poll(() => held.length, { message: "quote van /boeken in flight" }).toBeGreaterThan(0);
   await expect(price(page)).toHaveAttribute("data-price-state", "provisional");
