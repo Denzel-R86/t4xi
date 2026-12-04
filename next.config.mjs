@@ -46,18 +46,33 @@ const googleAdsId = validatedId(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID, /^AW-[0-9
 const metaPixelId = validatedId(process.env.NEXT_PUBLIC_META_PIXEL_ID, /^[0-9]{10,20}$/);
 const hasGoogleTag = Boolean(gaMeasurementId || googleAdsId);
 const hasMetaPixel = Boolean(metaPixelId);
+const hasGoogleAds = Boolean(googleAdsId);
 
 // Google's eigen CSP-richtlijn voor gtag.js vraagt om deze *.-subdomeinen,
 // omdat metingen regio-gesharded worden verzonden (bv. region1.google-analytics.com).
+// Google Ads (conversie, remarketing, conversion linker) volgt de tabel "Google Ads"
+// in developers.google.com/tag-platform/security/guides/csp. www.google.<TLD> kan
+// niet met een wildcard: alleen .nl en .be (onze markten). lib/security/csp.ts houdt
+// voor de report-only policy dezelfde lijsten aan; csp.test.ts borgt de pariteit.
+const googleAdsScriptSrc = "https://www.googleadservices.com https://www.google.com";
+const googleAdsImgSrc =
+  "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.nl https://www.google.be";
+const googleAdsConnectSrc =
+  "https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.nl https://www.google.be https://ad.doubleclick.net";
+const googleAdsFrameSrc = "https://www.googletagmanager.com";
 const trackerScriptSrc = [
   hasGoogleTag ? "https://www.googletagmanager.com" : "",
+  hasGoogleAds ? googleAdsScriptSrc : "",
   hasMetaPixel ? "https://connect.facebook.net" : "",
 ].filter(Boolean).join(" ");
 const trackerConnectSrc = [
   hasGoogleTag ? "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : "",
+  hasGoogleAds ? googleAdsConnectSrc : "",
   hasMetaPixel ? "https://www.facebook.com" : "",
 ].filter(Boolean).join(" ");
-const trackerImgSrc = hasMetaPixel ? "https://www.facebook.com" : "";
+const trackerImgSrc = [hasGoogleAds ? googleAdsImgSrc : "", hasMetaPixel ? "https://www.facebook.com" : ""]
+  .filter(Boolean).join(" ");
+const trackerFrameSrc = hasGoogleAds ? googleAdsFrameSrc : "";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -111,7 +126,7 @@ const nextConfig = {
               // Stripe-API voor de Payment Element; overige = bestaande bronnen.
               `connect-src 'self'${supabaseConnectOrigin} https://api.pdok.nl https://places.googleapis.com https://api.stripe.com ${sanityApiOrigin} ${sanityApiCdnOrigin} ${sanityWebSocketOrigin}${trackerConnectSrc ? ` ${trackerConnectSrc}` : ""}`,
               // Payment Element + 3D Secure draaien in Stripe-iframes.
-              "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+              `frame-src 'self' https://js.stripe.com https://hooks.stripe.com${trackerFrameSrc ? ` ${trackerFrameSrc}` : ""}`,
             ].join("; "),
           },
         ],
