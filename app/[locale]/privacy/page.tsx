@@ -161,8 +161,8 @@ function PrivacyNL() {
       <p className={P}>
         Voor het uitvoeren van de vervoersovereenkomst: het inplannen van uw rit, het
         bevestigen daarvan per e-mail of WhatsApp, en contact opnemen als er iets wijzigt.
-        Geeft u een vluchtnummer op, dan gebruiken wij dat om uw vluchtstatus te volgen en
-        het ophaalmoment aan te passen bij vertraging.
+        Geeft u een vluchtnummer op, dan gebruiken wij dat om vóór de ophaalrit uw
+        vluchtstatus te controleren en het ophaalmoment aan te passen bij vertraging.
       </p>
       <p className={P}>
         De grondslag is de uitvoering van de overeenkomst met u. Wij gebruiken uw gegevens
@@ -355,8 +355,8 @@ function PrivacyEN() {
       <p className={P}>
         To perform the transport agreement: scheduling your ride, confirming it by email or
         WhatsApp, and contacting you if anything changes. If you provide a flight number, we
-        use it to track your flight status and adjust the pick-up time in the event of a
-        delay.
+        use it to check your flight status before the pick-up and adjust the pick-up time in
+        the event of a delay.
       </p>
       <p className={P}>
         The legal basis is the performance of the agreement with you. We do not use your data
