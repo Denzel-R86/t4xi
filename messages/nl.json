@@ -463,7 +463,7 @@
     "zEyebrow": "Zakelijk",
     "zKop1": "Een rittenkaart voor",
     "zKop2": "het vervoer van uw team",
-    "zIntro": "Een rittenkaart voor uw bedrijf: een vooraf afgesproken aantal ritten tegen de vaste prijs per route. Wij plannen de ritten voor uw medewerkers. Nieuwe klanten betalen vooraf; op rekening (14 dagen) is mogelijk na goedkeuring.",
+    "zIntro": "Een rittenkaart voor uw bedrijf: een vooraf afgesproken aantal ritten tegen de vaste prijs per route. Wij plannen de ritten voor uw medewerkers. Nieuwe klanten betalen vooraf; op rekening (14 dagen) is mogelijk na goedkeuring. Goedgekeurde zakelijke klanten kunnen op afspraak een maandelijkse verzamelfactuur ontvangen.",
     "zTiers": [
       {
         "name": "Starter",
@@ -887,7 +887,7 @@
       "items": [
         {
           "title": "Op rekening na goedkeuring",
-          "text": "Nieuwe klanten betalen vooraf. Na goedkeuring kunt u op rekening rijden met een betaaltermijn van 14 dagen, zodat ritten niet telkens afzonderlijk gedeclareerd hoeven te worden."
+          "text": "Nieuwe klanten betalen vooraf. Na goedkeuring kunt u op rekening rijden met een betaaltermijn van 14 dagen, zodat ritten niet telkens afzonderlijk gedeclareerd hoeven te worden. Goedgekeurde zakelijke klanten kunnen op afspraak een maandelijkse verzamelfactuur ontvangen."
         },
         {
           "title": "Chauffeurscontinuïteit",
@@ -938,7 +938,7 @@
       "items": [
         {
           "question": "Kan mijn bedrijf op rekening rijden?",
-          "answer": "Ja, na goedkeuring. Nieuwe klanten betalen vooraf; daarna is op rekening rijden mogelijk met een betaaltermijn van 14 dagen. We stemmen vooraf af hoe ritten worden aangevraagd en gefactureerd."
+          "answer": "Ja, na goedkeuring. Nieuwe klanten betalen vooraf; daarna is op rekening rijden mogelijk met een betaaltermijn van 14 dagen. We stemmen vooraf af hoe ritten worden aangevraagd en gefactureerd. Goedgekeurde zakelijke klanten kunnen op afspraak een maandelijkse verzamelfactuur ontvangen."
         },
         {
           "question": "Krijgen wij altijd dezelfde chauffeur?",
