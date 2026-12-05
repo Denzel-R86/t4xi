@@ -1408,7 +1408,12 @@
     "failedBody": "The payment did not go through. Please try again or use another payment method.",
     "canceledKop": "Payment canceled",
     "canceledBody": "The payment was canceled.",
-    "unconfirmedBody": "Your payment is still being processed. You’ll receive the final confirmation by email."
+    "unconfirmedBody": "Your payment is still being processed. You’ll receive the final confirmation by email.",
+    "terugBetaaldKop": "Payment received",
+    "terugBetaaldBody": "You will receive the confirmation of your ride by email.",
+    "terugGeenDetails": "The payment did not go through. Please contact us and we will help you complete the same booking.",
+    "terugOnbekend": "We cannot find this payment.",
+    "terugContact": "Contact us"
   },
   "bevestiging": {
     "datumTijd": "Date and pickup time",

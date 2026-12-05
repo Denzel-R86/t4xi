@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore, type ComponentProps } from "react";
 import BookingSection from "@/components/booking/BookingSection";
+import PaymentReturn from "@/components/booking/PaymentReturn";
+import type { Locale } from "@/lib/dagtochten";
 import { handoffSnapshot, shownPriceFor, type HandoffRide, type ShownPrice } from "@/lib/booking-handoff";
 
 type SectionProps = NonNullable<ComponentProps<typeof BookingSection>>;
@@ -34,8 +36,16 @@ export function handoffSectionProps(ride: HandoffRide, shown: ShownPrice | null)
  * query-ingang, dus publieke deep-links (`?pickup=Almere Poort&dropoff=Schiphol`)
  * blijven ongewijzigd werken.
  */
-export default function BookingEntry({ fromHandoff, ...queryProps }: Omit<SectionProps, "handoff"> & { fromHandoff: boolean }) {
+export default function BookingEntry({
+  fromHandoff,
+  paymentReturnId = null,
+  locale = "nl",
+  ...queryProps
+}: Omit<SectionProps, "handoff"> & { fromHandoff: boolean; paymentReturnId?: string | null; locale?: Locale }) {
   const ride = useSyncExternalStore(noSubscribe, fromHandoff ? handoffSnapshot : serverSnapshot, serverSnapshot);
+  // Terugkeer na een betaling met redirect (iDEAL e.d.): status hervatten, geen leeg
+  // formulier. Zie lib/payments/payment-return.ts.
+  if (paymentReturnId) return <PaymentReturn key={paymentReturnId} bookingId={paymentReturnId} locale={locale} />;
   if (!ride) return <BookingSection key="query" {...queryProps} />;
   return <BookingSection key="handoff" {...handoffSectionProps(ride, shownPriceFor(ride.quoteId))} />;
 }
