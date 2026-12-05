@@ -492,7 +492,7 @@
     "zEyebrow": "Business",
     "zKop1": "A ride pass for",
     "zKop2": "your team's travel",
-    "zIntro": "A ride pass for your company: an agreed number of rides at the fixed price per route. We schedule the rides for your employees. New customers pay in advance; on account (14 days) is possible after approval.",
+    "zIntro": "A ride pass for your company: an agreed number of rides at the fixed price per route. We schedule the rides for your employees. New customers pay in advance; on account (14 days) is possible after approval. Approved business customers can receive a monthly consolidated invoice by arrangement.",
     "zTiers": [
       {
         "name": "Starter",
@@ -919,7 +919,7 @@
       "items": [
         {
           "title": "On account after approval",
-          "text": "New customers pay in advance. After approval you can travel on account with 14-day payment terms, so individual journeys do not each require a separate expense claim."
+          "text": "New customers pay in advance. After approval you can travel on account with 14-day payment terms, so individual journeys do not each require a separate expense claim. Approved business customers can receive a monthly consolidated invoice by arrangement."
         },
         {
           "title": "Driver continuity",
@@ -970,7 +970,7 @@
       "items": [
         {
           "question": "Can my company travel on account?",
-          "answer": "Yes, after approval. New customers pay in advance; after that, travelling on account with 14-day payment terms is possible. We agree in advance how journeys are requested and invoiced."
+          "answer": "Yes, after approval. New customers pay in advance; after that, travelling on account with 14-day payment terms is possible. We agree in advance how journeys are requested and invoiced. Approved business customers can receive a monthly consolidated invoice by arrangement."
         },
         {
           "question": "Will we always have the same driver?",

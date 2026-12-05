@@ -211,7 +211,7 @@ test("vluchtclaims: de chauffeur controleert de vluchtstatus vóór de ophaalrit
   assert.match(voorwaarden, /driver checks the current flight status/);
 });
 
-test("betaling (02-12): vooraf; op rekening alleen na goedkeuring; geen verzamel- of maandfactuur aanbieden", () => {
+test("betaling (02-12): vooraf; op rekening alleen na goedkeuring; maandelijkse verzamelfactuur alleen op afspraak voor goedgekeurde zakelijke klanten", () => {
   const scopes = ["producten", "zakelijk", "businessPage", "diensten", "routezoeker"] as const;
   for (const [locale, messages] of locales) {
     const copy: Array<[string, string]> = [
@@ -219,7 +219,13 @@ test("betaling (02-12): vooraf; op rekening alleen na goedkeuring; geen verzamel
       ["seo.businessDesc", messages.seo.businessDesc],
     ];
     for (const [path, text] of copy) {
-      assert.doesNotMatch(text, /verzamelfactuur|consolidated invoice|maandfactu|maandelijkse factu|monthly invoic|facturatie achteraf|factuur achteraf|invoic\w* afterwards|invoice afterwards|facturatie op rekening|invoiced billing/i, `${locale}: ${path}: "${text}"`);
+      // 05-12: een (maandelijkse) verzamelfactuur mag alleen genoemd worden
+      // samen met "op afspraak" én "goedgekeurde zakelijke klanten".
+      if (/verzamelfactuur|consolidated invoice|maandfactu|maandelijkse factu|monthly invoic/i.test(text)) {
+        assert.match(text, /op afspraak|by arrangement/i, `${locale}: verzamelfactuur zonder afspraak in ${path}: "${text}"`);
+        assert.match(text, /goedgekeurde zakelijke klanten|approved business customers/i, `${locale}: verzamelfactuur zonder goedkeuring in ${path}: "${text}"`);
+      }
+      assert.doesNotMatch(text, /facturatie achteraf|factuur achteraf|invoic\w* afterwards|invoice afterwards|facturatie op rekening|invoiced billing/i, `${locale}: ${path}: "${text}"`);
       if (/op rekening|on account/i.test(text) && !/question|faqV/.test(path)) {
         assert.match(text, /goedkeuring|approval/i, `${locale}: op rekening zonder goedkeuring in ${path}: "${text}"`);
       }
@@ -227,6 +233,11 @@ test("betaling (02-12): vooraf; op rekening alleen na goedkeuring; geen verzamel
     for (const ns of ["producten", "zakelijk", "businessPage"] as const) {
       const all = strings(messages[ns]).map(([, t]) => t).join(" ");
       assert.match(all, /betalen vooraf|pay in advance/i, `${locale}: ${ns} noemt de vooruitbetaling niet`);
+    }
+    // Maandelijkse verzamelfacturatie blijft op afspraak mogelijk (05-12).
+    for (const ns of ["producten", "businessPage"] as const) {
+      const all = strings(messages[ns]).map(([, t]) => t).join(" ");
+      assert.match(all, /maandelijkse verzamelfactuur|monthly consolidated invoice/i, `${locale}: ${ns} noemt de verzamelfactuur op afspraak niet`);
     }
   }
 });
