@@ -1,6 +1,7 @@
 // SERVER-ONLY module: gebruikt de service-role client en mag nooit in een
 // client component worden geïmporteerd. (Idiomatische guard `import "server-only"`
 // kan later worden toegevoegd zodra het pakket als dependency wordt opgenomen.)
+import { qualifyStationInput } from "./ns-stations";
 import { marginShadowForLog } from "./margin-shadow";
 import {
   createPricingReadClient,
@@ -1201,8 +1202,9 @@ export async function resolveQuoteWith(
     const byDistance = await tryDistanceTariff(
       { ...deps, recordRoutingFailure: verzamel, recordPickupApproach: noteerAanrij },
       input,
-      pickupRaw,
-      dropoffRaw,
+      // Kale stationsnamen eerst kwalificeren met woonplaats (zie qualifyStationInput).
+      qualifyStationInput(pickupRaw),
+      qualifyStationInput(dropoffRaw),
       pickup,
       dropoff,
       vehicleClass,
