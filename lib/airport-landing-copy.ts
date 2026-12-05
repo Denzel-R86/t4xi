@@ -10,7 +10,7 @@ export const AIRPORT_LANDING_COPY = {
     heroDestination: "naar Schiphol",
     heroBullets: [
       "Ophalen bij uw voordeur",
-      "Wij volgen uw vluchtstatus bij vertraging",
+      "Uw chauffeur controleert vooraf uw vluchtstatus",
       "Premium voertuigklasse — zorgvuldig toegewezen",
       "Maximaal 4 passagiers excl. chauffeur · bagage vooraf afgestemd",
     ],
@@ -25,8 +25,8 @@ export const AIRPORT_LANDING_COPY = {
       },
       {
         icon: "plane",
-        title: "Wij volgen uw vlucht",
-        text: "Geef uw vluchtnummer op; bij een luchthavenophaalrit passen we het moment aan bij vertraging. Na de landing is 60 minuten wachttijd inbegrepen.",
+        title: "Vluchtcontrole door uw chauffeur",
+        text: "Geef uw vluchtnummer op; vóór een luchthavenophaalrit controleert uw chauffeur de vluchtstatus en past het moment aan bij vertraging. Na de landing is 60 minuten wachttijd inbegrepen.",
       },
       {
         icon: "car",
@@ -70,7 +70,7 @@ export const AIRPORT_LANDING_COPY = {
       fallback: "Vul uw ophaaladres en bestemming in om uw vaste prijs te zien.",
       button: "Bereken uw prijs",
       flightNote:
-        "Wij volgen uw vluchtstatus. Bij een ophaalrit vanaf Schiphol passen we het moment aan wanneer uw vlucht vertraagd is; 60 minuten wachttijd na landing is inbegrepen.",
+        "Vóór de ophaalrit controleert uw chauffeur de vluchtstatus. Bij een ophaalrit vanaf Schiphol passen we het moment aan wanneer uw vlucht vertraagd is; 60 minuten wachttijd na landing is inbegrepen.",
     },
     breadcrumbHome: "Home",
     serviceType: (city: string) => `Taxivervoer van ${city} naar Schiphol`,
@@ -80,7 +80,7 @@ export const AIRPORT_LANDING_COPY = {
     heroDestination: "to Schiphol",
     heroBullets: [
       "Door-to-door collection",
-      "Flight status monitored when a flight number is provided",
+      "Your driver checks your flight status beforehand",
       "Premium vehicle class — carefully assigned",
       "Up to 4 passengers excluding the driver · luggage agreed in advance",
     ],
@@ -95,8 +95,8 @@ export const AIRPORT_LANDING_COPY = {
       },
       {
         icon: "plane",
-        title: "Flight monitoring",
-        text: "Add your flight number. For airport collections, we adjust the time after a delay; 60 minutes after landing is included.",
+        title: "Flight check by your driver",
+        text: "Add your flight number. Before an airport collection, your driver checks the flight status and adjusts the time after a delay; 60 minutes after landing is included.",
       },
       {
         icon: "car",
@@ -139,7 +139,7 @@ export const AIRPORT_LANDING_COPY = {
       fallback: "Enter your collection address and destination to see the current fixed fare.",
       button: "Calculate your fare",
       flightNote:
-        "We monitor your flight status. For a collection at Schiphol, we adjust the time when your flight is delayed; 60 minutes after landing is included.",
+        "Before the pick-up, your driver checks your flight status. For a collection at Schiphol, we adjust the time when your flight is delayed; 60 minutes after landing is included.",
     },
     breadcrumbHome: "Home",
     serviceType: (city: string) => `Private taxi transfer from ${city} to Amsterdam Airport Schiphol`,

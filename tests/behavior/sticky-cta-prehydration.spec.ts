@@ -36,6 +36,12 @@ async function overlaps(page: Page) {
   });
 }
 
+/** Transparante 1×1-PNG. */
+const PIXEL_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
 const barVisible = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.querySelector<HTMLElement>(".sticky-cta")!).visibility !== "hidden");
 
@@ -44,6 +50,15 @@ test.describe("StickyCta zonder JS @nojs", () => {
 
   test("homepage: balk weg, geen overlap, hero-knop bereikbaar", async ({ page }) => {
     await stabilize(page);
+    // "load" wacht op álle homepage-afbeeldingen, en in CI bleef één
+    // /_next/image-optimalisatie (campagnefoto, 2 MB PNG) soms >90s open.
+    // De homepagebeelden gebruiken `fill`: hun maat komt uit de CSS van de
+    // container, niet uit het beeld. Een 1×1-PNG laat de lay-out (en dus de
+    // overlapmeting) gelijk en maakt de test onafhankelijk van de optimizer.
+    // `load` blijft het wachtmoment, zodat de webfonts de regelval bepalen.
+    await page.route("**/_next/image?**", (route) =>
+      route.fulfill({ status: 200, contentType: "image/png", body: PIXEL_PNG }),
+    );
     await page.goto("/", { waitUntil: "load" });
     expect(await barVisible(page), "balk verborgen zonder JS").toBe(false);
     expect(await overlaps(page)).toEqual([]);
