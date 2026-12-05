@@ -18,7 +18,20 @@ export const GA_ID_PATTERN = /^G-[A-Z0-9]+$/;
 export const GOOGLE_ADS_ID_PATTERN = /^AW-[0-9]+$/;
 export const META_PIXEL_ID_PATTERN = /^[0-9]{10,20}$/;
 
+/**
+ * Fail-closed: op een Vercel Preview- of Development-build laadt geen enkele
+ * tracker, ook niet als daar per vergissing een ID staat. Zo komt testverkeer
+ * nooit in de productie-properties (GA4, Google Ads, Meta). Vercel vult
+ * NEXT_PUBLIC_VERCEL_ENV tijdens de build; lokaal en in CI is hij leeg.
+ */
+export function trackersAllowedIn(vercelEnv: string | undefined): boolean {
+  const v = (vercelEnv ?? "").trim().toLowerCase();
+  return v !== "preview" && v !== "development";
+}
+const TRACKERS_ALLOWED = trackersAllowedIn(process.env.NEXT_PUBLIC_VERCEL_ENV);
+
 function readValidated(value: string | undefined, pattern: RegExp): string | null {
+  if (!TRACKERS_ALLOWED) return null;
   const trimmed = value?.trim();
   if (!trimmed) return null;
   return pattern.test(trimmed) ? trimmed : null;
