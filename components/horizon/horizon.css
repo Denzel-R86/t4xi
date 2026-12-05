@@ -194,7 +194,7 @@ button.hz-blank:focus-visible { outline: none; }
 /* Adresvelden zo breed als hun tekst: een onzichtbare kopie van de waarde (of
    het voorbeeld) bepaalt de breedte, het veld ligt eroverheen. Zo eindigt de
    onderstreping precies bij de tekst in plaats van een schatting in "ch". */
-.hz-autosize { display: inline-grid; vertical-align: baseline; max-width: 100%; }
+.hz-autosize { display: inline-grid; grid-template-columns: minmax(0, max-content); vertical-align: baseline; max-width: 100%; }
 .hz-autosize > * { grid-area: 1 / 1; min-width: 0; }
 .hz-autosize > input { width: 100%; }
 .hz-autosize-mirror {

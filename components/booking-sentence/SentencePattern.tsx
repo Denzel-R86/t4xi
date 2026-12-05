@@ -300,7 +300,7 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
     rowLabel: string
   ) => (
     <>
-    <span className="hz-focus inline-block align-baseline max-md:hidden md:relative">
+    <span className="hz-focus inline-block min-w-0 max-w-full align-baseline max-md:hidden md:relative">
       <span className="hz-autosize">
       <span aria-hidden className={`hz-autosize-mirror font-display ${value ? "font-medium" : "font-light"}`}>
         {value || placeholder}
@@ -377,8 +377,10 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
         {/* Opmaak (05-12-2026): "naar" blijft bij de bestemming en de punt bij het
             laatste woord, zodat er geen los woord of losse punt op een regel staat. */}
         <span className="max-md:hidden">{t("voor")}</span> {blank("from", from, setFrom, () => setFromResolved(""), t("phVertrek"), t("ariaVertrek"), tb("van"))}{" "}
-        <span className="md:whitespace-nowrap">
-          <span className="max-md:hidden">{t("tussen")}</span>{" "}
+        {/* Flex met max-breedte: bij een lang adres krimpt het veld (tekst scrolt in
+            het veld) in plaats van buiten de kolom te lopen. */}
+        <span className="md:inline-flex md:max-w-full md:items-baseline md:whitespace-nowrap">
+          <span className="max-md:hidden md:mr-[0.3em]">{t("tussen")}</span>{" "}
           {blank("to", to, setTo, () => setToResolved(""), t("phBestemming"), t("ariaBestemming"), tb("naar"))}<span className="max-md:hidden">.</span>
         </span>
       </div>
