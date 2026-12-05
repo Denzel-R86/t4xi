@@ -44,7 +44,12 @@ test.describe("StickyCta zonder JS @nojs", () => {
 
   test("homepage: balk weg, geen overlap, hero-knop bereikbaar", async ({ page }) => {
     await stabilize(page);
-    await page.goto("/", { waitUntil: "load" });
+    // Niet op "load": dat wacht op álle homepage-afbeeldingen, en in CI bleef
+    // één /_next/image-optimalisatie (campagnefoto, 2 MB PNG) soms >90s open.
+    // Voor deze controles telt alleen de lay-out: next/image legt de afmetingen
+    // vast in de HTML, de webfonts bepalen de regelval.
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts.ready);
     expect(await barVisible(page), "balk verborgen zonder JS").toBe(false);
     expect(await overlaps(page)).toEqual([]);
     const cta = page.locator("div.hz-sentence").getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ });
