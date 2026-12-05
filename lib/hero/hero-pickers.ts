@@ -39,3 +39,18 @@ export function heroTimeOptions(stepMin: number = HERO_TIME_STEP_MIN): string[] 
 export function withCurrent(options: string[], current: string): string[] {
   return current && !options.includes(current) ? [...options, current].sort() : options;
 }
+
+/**
+ * Voor vandaag alleen tijden die nog niet voorbij zijn (05-12-2026): een
+ * verstreken tijd geeft geen prijs en wordt door /api/bookings geweigerd, dus
+ * hoort hij niet kiesbaar te zijn. `isFuture` is dezelfde toets als de zin
+ * gebruikt (isFutureAmsterdamDeparture). Andere dagen: ongewijzigd.
+ */
+export function upcomingTimes(
+  date: string,
+  todayIso: string,
+  times: string[],
+  isFuture: (date: string, time: string) => boolean
+): string[] {
+  return date && date === todayIso ? times.filter((t) => isFuture(date, t)) : times;
+}

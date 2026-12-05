@@ -6,8 +6,8 @@ import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
 import { SelectField, dateTimeCls, labelCls } from "@/components/booking/steps/fields";
 import { SENTENCE_PASSENGERS, sentencePassengers } from "@/lib/hero/sentence-reveal";
-import { todayISO } from "./sentence-env";
-import { heroDateOptions, heroTimeOptions, withCurrent } from "@/lib/hero/hero-pickers";
+import { isFutureAmsterdamDeparture, todayISO } from "./sentence-env";
+import { heroDateOptions, heroTimeOptions, upcomingTimes, withCurrent } from "@/lib/hero/hero-pickers";
 import { trapSheetTab, useSheetDialog } from "./sheet-dialog";
 
 /*
@@ -56,7 +56,8 @@ export function InlineDetails({
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const today = mounted ? todayISO() : "";
   const dates = withCurrent(mounted ? heroDateOptions(today) : [], details.date);
-  const times = withCurrent(heroTimeOptions(), details.time);
+  // Vandaag: verstreken tijden niet aanbieden (alleen na mount; server rendert de volle lijst).
+  const times = withCurrent(upcomingTimes(details.date, today, heroTimeOptions(), isFutureAmsterdamDeparture), details.time);
   const tomorrow = mounted ? heroDateOptions(today, 2)[1] : "";
   // "vandaag", "morgen", daarna "do 12 nov" — als kalenderdag (UTC), zodat de
   // tijdzone de dag niet verschuift.

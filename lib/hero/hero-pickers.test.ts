@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { heroDateOptions, heroTimeOptions, withCurrent } from "./hero-pickers";
+import { heroDateOptions, heroTimeOptions, upcomingTimes, withCurrent } from "./hero-pickers";
 
 test("datumlijst: vanaf vandaag, kalenderdagen, ook over maand- en jaargrens", () => {
   const d = heroDateOptions("2026-12-30", 4);
@@ -32,4 +32,20 @@ test("desktop-zin gebruikt keuzelijsten, de mobiele sheet houdt native pickers",
   assert.doesNotMatch(inline, /type="date"|type="time"/);
   assert.match(inline, /heroDateOptions\(/);
   assert.match(inline, /heroTimeOptions\(/);
+});
+
+const TIMES = ["08:00", "12:00", "16:00"];
+const after12 = (_d: string, t: string) => t > "12:00";
+
+test("upcomingTimes: vandaag alleen toekomstige tijden", () => {
+  assert.deepEqual(upcomingTimes("2026-12-05", "2026-12-05", TIMES, after12), ["16:00"]);
+});
+
+test("upcomingTimes: andere dagen ongewijzigd", () => {
+  assert.deepEqual(upcomingTimes("2026-12-06", "2026-12-05", TIMES, after12), TIMES);
+});
+
+test("upcomingTimes: zonder datum of vóór mount (today leeg) de volle lijst", () => {
+  assert.deepEqual(upcomingTimes("", "2026-12-05", TIMES, after12), TIMES);
+  assert.deepEqual(upcomingTimes("2026-12-05", "", TIMES, after12), TIMES);
 });
