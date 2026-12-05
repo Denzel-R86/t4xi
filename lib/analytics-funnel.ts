@@ -8,7 +8,10 @@
  *   pas wanneer het resultaat zichtbaar is (de aanroeper bepaalt dat moment).
  * - booking_started: één keer per rit per browsersessie, over homepage,
  *   routezoeker en /boeken heen.
- * - payment_completed: één keer per bevestigde betaling per browsersessie.
+ * - purchase (+ Google Ads-conversie): na een webhook-bevestigde betaling, met
+ *   het server-conversie-ID als transaction_id. GA4 en Google Ads ontdubbelen
+ *   zelf op dat ID, ook over tabbladen en apparaten heen; de lokale set
+ *   hieronder voorkomt alleen onnodige herhaalde hits.
  *
  * Deduplicatie gebeurt uitsluitend lokaal. De sleutels zijn korte hashes van de
  * ritinvoer of het boekingskenmerk en verlaten de browser nooit: ze gaan niet
@@ -20,7 +23,8 @@
  * van boekingen en betalingen blijft de database (bookings, payment status).
  */
 
-import { track, type AnalyticsProps } from "./analytics";
+import { analyticsSafeLocation, analyticsSafeReferrer, track, type AnalyticsProps } from "./analytics";
+import { googleAdsId, googleAdsPurchaseLabel } from "./consent/config";
 
 /** FNV-1a (32-bit) als hex — kort, deterministisch, alleen voor lokale sleutels. */
 export function funnelKey(input: string): string {
@@ -32,7 +36,11 @@ export function funnelKey(input: string): string {
   return h.toString(16).padStart(8, "0");
 }
 
-type FunnelWindow = Window & { __t4xiStatisticsConsent?: boolean };
+type FunnelWindow = Window & {
+  __t4xiStatisticsConsent?: boolean;
+  __t4xiMarketingConsent?: boolean;
+  gtag?: (...args: unknown[]) => void;
+};
 
 function win(): FunnelWindow | null {
   return typeof window === "undefined" ? null : (window as FunnelWindow);
@@ -139,12 +147,63 @@ export function reportBookingStarted(rideKey: string, props?: AnalyticsProps): v
   track("booking_started", props);
 }
 
-export function reportPaymentCompleted(paymentKey: string, props: AnalyticsProps): void {
-  if (!hasStatisticsConsent()) return;
-  const seen = sessionSet("payment_completed");
-  if (seen.has(paymentKey)) return;
-  seen.add(paymentKey);
-  track("payment_completed", props);
+/** Conversie uit `/api/payments/status` (alleen bij `paid`), zie lib/payments/status.ts. */
+export type ConfirmedPayment = { id: string; valueCents: number; currency: string };
+
+const CONVERSION_ID_RE = /^t4x-[0-9a-f]{32}$/;
+
+/** Valideert de conversie uit de serverrespons; alles wat afwijkt telt niet. */
+export function parseConversion(raw: unknown): ConfirmedPayment | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const c = raw as Record<string, unknown>;
+  if (typeof c.id !== "string" || !CONVERSION_ID_RE.test(c.id)) return null;
+  if (typeof c.valueCents !== "number" || !Number.isInteger(c.valueCents) || c.valueCents <= 0) return null;
+  if (typeof c.currency !== "string" || !/^[A-Z]{3}$/.test(c.currency)) return null;
+  return { id: c.id, valueCents: c.valueCents, currency: c.currency };
+}
+
+/**
+ * Bevestigde betaling → GA4 `purchase` (statistiektoestemming) en, los daarvan,
+ * de Google Ads-conversie (marketingtoestemming + geconfigureerde actie). Beide
+ * met dezelfde transaction_id, exacte waarde in euro's met decimalen en de
+ * valuta van de server. Het GA4-event gaat via `send_to` alleen naar GA4 en de
+ * Ads-conversie alleen naar Ads: één primaire conversie per platform, geen
+ * kruisbestuiving. In Google Ads is de Ads-tag primair; een geïmporteerde GA4
+ * `purchase` mag daar hooguit secundair staan.
+ */
+export function reportConfirmedPayment(raw: unknown): void {
+  const w = win();
+  const conversion = parseConversion(raw);
+  if (!w || !conversion) return;
+  const value = conversion.valueCents / 100;
+
+  if (hasStatisticsConsent()) {
+    const seen = sessionSet("purchase");
+    if (!seen.has(conversion.id)) {
+      seen.add(conversion.id);
+      track("purchase", { transaction_id: conversion.id, value, currency: conversion.currency });
+    }
+  }
+
+  if (w.__t4xiMarketingConsent === true && googleAdsId && googleAdsPurchaseLabel && typeof w.gtag === "function") {
+    const seen = sessionSet("ads_conversion");
+    if (!seen.has(conversion.id)) {
+      seen.add(conversion.id);
+      try {
+        w.gtag("event", "conversion", {
+          send_to: `${googleAdsId}/${googleAdsPurchaseLabel}`,
+          value,
+          currency: conversion.currency,
+          transaction_id: conversion.id,
+          // De conversie vuurt vaak op /boeken?betaling=<id>: nooit die URL mee.
+          page_location: analyticsSafeLocation(w.location?.href ?? ""),
+          ...analyticsSafeReferrer(typeof document === "undefined" ? "" : document.referrer),
+        });
+      } catch {
+        // meten mag de bevestiging nooit blokkeren
+      }
+    }
+  }
 }
 
 /** Alleen voor tests. */

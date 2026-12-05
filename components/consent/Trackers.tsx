@@ -164,7 +164,12 @@ export default function Trackers() {
         }
         if (activation.initializeGA4 && gaMeasurementId) setGa4Ready(true);
         if (activation.initializeGoogleAds && googleAdsId && !googleAdsInitialized.current) {
-          window.gtag?.("config", googleAdsId);
+          // Zelfde opschoning als GA4: de Ads-tag stuurt anders de volledige URL
+          // (met ?betaling=<boekings-id> op de terugkeerpagina) en de referrer mee.
+          window.gtag?.("config", googleAdsId, {
+            page_location: analyticsSafeLocation(window.location.href),
+            ...analyticsSafeReferrer(document.referrer),
+          });
           googleAdsInitialized.current = true;
         }
 

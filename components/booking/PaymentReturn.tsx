@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon";
 import BookingConfirmation from "@/components/booking/BookingConfirmation";
 import PaymentStep from "@/components/booking/PaymentStep";
 import { Link } from "@/i18n/navigation";
-import { funnelKey, reportPaymentCompleted } from "@/lib/analytics-funnel";
+import { reportConfirmedPayment } from "@/lib/analytics-funnel";
 import { mapServerStatus, POLL_INTERVAL_MS, POLL_MAX_MS } from "@/lib/payments/payment-flow";
 import {
   clearPaymentReturn,
@@ -81,14 +81,9 @@ export default function PaymentReturn({ bookingId, locale }: { bookingId: string
           if (mapped === "confirmed") {
             clearPaymentReturn();
             const proof = serverPaidProof(data, null);
-            // Zelfde sleutel als PaymentStep: een betaling telt één keer per
-            // browsersessie, ook als hij in de pagina al gemeld was.
-            if (proof?.amountCents) {
-              reportPaymentCompleted(funnelKey(`payment:${bookingId}`), {
-                value: Math.round(proof.amountCents / 100),
-                currency: proof.currency.toUpperCase(),
-              });
-            }
+            // Zelfde server-conversie als in de pagina: GA4 en Google Ads
+            // ontdubbelen op het transaction_id.
+            reportConfirmedPayment(data?.conversion);
             return void setState({ status: "confirmed", proof });
           }
           if (mapped === "failed" && !shouldWaitDespiteFailed(redirectHint.current)) return void setState({ status: "failed" });
