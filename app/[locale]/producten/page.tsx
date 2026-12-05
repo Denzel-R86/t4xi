@@ -1,11 +1,14 @@
 import { pageMetadata } from "@/lib/seo-locale";
+import { Link } from "@/i18n/navigation";
+import { formatEuro } from "@/lib/format/currency";
+import { loadEventPrices } from "@/lib/producten/event-prices";
+import { loadCatalogPrices } from "@/lib/dagtochten-prices";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Icon from "@/components/ui/Icon";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { MembershipForm, StrippenkaartForm, HotelForm } from "@/components/producten/ProductForms";
 import { loadRateCard } from "@/lib/pricing/rate-card";
 import { findRouteExample } from "@/lib/producten/route-example";
-import { eventPrijsIndicatie } from "@/lib/producten/prijsindicaties";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -27,6 +30,18 @@ const HOTEL_PERK_ICONS = ["building", "device-mobile", "receipt", "clock", "star
 
 type Tier = { name: string; price: string; per: string; desc: string; highlight?: boolean };
 type EventCopy = { name: string; desc: string; details: string[]; price: string };
+
+/**
+ * Per event-kaart: welk duurproduct de prijs bepaalt en waar de klant boekt.
+ * Volgorde = messages producten.events (bruiloft, bedrijfsevent, congres, VIP, dagtocht).
+ */
+const EVENT_BOOKING: Array<{ product: "wedding" | "event" | "day_trip" | null; href: string }> = [
+  { product: "wedding", href: "/boeken?product=wedding&hours=4" },
+  { product: "event", href: "/boeken?product=event&hours=3" },
+  { product: null, href: "/boeken" },
+  { product: "event", href: "/boeken?product=event&hours=3" },
+  { product: "day_trip", href: "/dagtochten" },
+];
 
 function Eyebrow({ icon, children }: { icon: string; children: React.ReactNode }) {
   return (
@@ -89,6 +104,22 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
   const hPerks = t.raw("hPerks") as string[];
   const hSteps = t.raw("hSteps") as string[];
   const events = t.raw("events") as EventCopy[];
+  // Event- en dagtochtbedragen uit dezelfde engine als de boekingsflow.
+  const [eventPrices, dayTripPrices] = await Promise.all([loadEventPrices(), loadCatalogPrices()]);
+  const eur = (cents: number) => formatEuro(cents / 100);
+  const eventPriceText = (i: number): string => {
+    const kind = EVENT_BOOKING[i]?.product;
+    const raw = events[i].price;
+    if (kind === "wedding" || kind === "event") {
+      const p = eventPrices[kind];
+      return p ? raw.replace("{price}", eur(p.priceCents)).replace("{hours}", String(p.hours)).replace("{extra}", eur(p.extraHourPriceCents)) : t("eventPrijsBijBoeken");
+    }
+    if (kind === "day_trip") {
+      const p = dayTripPrices.keukenhof;
+      return p ? raw.replace("{price}", eur(p.priceCents)).replace("{hours}", String(p.stayHours)) : t("eventPrijsBijBoeken");
+    }
+    return raw;
+  };
   // Prijs per rit volgt uit de live routeprijs, niet uit een vaste tekst.
   const example = findRouteExample(await loadRateCard());
   const exampleLine = example ? (
@@ -277,7 +308,10 @@ export default async function ProductenPage({ params }: { params: Promise<{ loca
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-2 border-t border-line pt-3 text-sm font-semibold text-accent">{eventPrijsIndicatie(i, ev.price)}</p>
+                  <p className="mt-2 border-t border-line pt-3 text-sm font-semibold text-accent">{eventPriceText(i)}</p>
+                  <Link href={EVENT_BOOKING[i]?.href ?? "/boeken"} className="text-sm font-medium text-ink underline underline-offset-4 hover:text-accent">
+                    {EVENT_BOOKING[i]?.product === "day_trip" ? t("eventBekijkDagtochten") : t("eventBerekenEnBoek")}
+                  </Link>
                 </article>
               </ScrollReveal>
             ))}

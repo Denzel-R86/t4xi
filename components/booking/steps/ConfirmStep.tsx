@@ -33,6 +33,7 @@ export default function ConfirmStep({
   returnFlightNumber,
   contact,
   onEdit,
+  productLabel,
 }: {
   pickup: string;
   dropoff: string;
@@ -47,6 +48,8 @@ export default function ConfirmStep({
   returnFlightNumber: string;
   contact: ContactSummary;
   onEdit: (step: BookingStep) => void;
+  /** Duurproduct, bv. "Dagtocht · chauffeur blijft beschikbaar · 3 uur". */
+  productLabel?: string;
 }) {
   const t = useTranslations("booking");
   const locale = useLocale();
@@ -56,7 +59,7 @@ export default function ConfirmStep({
     {
       step: "route",
       rows: [
-        [t("ritType"), t(retour ? "tabRetour" : "tabEnkel")],
+        [t("ritType"), productLabel ?? t(retour ? "tabRetour" : "tabEnkel")],
         [t("van"), pickup],
         [t("naar"), dropoff],
       ],

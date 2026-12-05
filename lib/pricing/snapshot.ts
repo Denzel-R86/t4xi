@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { isNightTariff } from "@/lib/pricing/departure-time";
 import { eventFeeMetadata, type EventFeeAdjustmentMetadata, type EventFeeResult } from "@/lib/pricing/event-fee";
-import type { AirportContext, PricingQuoteResult } from "@/lib/pricing/service";
+import type { AirportContext, DurationProductSummary, PricingQuoteResult } from "@/lib/pricing/service";
 
 /** Nachttoeslag: +15% wanneer de ophaaltijd tussen 23:00 en 06:00 valt. */
 export const NIGHT_SURCHARGE_RATE = 0.15;
@@ -102,6 +102,11 @@ export type RouteSnapshot = {
    * vluchtnummer-plicht kan afdwingen ZONDER de prijs opnieuw te berekenen.
    */
   airport: AirportContext;
+  /**
+   * Alleen bij een duurproduct: wat de klant heeft gekozen en wat de prijs
+   * dekt (type, vorm, duur, extra-uurprijs). Voor de uitvoering en de factuur.
+   */
+  product?: DurationProductSummary;
 };
 
 export type PriceSnapshot = {
@@ -138,6 +143,10 @@ export function mapPricingSource(source: string): PricingSource | null {
     case "fixed_route_prices":
       return "fixed_route_prices";
     case "distance_tariff":
+      return "dynamic";
+    // Duurproduct: een berekende prijs uit dezelfde engine → "dynamic" (zit al in
+    // het database-CHECK-contract, dus geen migratie).
+    case "duration_product":
       return "dynamic";
     default:
       return null;
@@ -295,6 +304,7 @@ export function buildPriceSnapshot(
       vatRate: quote.vatRate,
       fingerprint: quote.fingerprint,
       airport: quote.airport,
+      ...(quote.durationProduct ? { product: quote.durationProduct } : {}),
     },
     calculatedAt,
     expiresAt,

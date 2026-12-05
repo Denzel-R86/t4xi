@@ -25,7 +25,7 @@
  * (base -> pickup) is de EERSTE Google-aanroep; bij een storing faalt die het
  * eerst, dus zonder fase is niet te zien waar het misging.
  */
-export type RoutingPhase = "pickup_approach" | "passenger_route";
+export type RoutingPhase = "pickup_approach" | "passenger_route" | "duration_product";
 
 /** Genormaliseerde oorzaak van een mislukte routing-aanroep. */
 export type RoutingFailureCategory =

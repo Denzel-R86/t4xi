@@ -11,6 +11,7 @@ import {
   type PricingQuoteInput,
   type PricingQuoteResult,
 } from "@/lib/pricing/service";
+import type { DurationProductRequest, DurationProductSummary } from "@/lib/pricing/service";
 import {
   buildPriceSnapshot,
   checkSnapshotUsable,
@@ -290,6 +291,8 @@ export type BookingPriceRequest = {
   returnDepartureAt?: string;
   /** Quote-lock id uit de getoonde prijs; leeg/afwezig → geen lock. */
   quoteId?: string | null;
+  /** Duurproduct (dagtocht/uurdienst). Hoort bij de vingerafdruk. */
+  product?: DurationProductRequest | null;
 };
 
 export type BookingPriceDeps = {
@@ -333,6 +336,8 @@ export type BookingPriceOutcome =
       pricingSource: string;
       /** Te consumeren na alle overige validatie (idempotency); null = geen lock. */
       lockedQuoteId: string | null;
+      /** Duurproduct uit de GEVALIDEERDE snapshot (voor uitvoering en mails). */
+      durationProduct: DurationProductSummary | null;
     }
   | { kind: "on_request"; airport: AirportContext }
   | { kind: "error"; status: number; error: string; message: string };
@@ -375,6 +380,7 @@ export async function resolveBookingPrice(
         returnTrip: req.returnTrip,
         departureAt: req.departureAt,
         returnDepartureAt: req.returnDepartureAt,
+        product: req.product ?? null,
       }),
     });
     if (!usable.ok) {
@@ -394,6 +400,7 @@ export async function resolveBookingPrice(
       airport: stored.routeSnapshot.airport,
       pricingSource: stored.pricingSource,
       lockedQuoteId: quoteId,
+      durationProduct: stored.routeSnapshot.product ?? null,
     };
   }
 
@@ -408,6 +415,8 @@ export async function resolveBookingPrice(
     ...(req.luggage !== undefined ? { luggage: req.luggage } : {}),
     ...(req.departureAt !== undefined ? { departureAt: req.departureAt } : {}),
     ...(req.returnDepartureAt !== undefined ? { returnDepartureAt: req.returnDepartureAt } : {}),
+    // Duurproduct zonder geaccepteerde snapshot → nooit een bindende prijs.
+    ...(req.product ? { product: req.product } : {}),
     allowDistanceTariff: false,
   });
 
@@ -459,6 +468,8 @@ export async function resolveBookingPrice(
       airport: quote.airport,
       pricingSource: quote.source,
       lockedQuoteId: null,
+      // Zonder snapshot bestaat er geen duurprijs (routing uit).
+      durationProduct: null,
     };
   }
   if (quote.reason === "capacity_exceeded") {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -31,9 +31,9 @@ const locales = [
 ] as const;
 
 // Op /producten en /dagtochten staat geen enkel vast bedrag in de teksten.
-// Membership en rittenkaart: prijs per rit live uit loadRateCard(). Events en
-// Nederlandse dagtochten: tijdelijke indicatie via placeholders, gevuld uit
-// lib/producten/prijsindicaties.ts (zie de test "één tijdelijke bron" hieronder).
+// Membership en rittenkaart: prijs per rit live uit loadRateCard(). Events,
+// bruiloften en Nederlandse dagtochten: bedrag uit de centrale duurprijsengine
+// (#119), in de tekst alleen via placeholders met het referentie-ophaaladres.
 test("producten en dagtochten: geen vast bedrag in de teksten, alleen placeholders", () => {
   for (const [locale, messages] of locales) {
     for (const [path, text] of [...strings(messages.producten, "producten"), ...strings(messages.routes, "routes")]) {
@@ -41,7 +41,10 @@ test("producten en dagtochten: geen vast bedrag in de teksten, alleen placeholde
     }
     for (const [i, ev] of (messages.producten.events as Array<{ price: string }>).entries()) {
       if (ev.price.includes("{price}")) {
-        assert.match(ev.price, /ndicati/, `${locale}: events[${i}].price is geen indicatie: "${ev.price}"`);
+        // Het enginebedrag geldt voor het referentie-ophaaladres: dat staat erbij,
+        // en het bedrag wordt geen "vanaf"-belofte voor elk adres.
+        assert.match(ev.price, /Amsterdam Centraal/, `${locale}: events[${i}].price zonder referentie-ophaaladres: "${ev.price}"`);
+        assert.doesNotMatch(ev.price, /\b(vanaf|from) \{price\}/i, `${locale}: events[${i}].price als vanaf-prijs: "${ev.price}"`);
       }
     }
     assert.match(messages.producten.routeVoorbeeld, /\{price\}/);
@@ -106,15 +109,17 @@ test("producten: de vergelijking met los boeken claimt geen prijsvoordeel", () =
   }
 });
 
-test("dagtochten: elke geprijsde route noemt de verblijfsduur waarop de indicatie is gebaseerd", async () => {
+test("dagtochten: elke geprijsde route noemt de verblijfsduur en het referentie-ophaaladres", async () => {
   const { getRoutes } = await import("@/lib/dagtochten");
   for (const route of getRoutes("nl")) {
-    if (route.onAanvraag || !route.price.includes("€")) continue;
+    if (!route.bookingDestination) continue;
     assert.ok(typeof route.stayHours === "number" && route.stayHours > 0, route.slug);
   }
   for (const messages of [nl, en]) {
-    assert.match(messages.routes.heleAuto, /\{uren\}/);
-    assert.match(messages.routes.heleAuto, /\{extra\}/);
+    assert.match(messages.routes.engineHeleAuto, /\{uren\}/);
+    assert.match(messages.routes.engineHeleAuto, /\{extra\}/);
+    assert.match(messages.routes.engineAuto, /Amsterdam Centraal/);
+    assert.match(messages.routes.enginePrijs, /Amsterdam Centraal/);
   }
 });
 
@@ -247,23 +252,28 @@ test("capaciteit (02-12): per aanvraag bevestigd, nooit gegarandeerd", () => {
   }
 });
 
-test("prijsindicaties: één tijdelijke bron, nooit in quote, boeking of betaling, nooit voor het buitenland", async () => {
-  // Besluit eigenaar 04-12: rekenkundige indicaties mogen geen permanente tweede
-  // prijsbron naast de engine worden. Ze staan alleen in prijsindicaties.ts;
-  // #119 vervangt die module door de centrale duurprijsberekening.
+test("prijsbron: catalogus en events uitsluitend uit de engine; buitenland op aanvraag", async () => {
+  // Besluit eigenaar 04-12: geen permanente tweede prijsbron naast de engine.
+  // De tijdelijke indicatiemodule uit #116 is in #119 vervangen door de
+  // centrale duurprijsberekening; ze mag niet terugkomen.
+  assert.equal(existsSync("lib/producten/prijsindicaties.ts"), false, "tijdelijke indicatiemodule bestaat weer");
   for (const f of ["lib/dagtochten.ts", "app/[locale]/producten/page.tsx", "components/dagtochten/RoutesExplorer.tsx"]) {
-    assert.doesNotMatch(readFileSync(f, "utf8"), /€\s?\d/, `vast bedrag in ${f}`);
+    const src = readFileSync(f, "utf8");
+    assert.doesNotMatch(src, /€\s?\d/, `vast bedrag in ${f}`);
+    assert.doesNotMatch(src, /prijsindicaties|EXTRA_HOUR_PRICE/, `tijdelijke prijsbron in ${f}`);
   }
-  const engineSide = [...sourceFiles("lib/pricing"), ...sourceFiles("lib/payments"), ...sourceFiles("app/api")];
-  for (const f of engineSide) {
-    assert.doesNotMatch(readFileSync(f, "utf8"), /prijsindicaties/, `${f} gebruikt de tijdelijke indicaties`);
-  }
-  const { getRoutes } = await import("@/lib/dagtochten");
+  assert.match(productenSource, /loadEventPrices\(\)/);
+  assert.match(readFileSync("app/[locale]/dagtochten/page.tsx", "utf8"), /loadCatalogPrices\(\)/);
+  const { getRoutes, catalogBookingHref } = await import("@/lib/dagtochten");
   for (const route of getRoutes("nl")) {
     if (route.country !== "nl") {
       // Geen terugval naar 9% NL-btw: buitenland pas met de fiscale module.
       assert.equal(route.onAanvraag, true, `${route.slug}: buitenlandse dagtocht met prijs`);
       assert.doesNotMatch(route.price, /\d/, route.slug);
+      assert.equal(route.bookingDestination, undefined, `${route.slug}: buitenland direct boekbaar`);
+    } else if (route.bookingDestination) {
+      assert.equal(route.price, "", `${route.slug}: enginebedrag, geen vaste tekst`);
+      assert.match(catalogBookingHref(route) ?? "", /^\/boeken\?product=day_trip&/);
     }
   }
 });

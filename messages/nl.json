@@ -180,7 +180,31 @@
         "landed": "Geland",
         "departed": "Vertrokken"
       }
-    }
+    },
+    "duurProduct": {
+      "day_trip": "Dagtocht",
+      "hourly": "Chauffeur per uur",
+      "wedding": "Bruiloft",
+      "event": "Event"
+    },
+    "duurVorm": "Uitvoering",
+    "duurVormOptie": {
+      "driver_stays": "Chauffeur blijft beschikbaar",
+      "drop_and_pick": "Brengen en ophalen"
+    },
+    "duurVerblijf": "Verblijfsduur ter bestemming",
+    "duurDienst": "Chauffeursduur",
+    "duurVia": "ook naar {via}",
+    "duurUren": "{uren} uur",
+    "duurUitlegDagtocht": {
+      "driver_stays": "De chauffeur blijft tijdens uw verblijf beschikbaar en brengt u daarna terug naar het ophaaladres.",
+      "drop_and_pick": "De chauffeur brengt u naar de bestemming en haalt u na de gekozen verblijfsduur weer op."
+    },
+    "duurUitlegUur": "De chauffeur staat de gekozen tijd voor u klaar, vanaf en tot het ophaaladres. Rijtijd binnen die tijd is inbegrepen.",
+    "duurEindigtOpOphaaladres": "Ophalen en afzetten op hetzelfde adres; tussentijdse ritten binnen de gekozen duur.",
+    "duurBestemming": "Bestemming",
+    "duurSamenvattingDagtocht": "Inclusief {uren} uur verblijf en alle ritdelen; u bent {dienst} uur onderweg met T4XI. Extra uur verblijf: {extra}, mee te boeken door hier een langere duur te kiezen. Verlengen op de dag zelf kan nog niet online worden geboekt of afgerekend.",
+    "duurSamenvattingUur": "Inclusief {uren} uur chauffeursdienst en aanrijden. Extra uur: {extra}, mee te boeken door hier een langere duur te kiezen. Verlengen op de dag zelf kan nog niet online worden geboekt of afgerekend."
   },
   "autocomplete": {
     "zoeken": "Adressen zoeken…",
@@ -389,7 +413,7 @@
       "p3Van": "Offerte op maat",
       "p4Naam": "Events",
       "p4Desc": "Vervoer voor het bruidspaar, sprekers en gasten bij bruiloften, congressen en zakelijke events.",
-      "p4Van": "Prijsindicatie per uur",
+      "p4Van": "Prijs direct berekend bij boeken",
       "alle": "Bekijk alle mobiliteitsproducten"
     },
     "heroKicker": "Meer dan een rit",
@@ -538,7 +562,7 @@
           "Vaste chauffeur voor bruidspaar",
           "Geduldige wachttijd voor fotografie"
         ],
-        "price": "Indicatie vanaf {price} voor {hours} uur · extra uur {extra} · aanrit afhankelijk van ophaaladres"
+        "price": "{price} voor {hours} uur bij ophalen op Amsterdam Centraal · extra uur {extra} · uw prijs volgt uit uw ophaaladres · extra uren kiest u vooraf bij het boeken"
       },
       {
         "name": "Bedrijfsevent",
@@ -548,7 +572,7 @@
           "Eén factuur voor alle ritten",
           "Ritplanning vooraf gedeeld met de organisator"
         ],
-        "price": "Per rit volgens routeprijs, of per uur (indicatie {price}/uur)"
+        "price": "Per rit volgens routeprijs, of per uur: {price} voor {hours} uur bij ophalen op Amsterdam Centraal"
       },
       {
         "name": "Congres en conferentie",
@@ -568,7 +592,7 @@
           "Discrete, stille service",
           "Wachten inbegrepen"
         ],
-        "price": "Per uur, indicatie {price}/uur · aanrit afhankelijk van ophaaladres"
+        "price": "Per uur: {price} voor {hours} uur bij ophalen op Amsterdam Centraal · extra uur {extra}, vooraf te boeken"
       },
       {
         "name": "Toeristische dagtocht",
@@ -578,7 +602,7 @@
           "Max. 4 passagiers",
           "Prijs voor de hele auto"
         ],
-        "price": "Indicatie vanaf {price} retour (Keukenhof, {hours} uur verblijf)"
+        "price": "{price} retour naar de Keukenhof met {hours} uur verblijf, bij ophalen op Amsterdam Centraal"
       }
     ],
     "formMembership": {
@@ -671,7 +695,10 @@
     "privacyNote": "Door te verzenden bevestigt u dat u onze",
     "privacyLink": "privacyverklaring",
     "sendNote": "Uw aanvraag wordt rechtstreeks en veilig naar T4XI verzonden. Wij verwerken deze persoonlijk.",
-    "orWhatsapp": "Of stuur ons direct een WhatsApp"
+    "orWhatsapp": "Of stuur ons direct een WhatsApp",
+    "eventPrijsBijBoeken": "Prijs direct berekend bij boeken",
+    "eventBerekenEnBoek": "Bereken en boek",
+    "eventBekijkDagtochten": "Bekijk de dagtochten"
   },
   "boekenPagina": {
     "kicker": "Direct reserveren",
@@ -1045,15 +1072,18 @@
     "passagiers": "1–4 passagiers",
     "details": "Details & programma",
     "aanvragen": "Dagtocht aanvragen",
-    "retourAuto": "indicatie retour, hele auto, incl. {uren} uur verblijf",
     "opAanvraag": "Op aanvraag",
     "programma": "Indicatief dagprogramma",
     "programmaNa": "De volgorde en samenstelling stemmen wij met u af. De definitieve planning ontvangt u na bevestiging van uw reservering.",
-    "retourPrijs": "Prijsindicatie retour",
-    "heleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf · extra uur {extra} · definitieve prijs na bevestiging van datum en ophaaladres",
     "maatwerk": "planning en prijs stemmen wij op maat af",
     "sluiten": "Sluiten",
-    "detailsBekijken": "Details bekijken"
+    "detailsBekijken": "Details bekijken",
+    "engineAuto": "vanaf Amsterdam Centraal, hele auto, incl. {uren} uur verblijf",
+    "enginePrijs": "Prijs vanaf Amsterdam Centraal",
+    "engineHeleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf en alle ritdelen · extra uur {extra}, vooraf te boeken · uw eigen ophaaladres en duur kiest u bij het boeken",
+    "berekenEnBoek": "Bereken en boek",
+    "prijsBerekenen": "Prijs bij boeken",
+    "prijsBerekenenNote": "de prijs volgt uit uw ophaaladres, datum en duur"
   },
   "partner": {
     "heroKicker": "Word partner van T4XI",

@@ -5,6 +5,8 @@ import { Link } from "@/i18n/navigation";
 import { BOOKING_FIELD_ID, fieldErrorId, type BookingField } from "@/lib/booking/steps";
 import type { AddressMeta, RitType } from "@/lib/booking-meta";
 import { FieldError, type FieldErrorState } from "./fields";
+import DurationFields from "./DurationFields";
+import { isHourlyService, type BookingProduct } from "@/lib/booking/duration";
 
 export type BookableRideType = Extract<RitType, "enkel" | "retour">;
 
@@ -45,6 +47,8 @@ export default function RouteStep({
   initialDropoff,
   meta,
   error,
+  product = null,
+  onProduct,
 }: {
   tab: BookableRideType;
   onTab: (tab: BookableRideType) => void;
@@ -54,6 +58,9 @@ export default function RouteStep({
   initialDropoff?: string;
   meta: AddressMeta | null;
   error: FieldErrorState;
+  /** Duurproduct: vervangt de ritsoort-keuze door duur (en vorm bij een dagtocht). */
+  product?: BookingProduct | null;
+  onProduct?: (p: BookingProduct) => void;
 }) {
   const t = useTranslations("booking");
   const pickupRef = useAddressInvalid("pickup", error);
@@ -63,6 +70,9 @@ export default function RouteStep({
     <>
       {/* Ritsoort: luchthaven is geen los type maar wordt uit de adressen herkend.
           Dagtochten hebben een eigen aanvraagflow en horen niet in een transferformulier. */}
+      {product && onProduct ? (
+        <DurationFields product={product} onProduct={onProduct} />
+      ) : (
       <fieldset className="mb-5">
         <legend className="sr-only">{t("ritType")}</legend>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("ritType")}>
@@ -90,16 +100,27 @@ export default function RouteStep({
           </Link>
         </p>
       </fieldset>
+      )}
 
       <div className="grid gap-1 sm:grid-cols-2 sm:gap-4">
         <div id={BOOKING_FIELD_ID.pickup} ref={pickupRef} className="min-w-0">
           <AddressAutocomplete label={t("van")} placeholder={t("vertrekadresPh")} onSelect={onPickup} initialValue={initialPickup} autoCompleteSection="booking-pickup" />
           <FieldError field="pickup" error={error} />
         </div>
-        <div id={BOOKING_FIELD_ID.dropoff} ref={dropoffRef} className="min-w-0">
-          <AddressAutocomplete label={t("naar")} placeholder={t("bestemmingPh")} onSelect={onDropoff} initialValue={initialDropoff} autoCompleteSection="booking-dropoff" />
-          <FieldError field="dropoff" error={error} />
-        </div>
+        {product && isHourlyService(product) ? (
+          <p className="self-center text-xs leading-relaxed text-secondary">{t("duurEindigtOpOphaaladres")}</p>
+        ) : (
+          <div id={BOOKING_FIELD_ID.dropoff} ref={dropoffRef} className="min-w-0">
+            <AddressAutocomplete
+              label={product ? t("duurBestemming") : t("naar")}
+              placeholder={t("bestemmingPh")}
+              onSelect={onDropoff}
+              initialValue={initialDropoff}
+              autoCompleteSection="booking-dropoff"
+            />
+            <FieldError field="dropoff" error={error} />
+          </div>
+        )}
       </div>
 
       {/* Adresdetectie */}

@@ -1,6 +1,5 @@
 /** Dagtochten-routedata — overgenomen uit het t4xi_v14 bronbestand (dagtochten.html). */
 
-import { TIJDELIJKE_PRIJSINDICATIES as INDICATIE, euroIndicatie } from "@/lib/producten/prijsindicaties";
 
 export type Country = "be" | "nl" | "de" | "lu";
 
@@ -19,11 +18,20 @@ export type Route = {
   highlights: string[];
   price: string;
   /**
-   * Verblijfsduur ter bestemming waarop de prijsindicatie is gebaseerd
-   * (chauffeur blijft beschikbaar). Herberekend 2026-12-02 vanuit de
-   * eigenaarsgrondslag; extra uren volgens EXTRA_HOUR_PRICE.
+   * Standaard verblijfsduur ter bestemming (chauffeur blijft beschikbaar)
+   * waarmee de engine het catalogusbedrag en de boekingsvoorinstelling maakt.
    */
   stayHours?: number;
+  /**
+   * Routeerbare bestemming voor directe boeking via de duurprijsengine
+   * (/boeken?product=day_trip). Alleen bij Nederlandse bestemmingen met één
+   * bestemming: internationale ritten wachten op de fiscale module, routes met
+   * meer dan één tussenbestemming (zie `bookingVia`) wordt niet automatisch geprijsd. Is dit veld gezet,
+   * dan komt het bedrag UITSLUITEND uit de engine en wordt `price` niet getoond.
+   */
+  bookingDestination?: string;
+  /** Tweede bestemming tijdens het verblijf (prijs telt de extra ritdelen mee). */
+  bookingVia?: string;
   /**
    * Programmaonderdelen ZONDER kloktijden.
    *
@@ -253,8 +261,9 @@ const ROUTES: Route[] = [
     desc: "Van maart tot mei verandert de Bollenstreek in een kleurrijk landschap. Keukenhof toont in het voorjaar meer dan zeven miljoen bloembollen in bloei.",
     luggage: "Bagage in overleg",
     highlights: ["Keukenhof (maart–mei)", "Bollenvelden langs de N208", "Kasteel Keukenhof", "Amsterdamse Waterleidingduinen"],
-    price: euroIndicatie(INDICATIE.keukenhof.priceEuro),
-    stayHours: INDICATIE.keukenhof.hours,
+    price: "",
+    stayHours: 3,
+    bookingDestination: "Keukenhof, Stationsweg 166A, 2161 AM Lisse",
     image: "/dagtochten/keukenhof.jpg",
     itinerary: [
       "Vertrek vanuit Amsterdam",
@@ -298,8 +307,13 @@ const ROUTES: Route[] = [
     desc: "Een dag vol Vermeer, Delfts blauw en koninklijke allure. Van de schilderachtige grachten van Delft naar het Mauritshuis in Den Haag, met desgewenst een strandwandeling in Scheveningen.",
     luggage: "Bagage in overleg",
     highlights: ["Royal Delft — De Porceleyne Fles", "Mauritshuis — Meisje met de parel", "Binnenhof & Hofvijver", "Strand van Scheveningen"],
-    price: euroIndicatie(INDICATIE.delft.priceEuro),
-    stayHours: INDICATIE.delft.hours,
+    price: "",
+    // Engine-prijs: Delft als eerste bestemming, Den Haag als tweede; 4 uur
+    // verblijf voor beide steden. De rit Delft → Den Haag tijdens het verblijf
+    // en de terugrit vanaf Den Haag tellen volledig mee (05-12-2026).
+    stayHours: 4,
+    bookingDestination: "Markt, Delft",
+    bookingVia: "Plein, Den Haag",
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst Delft — Markt & Nieuwe Kerk",
@@ -668,9 +682,6 @@ function localizeRoute(r: Route, locale: Locale): Route {
   };
 }
 
-/** Prijsindicatie per extra uur verblijf (incl. btw) — tijdelijk, zie lib/producten/prijsindicaties.ts. */
-export const EXTRA_HOUR_PRICE = euroIndicatie(INDICATIE.dagtochtExtraUurEuro);
-
 /** DE routes voor een locale — prijzen/slugs/afstanden onveranderd. */
 export function getRoutes(locale: Locale): Route[] {
   return ROUTES.map((r) => localizeRoute(r, locale));
@@ -701,4 +712,17 @@ export function getCountries(locale: Locale) {
         : `${n} route${n === 1 ? "" : "s"} available`;
     return { ...l, name: copy.name, desc: copy.desc, count };
   });
+}
+
+/** Deep-link naar de boekingsflow met de catalogusvoorinstelling. */
+export function catalogBookingHref(route: Route): string | null {
+  if (!route.bookingDestination || !route.stayHours) return null;
+  const q = new URLSearchParams({
+    product: "day_trip",
+    mode: "driver_stays",
+    hours: String(route.stayHours),
+    dropoff: route.bookingDestination,
+    ...(route.bookingVia ? { via: route.bookingVia } : {}),
+  });
+  return `/boeken?${q.toString()}`;
 }
