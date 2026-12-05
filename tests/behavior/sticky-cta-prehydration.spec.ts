@@ -47,7 +47,7 @@ test.describe("StickyCta zonder JS @nojs", () => {
     await page.goto("/", { waitUntil: "load" });
     expect(await barVisible(page), "balk verborgen zonder JS").toBe(false);
     expect(await overlaps(page)).toEqual([]);
-    const cta = page.locator("div.hz-sentence").getByRole("link", { name: "Bekijk mijn vaste prijs" });
+    const cta = page.locator("div.hz-sentence").getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ });
     await expect(cta).toBeVisible();
     expect(await cta.getAttribute("href")).toMatch(/\/boeken$/);
     await shot(page, "nojs-home");

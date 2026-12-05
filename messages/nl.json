@@ -347,7 +347,13 @@
     "leeg": "Vul de zin aan",
     "leegNa": "een vaste prijs, zonder taxameter",
     "bevestig": "Bekijk mijn vaste prijs",
-    "klaar": "Klaar"
+    "klaar": "Klaar",
+    "kiesDatum": "kies datum",
+    "kiesTijd": "kies tijd",
+    "vandaag": "vandaag",
+    "morgen": "morgen",
+    "inclBtwVast": "incl. btw · vaste prijs voor de hele auto, geen taxameter",
+    "boekDezeRit": "Boek deze rit"
   },
   "fair": {
     "kicker": "Onze belofte",

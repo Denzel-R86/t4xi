@@ -347,7 +347,13 @@
     "leeg": "Complete the sentence",
     "leegNa": "fixed fare, no meter",
     "bevestig": "See my fixed fare",
-    "klaar": "Done"
+    "klaar": "Done",
+    "kiesDatum": "choose date",
+    "kiesTijd": "choose time",
+    "vandaag": "today",
+    "morgen": "tomorrow",
+    "inclBtwVast": "incl. VAT · fixed price for the whole car, no meter",
+    "boekDezeRit": "Book this ride"
   },
   "fair": {
     "kicker": "Our promise",

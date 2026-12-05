@@ -427,19 +427,24 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
         aria-live="polite"
         aria-busy={busy}
       >
-        <Stamp>
-          {addressesSet && !quoteReady ? (
-            <>{t("kiesDatumTijdBagage")}</>
-          ) : quote.status === "ready" && showPrice ? (
-            <>
-              {t("vastePrijs")}<Dash />
-              <b className="hx-handoff-price font-semibold text-ink">
+        {quote.status === "ready" && showPrice && quoteReady ? (
+          // De prijs is de uitkomst van de zin: groot en duidelijk, niet als bijschrift.
+          <div className="flex basis-full flex-col gap-1" data-hero-price>
+            <span className="text-eyebrow font-medium uppercase tracking-[0.14em] text-stone">{t("vastePrijs")}</span>
+            <span className="flex flex-wrap items-baseline gap-x-3">
+              <b className="hx-handoff-price font-display text-[clamp(36px,4.2vw,52px)] font-semibold leading-none tracking-tight text-ink">
                 €&nbsp;
                 <Odometer value={quote.price} />
               </b>
-              <Dash />
-              {t("inclBtw")}
-            </>
+              <span className="text-sm text-secondary">{t("inclBtwVast")}</span>
+            </span>
+          </div>
+        ) : (
+          <Stamp>
+          {addressesSet && !quoteReady ? (
+            <>{t("kiesDatumTijdBagage")}</>
+          ) : quote.status === "ready" && showPrice ? (
+            <>{t("vastePrijs")}</>
           ) : busy ? (
             <>{t("berekenen")}</>
           ) : quote.status === "onrequest" ? (
@@ -457,7 +462,8 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
               {t("leeg")}<Dash />{t("leegNa")}
             </>
           )}
-        </Stamp>
+          </Stamp>
+        )}
         {/* §13e: primaire boekingsactie = Button v2 `primary` (gevuld). */}
         <Button
           href={href}
@@ -465,7 +471,7 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
           onClick={onConfirmClick}
           aria-disabled={addressesSet && !quoteReady}
         >
-          {t("bevestig")}
+          {quote.status === "ready" && showPrice && quoteReady ? t("boekDezeRit") : t("bevestig")}
         </Button>
       </div>
     </div>
