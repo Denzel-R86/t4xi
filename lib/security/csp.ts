@@ -37,13 +37,20 @@ export type CspSources = {
   sanityDataset: string;
   /** Exacte https-origin van het Supabase-project, of null. */
   supabaseOrigin: string | null;
-  /** Google-tag (GA4 of Ads) resp. Meta Pixel heeft een geldig ID. */
-  trackers: { google: boolean; meta: boolean };
+  /** Google-tag (GA4 of Ads), Google Ads en Meta Pixel: elk met een geldig ID. */
+  trackers: { google: boolean; ads: boolean; meta: boolean };
 };
 
 /** Gelijk aan next.config.mjs (trackerScriptSrc/trackerConnectSrc/trackerImgSrc). */
 const GOOGLE_SCRIPT_ORIGIN = "https://www.googletagmanager.com";
 const GOOGLE_CONNECT_ORIGINS = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
+/** Google Ads: gelijk aan googleAds*Src in next.config.mjs. */
+const ADS_SCRIPT_ORIGINS = "https://www.googleadservices.com https://www.google.com";
+const ADS_IMG_ORIGINS =
+  "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.nl https://www.google.be";
+const ADS_CONNECT_ORIGINS =
+  "https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.nl https://www.google.be https://ad.doubleclick.net";
+const ADS_FRAME_ORIGIN = "https://www.googletagmanager.com";
 const META_SCRIPT_ORIGIN = "https://connect.facebook.net";
 const META_ENDPOINT_ORIGIN = "https://www.facebook.com";
 
@@ -77,10 +84,10 @@ export function cspSourcesFromEnv(env: Record<string, string | undefined>): CspS
   } catch {
     supabaseOrigin = null;
   }
+  const ads = isValidId(env.NEXT_PUBLIC_GOOGLE_ADS_ID, GOOGLE_ADS_ID_PATTERN);
   const trackers = {
-    google:
-      isValidId(env.NEXT_PUBLIC_GA_MEASUREMENT_ID, GA_ID_PATTERN) ||
-      isValidId(env.NEXT_PUBLIC_GOOGLE_ADS_ID, GOOGLE_ADS_ID_PATTERN),
+    google: isValidId(env.NEXT_PUBLIC_GA_MEASUREMENT_ID, GA_ID_PATTERN) || ads,
+    ads,
     meta: isValidId(env.NEXT_PUBLIC_META_PIXEL_ID, META_PIXEL_ID_PATTERN),
   };
   return { sanityProjectId, sanityDataset, supabaseOrigin, trackers };
@@ -102,9 +109,18 @@ export function buildReportOnlyCsp(nonce: string, sources: CspSources, opts: { i
   // Onder 'strict-dynamic' negeert CSP3 host-bronnen in script-src (trackers
   // laden via genoncede Next-scripts); ze staan er als CSP2-fallback, net als
   // js.stripe.com. connect-src en img-src zijn wél bepalend.
-  const trackerScript = [trackers.google ? GOOGLE_SCRIPT_ORIGIN : "", trackers.meta ? META_SCRIPT_ORIGIN : ""];
-  const trackerConnect = [trackers.google ? GOOGLE_CONNECT_ORIGINS : "", trackers.meta ? META_ENDPOINT_ORIGIN : ""];
-  const trackerImg = trackers.meta ? META_ENDPOINT_ORIGIN : "";
+  const trackerScript = [
+    trackers.google ? GOOGLE_SCRIPT_ORIGIN : "",
+    trackers.ads ? ADS_SCRIPT_ORIGINS : "",
+    trackers.meta ? META_SCRIPT_ORIGIN : "",
+  ];
+  const trackerConnect = [
+    trackers.google ? GOOGLE_CONNECT_ORIGINS : "",
+    trackers.ads ? ADS_CONNECT_ORIGINS : "",
+    trackers.meta ? META_ENDPOINT_ORIGIN : "",
+  ];
+  const trackerImg = [trackers.ads ? ADS_IMG_ORIGINS : "", trackers.meta ? META_ENDPOINT_ORIGIN : ""];
+  const trackerFrame = trackers.ads ? ADS_FRAME_ORIGIN : "";
   // Stripe: exact de bronnen van de afgedwongen CSP. Stripe documenteert daarnaast
   // `*.js.stripe.com` (optioneel, performance), `link.com` (alleen met Link) en
   // `maps.googleapis.com` (alleen Address Element met eigen Maps-key). Niet
@@ -126,7 +142,7 @@ export function buildReportOnlyCsp(nonce: string, sources: CspSources, opts: { i
     // inline-stijlen. Een nonce hier zou 'unsafe-inline' uitschakelen. Buiten S1.
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    [`img-src 'self' data: blob: https://cdn.sanity.io/images/${sanityProjectId}/${sanityDataset}/`, trackerImg]
+    [`img-src 'self' data: blob: https://cdn.sanity.io/images/${sanityProjectId}/${sanityDataset}/`, ...trackerImg]
       .filter(Boolean).join(" "),
     "worker-src 'self' blob:",
     [
@@ -137,7 +153,7 @@ export function buildReportOnlyCsp(nonce: string, sources: CspSources, opts: { i
       ...trackerConnect,
     ].filter(Boolean).join(" "),
     // Payment Element + 3D Secure (hooks) draaien in Stripe-iframes.
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+    ["frame-src 'self' https://js.stripe.com https://hooks.stripe.com", trackerFrame].filter(Boolean).join(" "),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
