@@ -115,7 +115,7 @@ test.describe("PR 2.6 StickyCta dekt de hero-zin nooit af", () => {
     // Hero-knop als onderste element: raakbaar (niet afgedekt).
     await placeAtBottom(page, "div.hz-sentence a");
     expect(await overlaps(page)).toEqual([]);
-    const cta = sentenceRoot(page).getByRole("link", { name: "Bekijk mijn vaste prijs" });
+    const cta = sentenceRoot(page).getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ });
     const box = (await cta.boundingBox())!;
     const hit = await page.evaluate(
       ([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest("div.hz-sentence")),

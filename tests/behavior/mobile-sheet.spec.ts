@@ -142,7 +142,7 @@ test.describe("PR 2.6 mobiele zin + adres-sheet", () => {
     expect(last).toMatchObject({ pickup: "Amsterdam Zuidas", dropoff: AIRPORT_ADDRESS, date: RIDE.date, time: RIDE.time, passengers: 1 });
 
     const n = bodies.length;
-    await sentenceRoot(page).getByRole("link", { name: "Bekijk mijn vaste prijs" }).click();
+    await sentenceRoot(page).getByRole("link", { name: /Bekijk mijn vaste prijs|Boek deze rit/ }).click();
     await expect(page).toHaveURL(/\/boeken\?h=1$/);
     await expect.poll(() => bodies.length, { message: "/boeken rekent verifiërend" }).toBeGreaterThan(n);
     expect(bodies.at(-1)).toMatchObject({ pickup: "Amsterdam Zuidas", dropoff: AIRPORT_ADDRESS });
