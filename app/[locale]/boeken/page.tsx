@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Icon from "@/components/ui/Icon";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { LUGGAGE_PIECES } from "@/lib/pricing/luggage";
+import { parseReturnBookingId, RETURN_PARAM } from "@/lib/payments/payment-return";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -82,6 +83,8 @@ export default async function BoekenPage({
       <ScrollReveal>
         <BookingEntry
           fromHandoff={first(query?.h) === "1"}
+          paymentReturnId={parseReturnBookingId(first(query?.[RETURN_PARAM]))}
+          locale={locale === "en" ? "en" : "nl"}
           initialPickup={initialPickup}
           initialDropoff={initialDropoff}
           initialReturn={initialReturn}
