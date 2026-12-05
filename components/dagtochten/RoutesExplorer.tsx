@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import Icon from "@/components/ui/Icon";
-import { getFeatured, getRoutes, type Country, type Locale, type Route } from "@/lib/dagtochten";
+import { EXTRA_HOUR_PRICE, getFeatured, getRoutes, type Country, type Locale, type Route } from "@/lib/dagtochten";
 
 /**
  * Bestemmingsbeeld met terugval. Heeft de route een eigen foto
@@ -124,7 +124,7 @@ export default function RoutesExplorer() {
                 ) : (
                   <>
                     <span className="font-playfair text-[28px] font-bold text-accent">{r.price}</span>
-                    <span className="text-xs text-secondary">{t("retourAuto")}</span>
+                    <span className="text-xs text-secondary">{t("retourAuto", { uren: r.stayHours ?? 4 })}</span>
                   </>
                 )}
               </div>
@@ -256,7 +256,7 @@ export function RouteModal({ route, onClose }: { route: Route; onClose: () => vo
             <>
               <span className="text-xs uppercase tracking-wider text-stone">{t("retourPrijs")}</span>
               <span className="font-playfair text-4xl font-bold text-accent">{route.price}</span>
-              <span className="text-xs text-secondary">{t("heleAuto")}</span>
+              <span className="text-xs text-secondary">{t("heleAuto", { uren: route.stayHours ?? 4, extra: EXTRA_HOUR_PRICE })}</span>
             </>
           )}
         </div>

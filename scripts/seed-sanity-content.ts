@@ -77,8 +77,8 @@ const servicesDocuments = [
         serviceType: "airport",
         title: "Schiphol transfer",
         summary:
-          "Vaste prijs, vluchtmonitoring en ophalen bij aankomst. Nooit meer stress op de luchthaven.",
-        benefits: ["Vluchtmonitoring", "Vaste prijs", "24/7"],
+          "Vaste prijs, vluchtcontrole door uw chauffeur en ophalen bij aankomst. Nooit meer stress op de luchthaven.",
+        benefits: ["Vluchtcontrole door de chauffeur", "Vaste prijs", "Vooraf bevestigd"],
         action: action("Boek transfer", "/boeken", "Boek een Schipholtransfer"),
       },
       {
@@ -87,8 +87,8 @@ const servicesDocuments = [
         serviceType: "business",
         title: "Zakelijk vervoer",
         summary:
-          "Facturering, vaste chauffeur en maandelijkse contracten. Professioneel van deur tot deur.",
-        benefits: ["Factuur op rekening", "Vaste chauffeur", "Maandcontract"],
+          "Factuur op bedrijfsnaam, een vertrouwde chauffeur waar mogelijk en vaste afspraken per route. Professioneel van deur tot deur.",
+        benefits: ["Factuur op bedrijfsnaam", "Vertrouwde chauffeur waar mogelijk", "Vaste prijs per route"],
         action: action("Meer info", "/zakelijk-vervoer", "Bekijk zakelijk vervoer van T4XI"),
       },
       {
@@ -116,16 +116,16 @@ const servicesDocuments = [
       "Waarom T4XI",
       "Kwaliteit die",
       "u voelt",
-      "Van vluchtmonitoring tot een verzorgde auto en transparante ritprijs: deze vier afspraken vormen de vaste kwaliteitsbasis van iedere T4XI-rit.",
+      "Van vluchtcontrole door uw chauffeur tot een verzorgde auto en transparante ritprijs: deze vier afspraken vormen de vaste kwaliteitsbasis van iedere T4XI-rit.",
     ),
     assurances: [
       {
         _key: "flight",
         _type: "assurance",
         assuranceType: "flight",
-        title: "Wij volgen uw vlucht",
+        title: "Uw chauffeur controleert uw vlucht",
         explanation:
-          "Vertraagd? Wij volgen uw vluchtstatus en passen het ophaalmoment aan. Na de landing is 60 minuten wachttijd inbegrepen.",
+          "Vertraagd? Vóór de ophaalrit controleert uw chauffeur de actuele vluchtstatus en stemt het ophaalmoment daarop af. Na de landing is 60 minuten wachttijd inbegrepen.",
       },
       {
         _key: "fleet",
@@ -224,8 +224,8 @@ const servicesDocuments = [
         serviceType: "airport",
         title: "Schiphol transfer",
         summary:
-          "A fixed fare, flight monitoring and pick-up on arrival. No more airport stress.",
-        benefits: ["Flight monitoring", "Fixed fare", "24/7"],
+          "A fixed fare, a flight check by your driver and pick-up on arrival. No more airport stress.",
+        benefits: ["Flight check by your driver", "Fixed fare", "Confirmed in advance"],
         action: action("Book transfer", "/boeken", "Book a Schiphol airport transfer"),
       },
       {
@@ -234,8 +234,8 @@ const servicesDocuments = [
         serviceType: "business",
         title: "Business travel",
         summary:
-          "Invoiced billing, a dedicated driver and monthly contracts. Professional, door to door.",
-        benefits: ["Invoiced billing", "Dedicated driver", "Monthly contract"],
+          "An invoice in your company's name, a trusted driver where possible and fixed arrangements per route. Professional, door to door.",
+        benefits: ["Invoice in your company's name", "Trusted driver where possible", "Fixed price per route"],
         action: action("Learn more", "/zakelijk-vervoer", "Explore T4XI business transport"),
       },
       {
@@ -263,16 +263,16 @@ const servicesDocuments = [
       "Why T4XI",
       "Quality you",
       "can feel",
-      "From flight monitoring to an immaculate car and transparent fare, four clear commitments form the quality baseline for every T4XI ride.",
+      "From a flight check by your driver to an immaculate car and transparent fare, four clear commitments form the quality baseline for every T4XI ride.",
     ),
     assurances: [
       {
         _key: "flight",
         _type: "assurance",
         assuranceType: "flight",
-        title: "We track your flight",
+        title: "Your driver checks your flight",
         explanation:
-          "Delayed? We monitor your flight status and adjust the pick-up time. Sixty minutes of waiting time is included after landing.",
+          "Delayed? Before the pick-up, your driver checks the current flight status and times the pick-up accordingly. Sixty minutes of waiting time is included after landing.",
       },
       {
         _key: "fleet",

@@ -277,7 +277,7 @@ export async function POST(request: Request) {
     returnTrip && airport.isAirportTransfer && airport.flightDirection === "departure";
   if (outboundFlightRequired && flightNumber === "") {
     return bad(
-      "Vul uw aankomende vluchtnummer in — daarmee volgen wij uw vlucht en passen wij het ophaalmoment aan."
+      "Vul uw aankomende vluchtnummer in — daarmee controleert uw chauffeur vóór de ophaalrit de vluchtstatus en stemt het ophaalmoment daarop af."
     );
   }
   if (flightNumber !== "" && !/^[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?$/.test(flightNumber)) {

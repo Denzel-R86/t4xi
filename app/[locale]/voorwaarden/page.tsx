@@ -140,8 +140,8 @@ function VoorwaardenNL() {
 
       <h3 className={H3}>Ophalen ván een luchthaven (aankomende vlucht)</h3>
       <p className={P}>
-        Wij volgen uw vluchtstatus en passen het ophaalmoment aan wanneer uw vlucht
-        vertraagd is. U hoeft ons daarvoor niet te bellen.
+        Uw chauffeur controleert vóór de ophaalrit de actuele vluchtstatus en past het
+        ophaalmoment aan wanneer uw vlucht vertraagd is. U hoeft ons daarvoor niet te bellen.
       </p>
       <p className={P}>
         <strong>Na de geregistreerde landingstijd is 60 minuten wachttijd inbegrepen</strong>{" "}
@@ -170,8 +170,8 @@ function VoorwaardenNL() {
       </p>
 
       <p className={P}>
-        Geeft u geen of een onjuist vluchtnummer op, dan kunnen wij uw vlucht niet volgen en
-        geldt het oorspronkelijk afgesproken ophaalmoment.
+        Geeft u geen of een onjuist vluchtnummer op, dan kan uw chauffeur uw vlucht niet
+        controleren en geldt het oorspronkelijk afgesproken ophaalmoment.
       </p>
 
       <h2 className={H2}>4 · Voertuig en capaciteit</h2>
@@ -437,8 +437,8 @@ function VoorwaardenEN() {
 
       <h3 className={H3}>Pick-up from an airport (arriving flight)</h3>
       <p className={P}>
-        We track your flight status and adjust the pick-up time when your flight is delayed.
-        You do not need to call us for this.
+        Before the pick-up, your driver checks the current flight status and adjusts the
+        pick-up time when your flight is delayed. You do not need to call us for this.
       </p>
       <p className={P}>
         <strong>After the registered landing time, 60 minutes of waiting time is included</strong>{" "}
@@ -467,8 +467,8 @@ function VoorwaardenEN() {
       </p>
 
       <p className={P}>
-        If you provide no flight number or an incorrect one, we cannot track your flight and
-        the originally agreed pick-up time applies.
+        If you provide no flight number or an incorrect one, your driver cannot check your
+        flight and the originally agreed pick-up time applies.
       </p>
 
       <h2 className={H2}>4 · Vehicle and capacity</h2>
