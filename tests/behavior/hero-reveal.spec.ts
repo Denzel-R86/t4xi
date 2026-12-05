@@ -262,6 +262,60 @@ test.describe("PR 2.1 boekingszin desktop @desktop", () => {
     expect(g.resultBottom).toBeLessThanOrEqual(g.vh + 1);
   });
 
+  test("kiesvenster openen en kiezen beweegt de pagina niet (muis en toetsenbord)", async ({ page }) => {
+    await stabilize(page);
+    const gate = await delayedQuotes(page);
+    await recordScrolls(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    // Laag laptopvenster; het passagiersveld staat net boven de onderrand, zodat
+    // een venster eronder niet past (het moet naar boven openen).
+    await page.setViewportSize({ width: 1280, height: 520 });
+    await open(page, "/");
+    await fillAll(page);
+    await landAndSettle(page, gate, 0);
+    await page.evaluate(() => {
+      const t = document.querySelector('[data-picker="passengers"]')!.getBoundingClientRect();
+      window.scrollBy({ top: t.bottom - (window.innerHeight - 16), behavior: "instant" });
+    });
+    await page.waitForTimeout(150);
+    await resetScrolls(page);
+    const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    const y0 = await scrollY();
+    const trigger = page.locator('[data-picker="passengers"]');
+    const panel = page.locator('[data-picker-panel="passengers"]');
+
+    // Muis: openen, venster volledig in beeld, pagina staat stil.
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    expect(await scrollY(), "openen scrolt de pagina niet").toBe(y0);
+    const box = (await panel.boundingBox())!;
+    expect(box.y, "venster binnen beeld (boven)").toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, "venster binnen beeld (onder)").toBeLessThanOrEqual(520);
+
+    // Kiezen: nog steeds stil tot de prijs binnenkomt.
+    const n = gate.bodies.length;
+    await panel.locator('[data-value="2"]').click();
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect.poll(() => gate.bodies.length).toBeGreaterThan(n);
+    expect(await scrollY(), "kiezen scrolt de pagina niet").toBe(y0);
+    expect(await scrolls(page), "geen scrollIntoView vóór de prijs").toHaveLength(0);
+    await landAndSettle(page, gate, n);
+
+    // Toetsenbord: openen met Enter, sluiten met Escape: focus terug, pagina stil.
+    await page.evaluate(() => (document.querySelector('[data-picker="passengers"]') as HTMLElement).scrollIntoView({ block: "end" }));
+    await page.waitForTimeout(150);
+    const y1 = await scrollY();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    expect(await scrollY(), "openen met toetsenbord scrolt niet").toBe(y1);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    expect(await scrollY(), "Escape scrolt niet").toBe(y1);
+  });
+
   test("JourneyLine: empty → route → arrived bij ready (reduced motion direct)", async ({ page }) => {
     await stabilize(page);
     const gate = await delayedQuotes(page);
