@@ -62,6 +62,19 @@ export function HeroPicker({
         panel.style.left = "auto";
         panel.style.right = "0";
       }
+      // Valt het paneel onder de rand van het venster en past het erboven wel,
+      // dan opent het naar boven (zoals een systeemkeuzelijst). De pagina zelf
+      // schuift nooit mee: de prijs-scroll (H-1) blijft het enige automatische
+      // scrollmoment.
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      const below = panel.getBoundingClientRect();
+      const triggerTop = rootRef.current?.getBoundingClientRect().top ?? 0;
+      if (below.bottom > vh - 12 && triggerTop - below.height - 12 >= 12) {
+        panel.style.top = "auto";
+        panel.style.bottom = "100%";
+        panel.style.marginTop = "0";
+        panel.style.marginBottom = "0.75rem";
+      }
       focusInitial(panel);
     }
     const onPointerDown = (e: PointerEvent) => {
@@ -127,7 +140,7 @@ function focusInitial(panel: HTMLElement) {
     panel.querySelector<HTMLElement>("[data-grid] button:not(:disabled)") ??
     panel.querySelector<HTMLElement>("button:not(:disabled)") ??
     panel;
-  target.focus();
+  target.focus({ preventScroll: true });
 }
 
 /** Pijltjestoetsen binnen een raster; lege cellen en uitgeschakelde opties overslaan. */

@@ -243,11 +243,16 @@ test.describe("PR 2.1 boekingszin desktop @desktop", () => {
     expect((gate.bodies[0] as { passengers?: number }).passengers, "standaard 1 passagier").toBe(1);
     await landAndSettle(page, gate, 0);
 
-    await placeResultBelowFold(page);
-    await resetScrolls(page);
     const n = gate.bodies.length;
+    // Sinds 05-12-2026 is passagiers een kiesvenster: een echte klik scrolt het
+    // veld eerst in beeld (de oude keuzelijst werd zonder scroll gezet). Daarom
+    // de voorwaarde ná het kiezen opnieuw zetten: de prijs komt binnen terwijl
+    // de resultaatregel onder de vouw staat — dan precies één reveal-scroll.
     await pickOption(page, "passengers", "3");
     await blurActive(page);
+    await expect.poll(() => gate.bodies.length, { message: "nieuw quote-verzoek" }).toBeGreaterThan(n);
+    await placeResultBelowFold(page);
+    await resetScrolls(page);
     const rel = await landAndSettle(page, gate, n);
     expect((gate.bodies.at(-1) as { passengers?: number }).passengers).toBe(3);
     const s = await scrolls(page);
