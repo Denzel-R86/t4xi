@@ -11,7 +11,7 @@ import {
   resolveGoogleTrackerActivation,
 } from "@/lib/consent/config";
 import { useConsent } from "@/components/consent/ConsentContext";
-import { classifyContactHref, track } from "@/lib/analytics";
+import { analyticsSafeLocation, analyticsSafePath, classifyContactHref, track } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -152,7 +152,12 @@ export default function Trackers() {
           // send_page_view:false, waardoor iedere paginalaad dubbel telde.
           // Daarom expliciet aan, en slaat het route-effect hieronder de
           // eerste page_view na deze config over.
-          window.gtag?.("config", gaMeasurementId, { send_page_view: true });
+          // page_location expliciet en opgeschoond: zonder override neemt GA4
+          // de volledige adresbalk mee, inclusief ?betaling=<boekings-id>.
+          window.gtag?.("config", gaMeasurementId, {
+            send_page_view: true,
+            page_location: analyticsSafeLocation(window.location.href),
+          });
           ga4ConfigCoversCurrentPage.current = true;
           ga4Initialized.current = true;
         }
@@ -228,7 +233,7 @@ export default function Trackers() {
   // zelf een hit bij denied consent.
   useEffect(() => {
     if (!ready || !hasChoice) return;
-    const page_path = searchParams?.toString() ? `${pathname}?${searchParams.toString()}` : pathname;
+    const page_path = analyticsSafePath(pathname, searchParams ? new URLSearchParams(searchParams.toString()) : null);
 
     if (!activation.initializeGA4 || !ga4Ready) {
       // Na intrekking mag opnieuw toestaan op dezelfde route één nieuwe
@@ -240,7 +245,7 @@ export default function Trackers() {
       ga4ConfigCoversCurrentPage.current = false;
       lastGaPageView.current = page_path;
     } else if (lastGaPageView.current !== page_path && typeof window.gtag === "function") {
-      window.gtag("event", "page_view", { page_path });
+      window.gtag("event", "page_view", { page_path, page_location: `${window.location.origin}${page_path}` });
       lastGaPageView.current = page_path;
     }
 

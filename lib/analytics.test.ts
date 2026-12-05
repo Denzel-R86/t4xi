@@ -171,3 +171,26 @@ test("geen enkel track()-event in de code geeft persoonsgegevens mee", () => {
   }
   assert.ok(checked >= 4, `verwacht minstens 4 track()-aanroepen, gevonden ${checked}`);
 });
+
+// 05-12-2026 (#123): het boekings-id van de betaalterugkeer en Stripe's
+// parameters mogen nooit via page_location/page_path naar GA4.
+test("analytics-URL's zonder betaling, payment_intent, client secret en redirect_status", async () => {
+  const { analyticsSafeLocation, analyticsSafePath } = await import("./analytics");
+  const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  const href = `https://www.t4xi.nl/boeken?betaling=${id}&payment_intent=pi_1&payment_intent_client_secret=pi_1_secret_x&redirect_status=succeeded&utm_source=google`;
+  const loc = analyticsSafeLocation(href);
+  assert.equal(loc, "https://www.t4xi.nl/boeken?utm_source=google");
+  assert.equal(analyticsSafeLocation(`https://www.t4xi.nl/boeken?betaling=${id}`), "https://www.t4xi.nl/boeken");
+  assert.equal(analyticsSafePath("/boeken", new URLSearchParams(`betaling=${id}&redirect_status=failed`)), "/boeken");
+  assert.equal(analyticsSafePath("/tarieven", new URLSearchParams("van=Almere")), "/tarieven?van=Almere");
+  assert.equal(analyticsSafePath("/", null), "/");
+  assert.doesNotMatch(loc, new RegExp(id));
+});
+
+test("Trackers stuurt page_location en page_path alleen opgeschoond naar GA4", () => {
+  const src = readFileSync("components/consent/Trackers.tsx", "utf8");
+  assert.match(src, /page_location: analyticsSafeLocation\(window\.location\.href\)/);
+  assert.match(src, /const page_path = analyticsSafePath\(pathname,/);
+  assert.match(src, /window\.gtag\("event", "page_view", \{ page_path, page_location: `\$\{window\.location\.origin\}\$\{page_path\}` \}\)/);
+  assert.doesNotMatch(src, /searchParams\.toString\(\)\}` : pathname/);
+});

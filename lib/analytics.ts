@@ -74,6 +74,35 @@ export function priceKindFor(source: unknown, onRequest: boolean): "vaste_route"
   return "onbekend";
 }
 
+/**
+ * Queryparameters die nooit naar een analyticsdienst mogen: het boekings-id van
+ * de betaalterugkeer (capability van /api/payments/status) en Stripe's
+ * terugkeerparameters, waaronder de client secret.
+ */
+export const ANALYTICS_REDACTED_PARAMS = ["betaling", "payment_intent", "payment_intent_client_secret", "redirect_status"] as const;
+
+function withoutRedacted(params: URLSearchParams): string {
+  const clean = new URLSearchParams(params);
+  for (const key of ANALYTICS_REDACTED_PARAMS) clean.delete(key);
+  const qs = clean.toString();
+  return qs ? `?${qs}` : "";
+}
+
+/** Volledige URL zonder de gevoelige parameters, voor GA4 `page_location`. */
+export function analyticsSafeLocation(href: string): string {
+  try {
+    const url = new URL(href);
+    return `${url.origin}${url.pathname}${withoutRedacted(url.searchParams)}`;
+  } catch {
+    return "";
+  }
+}
+
+/** Pad + query zonder de gevoelige parameters, voor GA4 `page_path`. */
+export function analyticsSafePath(pathname: string, params: URLSearchParams | null | undefined): string {
+  return `${pathname}${params ? withoutRedacted(params) : ""}`;
+}
+
 type PlausibleFn = (event: string, options?: { props?: AnalyticsProps }) => void;
 
 type AnalyticsWindow = Window & {

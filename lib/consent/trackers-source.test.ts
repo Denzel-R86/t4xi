@@ -64,7 +64,7 @@ test("intrekken en wijzigen lopen nog steeds via consent update", () => {
 // paginalaad dubbel. Nu: config verstuurt de eerste page_view expliciet en de
 // eigen page_view volgt alleen bij latere routewissels.
 test("GA4-config verstuurt de eerste page_view zelf (send_page_view: true)", () => {
-  assert.match(source, /window\.gtag\?\.\("config", gaMeasurementId, \{ send_page_view: true \}\)/);
+  assert.match(source, /window\.gtag\?\.\("config", gaMeasurementId, \{\s*send_page_view: true,\s*page_location: analyticsSafeLocation\(window\.location\.href\),\s*\}\)/);
   assert.doesNotMatch(source, /send_page_view: false/);
 });
 
