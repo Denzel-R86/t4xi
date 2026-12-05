@@ -1,8 +1,8 @@
 /**
  * TIJDELIJKE prijsindicaties voor duurproducten — GEEN prijsbron.
  *
- * Rekenkundig afgeleid op 2026-12-02 uit de eigenaarsgrondslag (beloning €45
- * per gewerkt uur, aanrit en lege terugweg volledig meegerekend). Ze staan op
+ * Rekenkundig afgeleid op 2026-12-02 uit de interne prijsgrondslag van de
+ * eigenaar (aanrit en lege terugweg volledig meegerekend). Ze staan op
  * /producten en /dagtochten als "indicatie", omdat deze producten nog niet
  * online te boeken zijn.
  *
