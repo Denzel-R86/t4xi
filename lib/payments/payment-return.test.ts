@@ -188,9 +188,10 @@ test("PaymentReturn: een nieuwe poging gebruikt dezelfde boeking, geen nieuwe", 
   assert.doesNotMatch(ret, /\/api\/bookings/);
 });
 
-test("PaymentReturn: dezelfde dedup-sleutel als PaymentStep voor payment_completed", () => {
-  assert.match(ret, /reportPaymentCompleted\(funnelKey\(`payment:\$\{bookingId\}`\)/);
-  assert.match(step, /reportPaymentCompleted\(funnelKey\(`payment:\$\{ride\.bookingId\}`\)/);
+test("PaymentReturn en PaymentStep melden dezelfde server-conversie", () => {
+  assert.match(ret, /reportConfirmedPayment\(data\?\.conversion\);/);
+  assert.match(step, /reportConfirmedPayment\(data\?\.conversion\);/);
+  assert.doesNotMatch(ret + step, /reportPaymentCompleted|payment_completed/);
 });
 
 test("teksten voor de terugkeer bestaan in nl en en, zonder uitroeptekens", () => {

@@ -5,7 +5,8 @@ import {
   bookingRideKey,
   funnelKey,
   reportBookingStarted,
-  reportPaymentCompleted,
+  reportConfirmedPayment,
+  parseConversion,
   reportQuoteRequested,
   reportQuoteResult,
   resetFunnelForTests,
@@ -165,30 +166,70 @@ test("6b. dezelfde rit op een andere pagina telt opnieuw", () => {
 });
 
 // 7
-test("7. herhaalde betaalbevestiging (polling, remount, herladen) telt één keer", () => {
+const CONV = { id: "t4x-0123456789abcdef0123456789abcdef", valueCents: 12350, currency: "EUR" };
+
+test("7. bevestigde betaling → één purchase met transaction_id, exacte waarde en EUR", () => {
   const storage = makeStorage();
-  const key = funnelKey("payment:booking-123");
   const first = makeWindow("/boeken", storage);
   withWindow(first.w, () => {
-    reportPaymentCompleted(key, { value: 66, currency: "EUR" });
-    reportPaymentCompleted(key, { value: 66, currency: "EUR" });
+    reportConfirmedPayment(CONV);
+    reportConfirmedPayment(CONV); // polling/remount
   });
-  // "Remount"/herladen: nieuwe paginastatus, zelfde sessionStorage.
+  // Herladen: nieuwe paginastatus, zelfde sessionStorage.
   resetFunnelForTests();
   const second = makeWindow("/boeken", storage);
-  withWindow(second.w, () => reportPaymentCompleted(key, { value: 66, currency: "EUR" }));
-  assert.deepEqual(names(first.calls), ["payment_completed"]);
+  withWindow(second.w, () => reportConfirmedPayment(CONV));
+  assert.deepEqual(names(first.calls), ["purchase"]);
   assert.equal(second.calls.length, 0);
-  assert.deepEqual(first.calls[0]![2], { page_context: "boeken", lang: "nl", value: 66, currency: "EUR" });
+  assert.deepEqual(first.calls[0]![2], {
+    page_context: "boeken",
+    lang: "nl",
+    transaction_id: CONV.id,
+    value: 123.5,
+    currency: "EUR",
+  });
 });
 
 test("7b. geblokkeerde opslag: deduplicatie valt terug op het geheugen", () => {
   const { w, calls } = makeWindow("/boeken", makeStorage({ throws: true }));
   withWindow(w, () => {
-    reportPaymentCompleted("abc", { value: 1, currency: "EUR" });
-    reportPaymentCompleted("abc", { value: 1, currency: "EUR" });
+    reportConfirmedPayment(CONV);
+    reportConfirmedPayment(CONV);
   });
-  assert.deepEqual(names(calls), ["payment_completed"]);
+  assert.deepEqual(names(calls), ["purchase"]);
+});
+
+test("7c. nieuw tabblad (lege opslag) stuurt hetzelfde transaction_id: GA4/Ads ontdubbelen", () => {
+  const a = makeWindow("/boeken", makeStorage());
+  withWindow(a.w, () => reportConfirmedPayment(CONV));
+  resetFunnelForTests();
+  const b = makeWindow("/boeken", makeStorage());
+  withWindow(b.w, () => reportConfirmedPayment(CONV));
+  assert.equal(a.calls[0]![2].transaction_id, CONV.id);
+  assert.equal(b.calls[0]![2].transaction_id, CONV.id);
+});
+
+test("7d. geen conversie zonder geldige servergegevens of zonder statistiektoestemming", () => {
+  const { w, calls } = makeWindow();
+  withWindow(w, () => {
+    for (const bad of [null, undefined, {}, { ...CONV, id: "T4X-1234" }, { ...CONV, id: "" }, { ...CONV, valueCents: 0 }, { ...CONV, valueCents: 123.5 }, { ...CONV, currency: "eur" }]) {
+      reportConfirmedPayment(bad);
+    }
+  });
+  assert.equal(calls.length, 0);
+  const denied = makeWindow();
+  denied.w.__t4xiStatisticsConsent = false;
+  withWindow(denied.w, () => reportConfirmedPayment(CONV));
+  assert.equal(denied.calls.length, 0);
+  assert.equal(parseConversion({ ...CONV, extra: "x" })?.id, CONV.id);
+  assert.equal("extra" in (parseConversion({ ...CONV, extra: "x" }) ?? {}), false);
+});
+
+test("7e. zonder Ads-ID en label gaat er nooit een Ads-conversie uit, ook niet met marketingtoestemming", () => {
+  const { w, calls } = makeWindow();
+  (w as Record<string, unknown>).__t4xiMarketingConsent = true;
+  withWindow(w, () => reportConfirmedPayment(CONV));
+  assert.deepEqual(names(calls), ["purchase"]);
 });
 
 test("booking_started telt één keer per rit over homepage, routezoeker en /boeken", () => {
@@ -213,7 +254,7 @@ test("8. zonder of na intrekking van statistiektoestemming: niets verstuurd en n
     reportQuoteRequested("k1");
     reportQuoteResult("k1", shown);
     reportBookingStarted("k1");
-    reportPaymentCompleted("k1", { value: 1, currency: "EUR" });
+    reportConfirmedPayment(CONV);
     w.__t4xiStatisticsConsent = false;
     reportQuoteRequested("k1");
     assert.equal(calls.length, 0);
@@ -244,13 +285,15 @@ test("10. geen persoonsgegevens of ritsleutels in de verstuurde events", () => {
     reportQuoteRequested(key);
     reportQuoteResult(key, { ...shown, stops: 1 });
     reportBookingStarted(key, { trip_type: "enkel" });
-    reportPaymentCompleted(key, { value: 66, currency: "EUR" });
+    reportConfirmedPayment(CONV);
   });
-  const allowed = new Set(["page_context", "lang", "airport", "trip_type", "price_kind", "night", "stops", "value", "currency", "send_to"]);
+  // transaction_id is het server-conversie-ID (t4x-<hash>), nooit boekingsnummer of -id.
+  const allowed = new Set(["page_context", "lang", "airport", "trip_type", "price_kind", "night", "stops", "value", "currency", "send_to", "transaction_id"]);
   for (const [, , props] of calls) {
     for (const [k, v] of Object.entries(props ?? {})) {
       assert.ok(allowed.has(k), `onverwachte parameter ${k}`);
       assert.notEqual(v, key, "de lokale ritsleutel mag nooit mee");
+      if (k === "transaction_id") assert.match(String(v), /^t4x-[0-9a-f]{32}$/);
       assert.doesNotMatch(String(v), /Almere|1315|2026-12|06:00/);
     }
   }
@@ -263,12 +306,13 @@ test("10b. de funnelhelpers in componenten krijgen nooit persoonsgegevens als pa
     "components/booking-sentence/SentencePattern.tsx",
     "components/booking/BookingSection.tsx",
     "components/booking/PaymentStep.tsx",
+    "components/booking/PaymentReturn.tsx",
   ];
   const forbidden = /\b(pickup|dropoff|address|adres|postcode|email|phone|telefoon|naam|name|flight|vlucht|bookingId|bookingRef|quoteId|date|time|message)\s*:/i;
   let checked = 0;
   for (const file of files) {
     const src = readFileSync(file, "utf8");
-    for (const m of src.matchAll(/report(?:BookingStarted|PaymentCompleted)\(/g)) {
+    for (const m of src.matchAll(/report(?:BookingStarted|ConfirmedPayment)\(/g)) {
       const end = src.indexOf(");", m.index);
       // De ritsleutel (bookingRideKey/funnelKey) gebruikt ritgegevens alleen
       // lokaal als hash; de rest van de aanroep zijn de GA4-parameters.
