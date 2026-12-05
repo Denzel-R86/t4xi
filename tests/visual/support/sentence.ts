@@ -85,8 +85,9 @@ export async function fillDetails(page: Page, ride: RideDetailsInput) {
     await expect(detailsTrigger(page)).toBeFocused();
     return;
   }
-  if (ride.date !== undefined) await page.getByLabel("Datum", { exact: true }).first().fill(ride.date);
-  if (ride.time !== undefined) await page.getByLabel("Tijd", { exact: true }).first().fill(ride.time);
+  // ≥ 768px: datum en tijd zijn keuzelijsten (02-12-2026), net als passagiers en bagage.
+  if (ride.date !== undefined) await page.getByLabel("Datum", { exact: true }).first().selectOption(ride.date);
+  if (ride.time !== undefined) await page.getByLabel("Tijd", { exact: true }).first().selectOption(ride.time);
   if (ride.passengers !== undefined)
     await page.getByLabel("Passagiers", { exact: true }).first().selectOption(String(ride.passengers));
   if (ride.luggage !== undefined) await page.getByLabel("Bagage", { exact: true }).first().selectOption(ride.luggage);

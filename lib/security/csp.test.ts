@@ -145,18 +145,38 @@ const GOOGLE_CONNECT = [
   "https://*.analytics.google.com",
   "https://*.googletagmanager.com",
 ];
+const ADS_SCRIPT = ["https://www.googleadservices.com", "https://www.google.com"];
+const ADS_IMG = [
+  "https://www.googletagmanager.com",
+  "https://www.googleadservices.com",
+  "https://googleads.g.doubleclick.net",
+  "https://pagead2.googlesyndication.com",
+  "https://www.google.com",
+  "https://www.google.nl",
+  "https://www.google.be",
+];
+const ADS_CONNECT = [
+  "https://www.googleadservices.com",
+  "https://googleads.g.doubleclick.net",
+  "https://pagead2.googlesyndication.com",
+  "https://www.google.com",
+  "https://www.google.nl",
+  "https://www.google.be",
+  "https://ad.doubleclick.net",
+];
+const ADS_FRAME = "https://www.googletagmanager.com";
 const META_SCRIPT = "https://connect.facebook.net";
 const META_ENDPOINT = "https://www.facebook.com";
 
 const trackerMatrix = [
-  { name: "geen trackers", env: {}, google: false, meta: false },
-  { name: "alleen GA4", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123" }, google: true, meta: false },
-  { name: "alleen Google Ads", env: { NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789" }, google: true, meta: false },
-  { name: "alleen Meta", env: { NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: false, meta: true },
-  { name: "GA4 + Ads", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123", NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789" }, google: true, meta: false },
-  { name: "GA4 + Meta", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123", NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: true, meta: true },
-  { name: "Ads + Meta", env: { NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789", NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: true, meta: true },
-  { name: "GA4 + Ads + Meta", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123", NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789", NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: true, meta: true },
+  { name: "geen trackers", env: {}, google: false, ads: false, meta: false },
+  { name: "alleen GA4", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123" }, google: true, ads: false, meta: false },
+  { name: "alleen Google Ads", env: { NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789" }, google: true, ads: true, meta: false },
+  { name: "alleen Meta", env: { NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: false, ads: false, meta: true },
+  { name: "GA4 + Ads", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123", NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789" }, google: true, ads: true, meta: false },
+  { name: "GA4 + Meta", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123", NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: true, ads: false, meta: true },
+  { name: "Ads + Meta", env: { NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789", NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: true, ads: true, meta: true },
+  { name: "GA4 + Ads + Meta", env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-TEST123", NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-123456789", NEXT_PUBLIC_META_PIXEL_ID: "123456789012345" }, google: true, ads: true, meta: true },
 ] as const;
 
 for (const scenario of trackerMatrix) {
@@ -167,7 +187,9 @@ for (const scenario of trackerMatrix) {
     const img = directive(policy, "img-src");
 
     for (const [name, expected] of Object.entries(BASE_DIRECTIVES)) {
-      assert.deepEqual(directive(policy, name), expected, `${scenario.name}: ${name} gewijzigd`);
+      // frame-src krijgt alleen bij Google Ads de Tag Manager-origin erbij.
+      const want = name === "frame-src" && scenario.ads ? [...expected, ADS_FRAME] : expected;
+      assert.deepEqual(directive(policy, name), want, `${scenario.name}: ${name} gewijzigd`);
     }
     for (const required of ["'self'", "'unsafe-inline'", "https://js.stripe.com", "https://core.sanity-cdn.com"]) {
       assert.ok(script.includes(required), `${scenario.name}: script-src mist ${required}`);
@@ -191,6 +213,10 @@ for (const scenario of trackerMatrix) {
     assert.equal(connect.includes(META_ENDPOINT), scenario.meta);
     assert.equal(img.includes(META_ENDPOINT), scenario.meta);
     assert.equal(script.filter((source) => source === GOOGLE_SCRIPT).length, scenario.google ? 1 : 0);
+    // Google Ads-origins uitsluitend met een geldig AW-ID, niet bij alleen GA4.
+    for (const source of ADS_SCRIPT) assert.equal(script.includes(source), scenario.ads, `script-src ${source}`);
+    for (const source of ADS_CONNECT) assert.equal(connect.includes(source), scenario.ads, `connect-src ${source}`);
+    for (const source of ADS_IMG) assert.equal(img.includes(source), scenario.ads, `img-src ${source}`);
   });
 }
 
@@ -201,7 +227,7 @@ test("afgedwongen CSP: ongeldige tracker-ID's voegen geen origins toe", () => {
     NEXT_PUBLIC_META_PIXEL_ID: "12345",
   });
   const allSources = invalid.split(/; | /);
-  for (const forbidden of [GOOGLE_SCRIPT, ...GOOGLE_CONNECT, META_SCRIPT, META_ENDPOINT, "*"]) {
+  for (const forbidden of [GOOGLE_SCRIPT, ...GOOGLE_CONNECT, ...ADS_SCRIPT, ...ADS_IMG, ...ADS_CONNECT, META_SCRIPT, META_ENDPOINT, "*"]) {
     assert.ok(!allSources.includes(forbidden), `ongeldig ID liet ${forbidden} toe`);
   }
 });
@@ -303,4 +329,58 @@ test("SSG-lijst klopt met de laatste build (alleen als .next aanwezig is)", (t) 
     // /dashboard en /klant worden door proxy.ts als 404 beantwoord (nooit gerenderd).
     .filter((r) => r !== "/dashboard" && r !== "/klant").sort();
   assert.deepEqual(ssg, [...SSG_PAGE_PATHS].sort());
+});
+
+// ── Report-only volgt de afgedwongen tracker-origins ───────────────────────
+// Zonder deze pariteit meldt report-only iedere toegestane GA4-/Meta-hit als
+// overtreding en vervuilt dat de S1-observatie vóór het enforce-besluit.
+const TRACKER_ORIGINS = [
+  ...new Set([GOOGLE_SCRIPT, ...GOOGLE_CONNECT, ...ADS_SCRIPT, ...ADS_IMG, ...ADS_CONNECT, ADS_FRAME, META_SCRIPT, META_ENDPOINT]),
+];
+const trackerSources = (sources: string[]) => sources.filter((s) => TRACKER_ORIGINS.includes(s)).sort();
+
+for (const scenario of trackerMatrix) {
+  test(`report-only CSP: ${scenario.name} heeft exact de tracker-origins van de afgedwongen CSP`, () => {
+    const enforced = enforcedCsp(scenario.env);
+    const sources = cspSourcesFromEnv({
+      NEXT_PUBLIC_SANITY_PROJECT_ID: "95pzjxjq",
+      NEXT_PUBLIC_SANITY_DATASET: "production",
+      NEXT_PUBLIC_SUPABASE_URL: "https://abcdefgh.supabase.co",
+      ...scenario.env,
+    })!;
+    const nonce = generateNonce();
+    const reportOnly = buildReportOnlyCsp(nonce, sources, { isDev: false });
+    for (const name of ["script-src", "connect-src", "img-src", "frame-src"]) {
+      assert.deepEqual(
+        trackerSources(directive(reportOnly, name)),
+        trackerSources(directive(enforced, name)),
+        `${scenario.name}: ${name} wijkt af van de afgedwongen CSP`,
+      );
+    }
+    // Trackers raken de nonce-kern niet: geen 'unsafe-inline', wel nonce + strict-dynamic.
+    const script = directive(reportOnly, "script-src");
+    assert.ok(!script.includes("'unsafe-inline'"));
+    assert.ok(script.includes(`'nonce-${nonce}'`) && script.includes("'strict-dynamic'"));
+    // Zonder trackers blijft de policy exact de snapshot.
+    if (!scenario.google && !scenario.meta) assert.equal(reportOnly.replace(nonce, "<NONCE>"), SNAPSHOT);
+  });
+}
+
+test("report-only CSP: ongeldige tracker-ID's voegen geen origins of directives toe", () => {
+  const sources = cspSourcesFromEnv({
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-lowercase; script-src *",
+    NEXT_PUBLIC_GOOGLE_ADS_ID: "AW-NIET-NUMERIEK",
+    NEXT_PUBLIC_META_PIXEL_ID: "12345",
+  })!;
+  assert.deepEqual(sources.trackers, { google: false, ads: false, meta: false });
+  const policy = buildReportOnlyCsp(generateNonce(), sources, { isDev: false });
+  const all = policy.split(/; | /);
+  for (const forbidden of [...TRACKER_ORIGINS, "*"]) assert.ok(!all.includes(forbidden), `ongeldig ID liet ${forbidden} toe`);
+});
+
+test("proxy.ts geeft de tracker-ID's letterlijk door (NEXT_PUBLIC_* wordt bij de build ingelijnd)", () => {
+  const proxy = read("proxy.ts");
+  for (const key of TRACKER_ENV_KEYS) {
+    assert.ok(proxy.includes(`${key}: process.env.${key},`), `proxy.ts mist ${key}`);
+  }
 });
