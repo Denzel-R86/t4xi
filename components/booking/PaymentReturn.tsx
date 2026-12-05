@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "@/components/ui/Icon";
 import BookingConfirmation from "@/components/booking/BookingConfirmation";
@@ -8,7 +8,14 @@ import PaymentStep from "@/components/booking/PaymentStep";
 import { Link } from "@/i18n/navigation";
 import { funnelKey, reportPaymentCompleted } from "@/lib/analytics-funnel";
 import { mapServerStatus, POLL_INTERVAL_MS, POLL_MAX_MS } from "@/lib/payments/payment-flow";
-import { clearPaymentReturn, loadPaymentReturn, stripStripeReturnParams, type PaymentReturnRecord } from "@/lib/payments/payment-return";
+import {
+  clearPaymentReturn,
+  loadPaymentReturn,
+  parseRedirectStatus,
+  shouldWaitDespiteFailed,
+  stripStripeReturnParams,
+  type PaymentReturnRecord,
+} from "@/lib/payments/payment-return";
 import { serverPaidProof, type ServerPaidProof } from "@/lib/payments/server-paid";
 import type { Locale } from "@/lib/dagtochten";
 
@@ -33,10 +40,20 @@ export default function PaymentReturn({ bookingId, locale }: { bookingId: string
   const [record, setRecord] = useState<PaymentReturnRecord | null>(null);
   const [state, setState] = useState<ReturnState>({ status: "checking" });
   const [retrying, setRetrying] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Stripe's terugkeerstatus, alleen gelezen om een ÓUDE 'failed' (van een eerdere
+  // poging op deze boeking) niet als eindoordeel te tonen zolang de webhook van
+  // de nieuwe poging nog onderweg is. Nooit gebruikt om "betaald" te tonen.
+  const redirectHint = useRef<ReturnType<typeof parseRedirectStatus>>(null);
 
-  // De client secret en de andere Stripe-parameters horen niet in de adresbalk of
-  // geschiedenis; `betaling` blijft staan zodat herladen de status opnieuw toont.
+  // De client secret en het PaymentIntent-id horen niet in de adresbalk of
+  // geschiedenis; `betaling` en `redirect_status` blijven, zodat herladen dezelfde
+  // status en dezelfde hint oplevert.
   useEffect(() => {
+    // Na terugkeer van de bank (vaak op een telefoon): de status direct in beeld.
+    cardRef.current?.scrollIntoView({ block: "center" });
+    cardRef.current?.focus({ preventScroll: true });
+    redirectHint.current = parseRedirectStatus(new URL(window.location.href).searchParams.get("redirect_status"));
     const clean = stripStripeReturnParams(window.location.href);
     if (clean) window.history.replaceState(window.history.state, "", clean);
     let cancelled = false;
@@ -74,7 +91,7 @@ export default function PaymentReturn({ bookingId, locale }: { bookingId: string
             }
             return void setState({ status: "confirmed", proof });
           }
-          if (mapped === "failed") return void setState({ status: "failed" });
+          if (mapped === "failed" && !shouldWaitDespiteFailed(redirectHint.current)) return void setState({ status: "failed" });
           if (mapped === "canceled") {
             clearPaymentReturn();
             return void setState({ status: "canceled" });
@@ -154,7 +171,12 @@ export default function PaymentReturn({ bookingId, locale }: { bookingId: string
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-line bg-card p-6 shadow-hero-card md:p-7" data-locale={locale}>
+    <div
+      ref={cardRef}
+      tabIndex={-1}
+      className="relative scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-card p-6 shadow-hero-card focus:outline-none md:p-7"
+      data-locale={locale}
+    >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-gradient-to-r from-accent via-stone to-stone-subtle" />
       {body}
     </div>

@@ -32,8 +32,12 @@ export const RETURN_VERSION = 1;
 /** Ruim genoeg voor een bankapp met 2FA, kort genoeg om niet te blijven hangen. */
 export const RETURN_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_CLOCK_SKEW_MS = 60 * 1000;
-/** Door Stripe toegevoegde parameters die na het lezen uit de adresbalk mogen. */
-export const STRIPE_RETURN_PARAMS = ["payment_intent", "payment_intent_client_secret", "redirect_status"] as const;
+/**
+ * Door Stripe toegevoegde parameters die uit de adresbalk en geschiedenis gaan.
+ * `redirect_status` blijft bewust staan: niet geheim, en nodig om ook na herladen
+ * een oude 'failed' niet als eindoordeel te tonen (zie shouldWaitDespiteFailed).
+ */
+export const STRIPE_RETURN_PARAMS = ["payment_intent", "payment_intent_client_secret"] as const;
 
 export type PaymentReturnRecord = {
   bookingId: string;
@@ -67,7 +71,19 @@ export function parseRedirectStatus(raw: string | null | undefined): "succeeded"
   return raw === "succeeded" || raw === "processing" || raw === "failed" ? raw : null;
 }
 
-/** Verwijdert Stripe's parameters (o.a. de client secret) uit de URL; `betaling` blijft. */
+/**
+ * Een 'failed' in de serverstatus kan nog van een EERDERE poging op deze boeking
+ * zijn (link_booking_payment zet alleen 'unpaid' om naar 'pending'). Meldt Stripe
+ * bij deze terugkeer 'succeeded' of 'processing', dan wacht de klant op de
+ * webhook in plaats van een voorbarig "mislukt" te zien; na de pollimiet volgt
+ * de neutrale verwerkingsmelding. Deze hint kan een betaling NOOIT als geslaagd
+ * aanmerken: dat blijft uitsluitend `paid` uit de server.
+ */
+export function shouldWaitDespiteFailed(hint: "succeeded" | "processing" | "failed" | null): boolean {
+  return hint === "succeeded" || hint === "processing";
+}
+
+/** Verwijdert de client secret en het PaymentIntent-id uit de URL; `betaling` en `redirect_status` blijven. */
 export function stripStripeReturnParams(href: string): string | null {
   try {
     const url = new URL(href);

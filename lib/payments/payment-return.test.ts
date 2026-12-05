@@ -7,6 +7,7 @@ import {
   loadPaymentReturn,
   parseRedirectStatus,
   parseReturnBookingId,
+  shouldWaitDespiteFailed,
   RETURN_STORAGE_KEY,
   RETURN_TTL_MS,
   savePaymentReturn,
@@ -76,9 +77,9 @@ test("redirect_status is alleen een bekende hint", () => {
   assert.equal(parseRedirectStatus(null), null);
 });
 
-test("Stripe-parameters (incl. client secret) gaan uit de URL, betaling blijft", () => {
+test("client secret en PaymentIntent-id gaan uit de URL; betaling en redirect_status blijven", () => {
   const href = `https://www.t4xi.nl/boeken?betaling=${ID}&payment_intent=pi_1&payment_intent_client_secret=pi_1_secret_x&redirect_status=succeeded`;
-  assert.equal(stripStripeReturnParams(href), `/boeken?betaling=${ID}`);
+  assert.equal(stripStripeReturnParams(href), `/boeken?betaling=${ID}&redirect_status=succeeded`);
   assert.equal(stripStripeReturnParams(`https://www.t4xi.nl/boeken?betaling=${ID}`), null);
   assert.equal(stripStripeReturnParams("geen url"), null);
 });
@@ -161,9 +162,21 @@ test("/boeken?betaling= toont de terugkeer in plaats van een leeg formulier", ()
   assert.ok(early > 0 && early < entry.indexOf("<BookingSection"), "terugkeer gaat vóór het formulier");
 });
 
-test("PaymentReturn: alleen de serverstatus telt, nooit Stripe's redirect_status", () => {
+test("een oude 'failed' wacht alleen op de webhook als Stripe succes of verwerking meldt", () => {
+  assert.equal(shouldWaitDespiteFailed("succeeded"), true);
+  assert.equal(shouldWaitDespiteFailed("processing"), true);
+  assert.equal(shouldWaitDespiteFailed("failed"), false);
+  assert.equal(shouldWaitDespiteFailed(null), false);
+});
+
+test("PaymentReturn: de redirect kan een betaling nooit als geslaagd aanmerken", () => {
   assert.match(ret, /fetch\(`\/api\/payments\/status\?bookingId=\$\{encodeURIComponent\(bookingId\)\}`/);
-  assert.doesNotMatch(ret, /redirect_status|parseRedirectStatus|searchParams\.get/);
+  // De hint wordt op precies één plek gebruikt: om een 'failed' niet als eindoordeel te nemen.
+  assert.equal((ret.match(/redirectHint\.current/g) ?? []).length, 2);
+  assert.match(ret, /if \(mapped === "failed" && !shouldWaitDespiteFailed\(redirectHint\.current\)\) return void setState\(\{ status: "failed" \}\);/);
+  // "bevestigd" volgt uitsluitend uit mapped === "confirmed" (server 'paid')
+  assert.equal((ret.match(/setState\(\{ status: "confirmed"/g) ?? []).length, 1);
+  assert.match(ret, /if \(mapped === "confirmed"\) \{/);
   // "Betaling ontvangen" alleen met server-bewijs
   assert.match(ret, /\{proof \? \(\s*<>\s*<strong className="font-semibold text-ink">\{t\("terugBetaaldKop"\)\}/);
   assert.match(ret, /const proof = serverPaidProof\(data, null\);/);
