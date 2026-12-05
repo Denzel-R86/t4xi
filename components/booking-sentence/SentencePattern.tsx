@@ -11,7 +11,8 @@ import { Stamp, Dash } from "@/components/horizon/stamp";
 import { useAddressSuggestions, type AddressSuggestion } from "@/components/shared/AddressAutocomplete";
 import { sentenceDisplayLabel } from "@/components/shared/address-suggestions";
 import { AddressSheet, SheetTrigger, SuggestionText } from "./AddressSheet";
-import { DetailsSheet, DetailsTrigger, InlineDetails, type RideDetails } from "./DetailsSheet";
+import { DetailsSheet, DetailsTrigger, type RideDetails } from "./DetailsSheet";
+import { InlineDetails } from "./InlineDetails";
 import { reportQuoteVisible, useRouteQuote } from "@/components/shared/useRouteQuote";
 import { useHidesStickyCta } from "@/components/sections/sticky-cta-visibility";
 import { isTextEntry, quoteOutcomeKey, shouldRevealResult } from "@/lib/hero/hero-visibility";
@@ -299,14 +300,14 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
     rowLabel: string
   ) => (
     <>
-    <span className="hz-focus inline-block align-baseline max-md:hidden md:relative">
+    <span className="hz-focus inline-block min-w-0 max-w-full align-baseline max-md:hidden md:relative">
+      <span className="hz-autosize">
+      <span aria-hidden className={`hz-autosize-mirror font-display ${value ? "font-medium" : "font-light"}`}>
+        {value || placeholder}
+      </span>
       <input
         className="hz-blank font-display font-medium"
-        style={{
-          width: value.length > 0
-            ? `${Math.max(4, value.length + 0.25)}ch`
-            : `${placeholder.length + 1}ch`,
-        }}
+        size={1}
         value={value}
         onChange={(e) => {
           set(e.target.value);
@@ -327,6 +328,7 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
         }
         autoComplete="off"
       />
+      </span>
       {activeField === field && suggestions.length > 0 && (
         <ul
           id={`hero-${field}-listbox`}
@@ -372,8 +374,15 @@ export function SentencePattern({ confirmHref = "/boeken" }: { confirmHref?: str
           `top`), zodat hij op 375 niet buiten de viewport loopt. Vanaf md hangt
           hij weer aan het veld zelf. */}
       <div className="hz-sentence-text relative font-display text-[clamp(20px,2.6vw,30px)] font-light leading-[1.6] text-ink md:static">
-        <span className="max-md:hidden">{t("voor")}</span> {blank("from", from, setFrom, () => setFromResolved(""), t("phVertrek"), t("ariaVertrek"), tb("van"))} <span className="max-md:hidden">{t("tussen")}</span>{" "}
-        {blank("to", to, setTo, () => setToResolved(""), t("phBestemming"), t("ariaBestemming"), tb("naar"))}<span className="max-md:hidden">.</span>
+        {/* Opmaak (05-12-2026): "naar" blijft bij de bestemming en de punt bij het
+            laatste woord, zodat er geen los woord of losse punt op een regel staat. */}
+        <span className="max-md:hidden">{t("voor")}</span> {blank("from", from, setFrom, () => setFromResolved(""), t("phVertrek"), t("ariaVertrek"), tb("van"))}{" "}
+        {/* Flex met max-breedte: bij een lang adres krimpt het veld (tekst scrolt in
+            het veld) in plaats van buiten de kolom te lopen. */}
+        <span className="md:inline-flex md:max-w-full md:items-baseline md:whitespace-nowrap">
+          <span className="max-md:hidden md:mr-[0.3em]">{t("tussen")}</span>{" "}
+          {blank("to", to, setTo, () => setToResolved(""), t("phBestemming"), t("ariaBestemming"), tb("naar"))}<span className="max-md:hidden">.</span>
+        </span>
       </div>
       <InlineDetails
         details={details}

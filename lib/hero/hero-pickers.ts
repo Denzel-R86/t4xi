@@ -54,3 +54,54 @@ export function upcomingTimes(
 ): string[] {
   return date && date === todayIso ? times.filter((t) => isFuture(date, t)) : times;
 }
+
+/* ── Eigen kiezers in de huisstijl (05-12-2026) ───────────────────────────
+ * Kalender en uur/kwartier-raster vervangen de systeemkeuzelijsten op desktop.
+ * Alles als kalenderdagen in UTC-rekenkunde: de tijdzone verschuift geen dag.
+ */
+
+/** `iso` + `days` kalenderdagen. */
+export function isoAddDays(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** "YYYY-MM" van een ISO-datum. */
+export const monthOf = (iso: string) => iso.slice(0, 7);
+
+/** Maand `ym` ("YYYY-MM") + `delta` maanden, als "YYYY-MM". */
+export function addMonths(ym: string, delta: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
+/**
+ * Kalenderraster van maand `ym`, maandag eerst: `null` vult de weken aan het
+ * begin en eind aan, zodat de lengte een veelvoud van 7 is.
+ */
+export function monthGrid(ym: string): (string | null)[] {
+  const [y, m] = ym.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const lead = (first.getUTCDay() + 6) % 7; // ma=0 … zo=6
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells: (string | null)[] = Array(lead).fill(null);
+  for (let d = 1; d <= days; d++) cells.push(`${ym}-${String(d).padStart(2, "0")}`);
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}
+
+/** Kiesbaar: vanaf vandaag t/m vandaag + HERO_DATE_DAYS − 1 (zelfde bereik als voorheen). */
+export function dateSelectable(iso: string, todayIso: string, days: number = HERO_DATE_DAYS): boolean {
+  return iso >= todayIso && iso <= isoAddDays(todayIso, days - 1);
+}
+
+/** De vier kwartieren van uur `hour` (0–23) als "HH:MM". */
+export function quartersOf(hour: number, stepMin: number = HERO_TIME_STEP_MIN): string[] {
+  const hh = String(hour).padStart(2, "0");
+  return Array.from({ length: 60 / stepMin }, (_, i) => `${hh}:${String(i * stepMin).padStart(2, "0")}`);
+}
+
+/** Een uur is kiesbaar zolang minstens één kwartier ervan kiesbaar is. */
+export function hourSelectable(hour: number, selectable: (time: string) => boolean): boolean {
+  return quartersOf(hour).some(selectable);
+}
