@@ -11,7 +11,7 @@ import {
   resolveGoogleTrackerActivation,
 } from "@/lib/consent/config";
 import { useConsent } from "@/components/consent/ConsentContext";
-import { analyticsSafeLocation, analyticsSafePath, classifyContactHref, track } from "@/lib/analytics";
+import { analyticsSafeLocation, analyticsSafePath, analyticsSafeReferrer, classifyContactHref, track } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -157,6 +157,7 @@ export default function Trackers() {
           window.gtag?.("config", gaMeasurementId, {
             send_page_view: true,
             page_location: analyticsSafeLocation(window.location.href),
+            ...analyticsSafeReferrer(document.referrer),
           });
           ga4ConfigCoversCurrentPage.current = true;
           ga4Initialized.current = true;
@@ -245,7 +246,11 @@ export default function Trackers() {
       ga4ConfigCoversCurrentPage.current = false;
       lastGaPageView.current = page_path;
     } else if (lastGaPageView.current !== page_path && typeof window.gtag === "function") {
-      window.gtag("event", "page_view", { page_path, page_location: `${window.location.origin}${page_path}` });
+      window.gtag("event", "page_view", {
+        page_path,
+        page_location: `${window.location.origin}${page_path}`,
+        ...analyticsSafeReferrer(document.referrer),
+      });
       lastGaPageView.current = page_path;
     }
 

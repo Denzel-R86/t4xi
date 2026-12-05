@@ -185,12 +185,16 @@ test("analytics-URL's zonder betaling, payment_intent, client secret en redirect
   assert.equal(analyticsSafePath("/tarieven", new URLSearchParams("van=Almere")), "/tarieven?van=Almere");
   assert.equal(analyticsSafePath("/", null), "/");
   assert.doesNotMatch(loc, new RegExp(id));
+  const { analyticsSafeReferrer } = await import("./analytics");
+  assert.deepEqual(analyticsSafeReferrer(href), { page_referrer: "https://www.t4xi.nl/boeken?utm_source=google" });
+  assert.deepEqual(analyticsSafeReferrer(""), {});
 });
 
 test("Trackers stuurt page_location en page_path alleen opgeschoond naar GA4", () => {
   const src = readFileSync("components/consent/Trackers.tsx", "utf8");
   assert.match(src, /page_location: analyticsSafeLocation\(window\.location\.href\)/);
   assert.match(src, /const page_path = analyticsSafePath\(pathname,/);
-  assert.match(src, /window\.gtag\("event", "page_view", \{ page_path, page_location: `\$\{window\.location\.origin\}\$\{page_path\}` \}\)/);
+  assert.match(src, /window\.gtag\("event", "page_view", \{\s*page_path,\s*page_location: `\$\{window\.location\.origin\}\$\{page_path\}`,\s*\.\.\.analyticsSafeReferrer\(document\.referrer\),\s*\}\)/);
+  assert.equal((src.match(/\.\.\.analyticsSafeReferrer\(document\.referrer\)/g) ?? []).length, 2);
   assert.doesNotMatch(src, /searchParams\.toString\(\)\}` : pathname/);
 });

@@ -98,6 +98,16 @@ export function analyticsSafeLocation(href: string): string {
   }
 }
 
+/**
+ * `page_referrer` alleen als opgeschoonde URL: binnen dezelfde site geeft de
+ * browser de volledige vorige URL door (strict-origin-when-cross-origin), dus
+ * na de terugkeerpagina zou anders ?betaling=<id> als referrer meegaan.
+ */
+export function analyticsSafeReferrer(referrer: string): { page_referrer: string } | Record<string, never> {
+  const safe = referrer ? analyticsSafeLocation(referrer) : "";
+  return safe ? { page_referrer: safe } : {};
+}
+
 /** Pad + query zonder de gevoelige parameters, voor GA4 `page_path`. */
 export function analyticsSafePath(pathname: string, params: URLSearchParams | null | undefined): string {
   return `${pathname}${params ? withoutRedacted(params) : ""}`;
