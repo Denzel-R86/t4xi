@@ -194,6 +194,7 @@
     },
     "duurVerblijf": "Time at the destination",
     "duurDienst": "Chauffeur hours",
+    "duurVia": "also to {via}",
     "duurUren": "{uren} hours",
     "duurUitlegDagtocht": {
       "driver_stays": "The driver stays available during your visit and then takes you back to the pick-up address.",
@@ -202,8 +203,8 @@
     "duurUitlegUur": "The driver is at your disposal for the chosen time, from and back to the pick-up address. Driving within that time is included.",
     "duurEindigtOpOphaaladres": "Pick-up and drop-off at the same address; rides within the chosen time are included.",
     "duurBestemming": "Destination",
-    "duurSamenvattingDagtocht": "Includes {uren} hours at the destination and all legs; you travel with T4XI for {dienst} hours. Extra hour: {extra}.",
-    "duurSamenvattingUur": "Includes {uren} chauffeur hours and the approach. Extra hour: {extra}."
+    "duurSamenvattingDagtocht": "Includes {uren} hours at the destination and all legs; you travel with T4XI for {dienst} hours. Extra hour: {extra}, added by choosing a longer duration here. Extending on the day itself cannot yet be booked or paid online.",
+    "duurSamenvattingUur": "Includes {uren} chauffeur hours and the approach. Extra hour: {extra}, added by choosing a longer duration here. Extending on the day itself cannot yet be booked or paid online."
   },
   "autocomplete": {
     "zoeken": "Searching addresses…",
@@ -561,7 +562,7 @@
           "A dedicated driver for the couple",
           "Patient waiting time for photography"
         ],
-        "price": "{price} for {hours} hours with pick-up at Amsterdam Centraal · extra hour {extra} · your price follows from your pick-up address"
+        "price": "{price} for {hours} hours with pick-up at Amsterdam Centraal · extra hour {extra} · your price follows from your pick-up address · extra hours are chosen in advance when booking"
       },
       {
         "name": "Corporate event",
@@ -591,7 +592,7 @@
           "Discreet, quiet service",
           "Waiting included"
         ],
-        "price": "Per hour: {price} for {hours} hours with pick-up at Amsterdam Centraal · extra hour {extra}"
+        "price": "Per hour: {price} for {hours} hours with pick-up at Amsterdam Centraal · extra hour {extra}, booked in advance"
       },
       {
         "name": "Sightseeing day trip",
@@ -1079,7 +1080,7 @@
     "detailsBekijken": "View details",
     "engineAuto": "from Amsterdam Centraal, whole car, incl. {uren} hours on site",
     "enginePrijs": "Price from Amsterdam Centraal",
-    "engineHeleAuto": "for the whole car (max. 4 passengers), incl. {uren} hours on site and all legs · extra hour {extra} · choose your own pick-up address and duration when booking",
+    "engineHeleAuto": "for the whole car (max. 4 passengers), incl. {uren} hours on site and all legs · extra hour {extra}, booked in advance · choose your own pick-up address and duration when booking",
     "berekenEnBoek": "Calculate and book",
     "prijsBerekenen": "Price when booking",
     "prijsBerekenenNote": "the price follows from your pick-up address, date and duration"

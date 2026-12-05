@@ -39,11 +39,20 @@ export function parseDurationProduct(raw: unknown): DurationParse {
     return { ok: false, message: "'product.mode' is ongeldig: brengen en ophalen, of chauffeur blijft." };
   }
   const mode = r.mode as DurationProductRequest["mode"] | undefined;
+  // Tweede bestemming (alleen dagtocht): vrije adrestekst, zoals de bestemming.
+  let via: string | undefined;
+  if (r.via !== undefined && r.via !== null && r.via !== "") {
+    if (typeof r.via !== "string" || r.via.trim().length < 3 || r.via.trim().length > 200) {
+      return { ok: false, message: "'product.via' moet een adres van 3 tot 200 tekens zijn." };
+    }
+    if (type !== "day_trip") return { ok: false, message: "'product.via' kan alleen bij een dagtocht." };
+    via = r.via.trim();
+  }
   if (type === "day_trip") {
     if (!mode) {
       return { ok: false, message: "'product.mode' is verplicht bij een dagtocht: brengen en ophalen, of chauffeur blijft." };
     }
-    return { ok: true, product: { type, mode, hours } };
+    return { ok: true, product: via ? { type, mode, hours, via } : { type, mode, hours } };
   }
   // Uurproduct: alleen "brengen en ophalen" is een aparte vorm; "chauffeur
   // blijft" is de uurdienst zelf en wordt genormaliseerd naar géén vorm, zodat

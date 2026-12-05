@@ -26,10 +26,12 @@ export type Route = {
    * Routeerbare bestemming voor directe boeking via de duurprijsengine
    * (/boeken?product=day_trip). Alleen bij Nederlandse bestemmingen met één
    * bestemming: internationale ritten wachten op de fiscale module, routes met
-   * meerdere stops worden (nog) niet automatisch geprijsd. Is dit veld gezet,
+   * meer dan één tussenbestemming (zie `bookingVia`) wordt niet automatisch geprijsd. Is dit veld gezet,
    * dan komt het bedrag UITSLUITEND uit de engine en wordt `price` niet getoond.
    */
   bookingDestination?: string;
+  /** Tweede bestemming tijdens het verblijf (prijs telt de extra ritdelen mee). */
+  bookingVia?: string;
   /**
    * Programmaonderdelen ZONDER kloktijden.
    *
@@ -306,11 +308,12 @@ const ROUTES: Route[] = [
     luggage: "Bagage in overleg",
     highlights: ["Royal Delft — De Porceleyne Fles", "Mauritshuis — Meisje met de parel", "Binnenhof & Hofvijver", "Strand van Scheveningen"],
     price: "",
-    // Engine-prijs met Delft als bestemming en 4 uur verblijf voor beide steden.
-    // Beperking: de rit Delft ↔ Den Haag (±15 km) binnen het verblijf telt niet
-    // apart mee (meerdere stops worden nog niet automatisch geprijsd).
+    // Engine-prijs: Delft als eerste bestemming, Den Haag als tweede; 4 uur
+    // verblijf voor beide steden. De rit Delft → Den Haag tijdens het verblijf
+    // en de terugrit vanaf Den Haag tellen volledig mee (05-12-2026).
     stayHours: 4,
     bookingDestination: "Markt, Delft",
+    bookingVia: "Plein, Den Haag",
     itinerary: [
       "Vertrek vanuit Amsterdam, Almere of Rotterdam",
       "Aankomst Delft — Markt & Nieuwe Kerk",
@@ -719,6 +722,7 @@ export function catalogBookingHref(route: Route): string | null {
     mode: "driver_stays",
     hours: String(route.stayHours),
     dropoff: route.bookingDestination,
+    ...(route.bookingVia ? { via: route.bookingVia } : {}),
   });
   return `/boeken?${q.toString()}`;
 }

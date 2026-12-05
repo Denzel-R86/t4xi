@@ -194,6 +194,7 @@
     },
     "duurVerblijf": "Verblijfsduur ter bestemming",
     "duurDienst": "Chauffeursduur",
+    "duurVia": "ook naar {via}",
     "duurUren": "{uren} uur",
     "duurUitlegDagtocht": {
       "driver_stays": "De chauffeur blijft tijdens uw verblijf beschikbaar en brengt u daarna terug naar het ophaaladres.",
@@ -202,8 +203,8 @@
     "duurUitlegUur": "De chauffeur staat de gekozen tijd voor u klaar, vanaf en tot het ophaaladres. Rijtijd binnen die tijd is inbegrepen.",
     "duurEindigtOpOphaaladres": "Ophalen en afzetten op hetzelfde adres; tussentijdse ritten binnen de gekozen duur.",
     "duurBestemming": "Bestemming",
-    "duurSamenvattingDagtocht": "Inclusief {uren} uur verblijf en alle ritdelen; u bent {dienst} uur onderweg met T4XI. Extra uur verblijf: {extra}.",
-    "duurSamenvattingUur": "Inclusief {uren} uur chauffeursdienst en aanrijden. Extra uur: {extra}."
+    "duurSamenvattingDagtocht": "Inclusief {uren} uur verblijf en alle ritdelen; u bent {dienst} uur onderweg met T4XI. Extra uur verblijf: {extra}, mee te boeken door hier een langere duur te kiezen. Verlengen op de dag zelf kan nog niet online worden geboekt of afgerekend.",
+    "duurSamenvattingUur": "Inclusief {uren} uur chauffeursdienst en aanrijden. Extra uur: {extra}, mee te boeken door hier een langere duur te kiezen. Verlengen op de dag zelf kan nog niet online worden geboekt of afgerekend."
   },
   "autocomplete": {
     "zoeken": "Adressen zoeken…",
@@ -561,7 +562,7 @@
           "Vaste chauffeur voor bruidspaar",
           "Geduldige wachttijd voor fotografie"
         ],
-        "price": "{price} voor {hours} uur bij ophalen op Amsterdam Centraal · extra uur {extra} · uw prijs volgt uit uw ophaaladres"
+        "price": "{price} voor {hours} uur bij ophalen op Amsterdam Centraal · extra uur {extra} · uw prijs volgt uit uw ophaaladres · extra uren kiest u vooraf bij het boeken"
       },
       {
         "name": "Bedrijfsevent",
@@ -591,7 +592,7 @@
           "Discrete, stille service",
           "Wachten inbegrepen"
         ],
-        "price": "Per uur: {price} voor {hours} uur bij ophalen op Amsterdam Centraal · extra uur {extra}"
+        "price": "Per uur: {price} voor {hours} uur bij ophalen op Amsterdam Centraal · extra uur {extra}, vooraf te boeken"
       },
       {
         "name": "Toeristische dagtocht",
@@ -1079,7 +1080,7 @@
     "detailsBekijken": "Details bekijken",
     "engineAuto": "vanaf Amsterdam Centraal, hele auto, incl. {uren} uur verblijf",
     "enginePrijs": "Prijs vanaf Amsterdam Centraal",
-    "engineHeleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf en alle ritdelen · extra uur {extra} · uw eigen ophaaladres en duur kiest u bij het boeken",
+    "engineHeleAuto": "voor de gehele auto (max. 4 passagiers), incl. {uren} uur verblijf en alle ritdelen · extra uur {extra}, vooraf te boeken · uw eigen ophaaladres en duur kiest u bij het boeken",
     "berekenEnBoek": "Bereken en boek",
     "prijsBerekenen": "Prijs bij boeken",
     "prijsBerekenenNote": "de prijs volgt uit uw ophaaladres, datum en duur"

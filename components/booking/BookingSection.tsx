@@ -588,6 +588,7 @@ export default function BookingSection({
                   productLabel: [
                     t(`duurProduct.${product.type}`),
                     product.mode ? t(`duurVormOptie.${product.mode}`) : null,
+                    product.via ? t("duurVia", { via: product.via }) : null,
                     t("duurUren", { uren: String(product.hours).replace(".", ",") }),
                   ]
                     .filter(Boolean)

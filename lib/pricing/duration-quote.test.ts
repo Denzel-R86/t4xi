@@ -69,7 +69,7 @@ function deps(o: Opts = {}): ResolveQuoteDeps {
     loadOperationalBases: async () => new Map([[BASE.slug, BASE]]),
     loadServiceAreaBaseSlugs: async () => new Map([["amsterdam", "almere"], ["lisse", "almere"]]),
     lookupOfficialGemeente: async (raw: string) =>
-      raw.includes("Keukenhof") ? destinationGemeente : "amsterdam",
+      raw.includes("Brussel") ? null : raw.includes("Keukenhof") ? destinationGemeente : "amsterdam",
   } as unknown as ResolveQuoteDeps;
 }
 
@@ -235,4 +235,31 @@ test("bruiloft, brengen en ophalen: bestemming gerouteerd en in Nederland; zonde
     quoteFingerprint(wedding),
     quoteFingerprint({ ...wedding, product: { type: "wedding", hours: 5 } })
   );
+});
+
+test("Delft & Den Haag: alle ritdelen met de tweede bestemming worden gerouteerd en geprijsd", async () => {
+  const calls: string[] = [];
+  const viaTrip: PricingQuoteInput = { ...DAY_TRIP, product: { type: "day_trip", mode: "driver_stays", hours: 3, via: "Keukenhof Plein, Den Haag" } };
+  const r = await withRates(RATES, () => resolveQuoteWith(viaTrip, deps({ calls })));
+  const plain = await withRates(RATES, () => resolveQuoteWith(DAY_TRIP, deps()));
+  assert.ok(r.available && plain.available);
+  assert.ok(calls.includes("Keukenhof, Lisse > Keukenhof Plein, Den Haag"), "tussenrit gerouteerd");
+  assert.ok(calls.includes("Keukenhof Plein, Den Haag > Damrak 1, Amsterdam"), "terugrit vanaf de tweede bestemming");
+  assert.equal(r.durationProduct?.via, "Keukenhof Plein, Den Haag");
+  assert.ok(r.priceCents > plain.priceCents, "tussenrit telt mee");
+  assert.notEqual(r.fingerprint, plain.fingerprint, "tweede bestemming hoort bij de vingerafdruk");
+  assert.equal(plain.fingerprint.includes("via:"), false, "bestaande vingerafdrukken ongewijzigd");
+});
+
+test("tweede bestemming alleen bij een dagtocht en alleen in Nederland", async () => {
+  assert.equal(parseDurationProduct({ type: "hourly", hours: 3, via: "Den Haag" }).ok, false);
+  const p = parseDurationProduct({ type: "day_trip", mode: "driver_stays", hours: 4, via: "  Plein, Den Haag " });
+  assert.ok(p.ok && p.product?.via === "Plein, Den Haag");
+  const abroad = await withRates(RATES, () =>
+    resolveQuoteWith(
+      { ...DAY_TRIP, product: { type: "day_trip", mode: "driver_stays", hours: 3, via: "Grote Markt, Brussel" } },
+      deps()
+    )
+  );
+  assert.equal(abroad.available, false, "tweede bestemming buiten Nederland: geen prijs");
 });

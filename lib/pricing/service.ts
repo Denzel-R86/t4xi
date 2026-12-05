@@ -141,6 +141,11 @@ export type DurationProductRequest = {
   mode?: DayTripMode;
   /** Dagtocht: verblijfsduur; uurproducten: dienstduur. Hele of halve uren. */
   hours: number;
+  /**
+   * Dagtocht met tweede bestemming (05-12-2026, bijv. Delft → Den Haag): de rit
+   * ernaartoe tijdens het verblijf en de terugrit vanaf daar tellen volledig mee.
+   */
+  via?: string;
 };
 
 /** Publieke samenvatting van een geprijsd duurproduct (geen kostenparameters). */
@@ -154,6 +159,8 @@ export type DurationProductSummary = {
   extraHourPriceCents: number;
   /** Dagtocht met brengen/ophalen: chauffeur rijdt tussendoor terug of wacht. */
   betweenLegs: "reposition" | "wait" | null;
+  /** Tweede bestemming van een dagtocht, zoals de klant hem opgaf; anders null. */
+  via: string | null;
 };
 
 export type UnavailableReason =
@@ -511,6 +518,8 @@ export function quoteFingerprint(input: {
           ? "blijft"
           : "-";
     parts.push(`duur:${input.product.type}:${mode}:${Number(input.product.hours)}`);
+    // Tweede bestemming is prijsbepalend; alleen toegevoegd als die er is.
+    if (input.product.via) parts.push(`via:${slugify(input.product.via)}`);
   }
   return parts.join("|");
 }
@@ -1574,6 +1583,9 @@ async function tryDurationProduct(
 
   let outbound: { km: number; min: number } | undefined;
   let destinationToBase: { km: number; min: number } | undefined;
+  let intermediate: { km: number; min: number } | undefined;
+  let inbound: { km: number; min: number } | undefined;
+  let secondDestinationToBase: { km: number; min: number } | undefined;
   // Een bestemming hoort bij elke dagtocht en bij brengen en ophalen; een
   // uurdienst waarbij de chauffeur blijft eindigt op het ophaaladres.
   const hasDestination = product.type === "day_trip" || product.mode === "drop_and_pick";
@@ -1599,6 +1611,31 @@ async function tryDurationProduct(
     if (!out || !back) return unavailable("routing_unavailable:duration_route", airport);
     outbound = { km: out.distanceKm, min: out.durationMin };
     destinationToBase = { km: back.distanceKm, min: back.durationMin };
+
+    // Tweede bestemming: ook in Nederland, en alle extra ritdelen gerouteerd.
+    if (product.via) {
+      if (product.type !== "day_trip") return unavailable("invalid_input", airport);
+      const viaRoutable = qualifyStationInput(product.via);
+      if (slugify(product.via) === slugify(dropoffRaw)) return unavailable("invalid_input", airport);
+      let viaGemeente: string | null;
+      try {
+        viaGemeente = await withTimeout(deps.lookupOfficialGemeente(viaRoutable), PDOK_ZONE_LOOKUP_OUTER_TIMEOUT_MS);
+      } catch {
+        return unavailable("routing_unavailable:duration_destination", airport);
+      }
+      if (!viaGemeente) return unavailable("duration_outside_nl", airport);
+      const [mid, inb, viaBack] = await Promise.all([
+        route(dropoffRoutable, viaRoutable),
+        route(viaRoutable, pickupRoutable),
+        route(viaRoutable, baseAddress),
+      ]);
+      if (!mid || !inb || !viaBack) return unavailable("routing_unavailable:duration_route", airport);
+      intermediate = { km: mid.distanceKm, min: mid.durationMin };
+      inbound = { km: inb.distanceKm, min: inb.durationMin };
+      secondDestinationToBase = { km: viaBack.distanceKm, min: viaBack.durationMin };
+    }
+  } else if (product.via) {
+    return unavailable("invalid_input", airport);
   }
   const home = await route(pickupRoutable, baseAddress);
   if (!home) return unavailable("routing_unavailable:duration_route", airport);
@@ -1611,6 +1648,9 @@ async function tryDurationProduct(
       approach: { km: approach.breakdown.distanceKm, min: approach.breakdown.durationMin },
       outbound,
       destinationToBase,
+      intermediate,
+      inbound,
+      secondDestinationToBase,
       returnToBase: { km: home.distanceKm, min: home.durationMin },
       passengers,
       vatRate: DEFAULT_DISTANCE_TARIFF.vatRate,
@@ -1639,6 +1679,7 @@ async function tryDurationProduct(
       minimumHours: q.minimumHours,
       extraHourPriceCents: q.extraHourPriceCents,
       betweenLegs: q.betweenLegs,
+      via: product.via ?? null,
     },
     price: euros,
     singlePrice: euros,

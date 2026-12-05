@@ -29,10 +29,10 @@ const BOOKING: BookingEmailData = {
 
 test("duurproduct: dienst, vorm, duur en extra-uurprijs in één regel (NL en EN)", () => {
   const dayTrip = { type: "day_trip", mode: "driver_stays", hours: 3, extraHourPriceCents: 5_900 } as const;
-  assert.match(durationLine(dayTrip, "nl"), /^Dagtocht · chauffeur blijft beschikbaar · 3 uur verblijf · extra uur €\s?59$/);
-  assert.match(durationLine(dayTrip, "en"), /^Day trip · driver stays available · 3 hours at the destination · extra hour €59$/);
+  assert.match(durationLine(dayTrip, "nl"), /^Dagtocht · chauffeur blijft beschikbaar · 3 uur verblijf · extra uur €\s?59 \(vooraf te boeken\)$/);
+  assert.match(durationLine(dayTrip, "en"), /^Day trip · driver stays available · 3 hours at the destination · extra hour €59 \(booked in advance\)$/);
   const wedding = { type: "wedding", mode: null, hours: 4.5, extraHourPriceCents: 7_100 } as const;
-  assert.match(durationLine(wedding, "nl"), /^Bruiloft · 4,5 uur chauffeursdienst · extra uur €\s?71$/);
+  assert.match(durationLine(wedding, "nl"), /^Bruiloft · 4,5 uur chauffeursdienst · extra uur €\s?71 \(vooraf te boeken\)$/);
 });
 
 test("boekingsmails tonen het duurproduct aan klant en operations; gewone rit ongewijzigd", () => {

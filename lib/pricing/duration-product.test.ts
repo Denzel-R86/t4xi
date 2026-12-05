@@ -174,3 +174,39 @@ test("kostenopbouw sluit exact op de klantprijs; afronding valt in de marge", ()
     assert.ok(c.marginCents >= (q.priceCents / 1.09) * 0.1 - 2, `marge ${c.marginCents}`);
   }
 });
+
+test("dagtocht met tweede bestemming, chauffeur blijft: tussenrit en terugrit vanaf daar tellen volledig mee", () => {
+  const q = quoteDurationProduct(
+    dayTrip({ mode: "driver_stays", intermediate: { km: 15, min: 25 }, inbound: { km: 110, min: 70 } }),
+    RATES
+  );
+  assert.ok(q.available);
+  assert.deepEqual(q.legs.map((l) => l.kind), ["approach", "buffer", "outbound", "stay", "intermediate", "inbound", "return_to_base"]);
+  assert.ok(q.legs.find((l) => l.kind === "intermediate")?.paid, "tussenrit is betaalde rit met de klant");
+  assert.equal(q.totalKm, 30 + 100 + 15 + 110 + 30);
+  // klantdiensttijd: heen 60 + tussenrit 25 + terug 70 min + 4 u verblijf
+  assert.equal(q.customerServiceHours, Math.round(((60 + 25 + 70) / 60 + 4) * 100) / 100);
+  const without = quoteDurationProduct(dayTrip({ mode: "driver_stays" }), RATES);
+  assert.ok(without.available);
+  // 285 km × 10 + (30+60+240+25+70+30) min × 100 + 1.000 = 49.350 → 49.400
+  assert.equal(q.priceCents, 49_400);
+  assert.ok(q.priceCents > without.priceCents, "de tussenrit maakt de prijs nooit lager");
+});
+
+test("dagtocht met tweede bestemming, brengen en ophalen: lege verplaatsing naar de tweede bestemming telt mee", () => {
+  const q = quoteDurationProduct(
+    dayTrip({
+      mode: "drop_and_pick",
+      hours: 2,
+      intermediate: { km: 15, min: 25 },
+      inbound: { km: 110, min: 70 },
+      secondDestinationToBase: { km: 125, min: 95 },
+    }),
+    RATES
+  );
+  assert.ok(q.available);
+  assert.equal(q.betweenLegs, "wait");
+  const mid = q.legs.find((l) => l.kind === "intermediate");
+  assert.ok(mid && !mid.paid, "chauffeur rijdt leeg naar de ophaalplek");
+  assert.equal(q.totalKm, 30 + 100 + 15 + 110 + 30);
+});

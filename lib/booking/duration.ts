@@ -4,7 +4,8 @@ import { DAY_TRIP_MODES, DURATION_HOURS_MAX, DURATION_HOURS_MIN, DURATION_TYPES 
 
 export type BookingDurationType = (typeof DURATION_TYPES)[number];
 export type BookingDayTripMode = (typeof DAY_TRIP_MODES)[number];
-export type BookingProduct = { type: BookingDurationType; mode?: BookingDayTripMode; hours: number };
+/** `via`: tweede bestemming van een dagtocht (bijv. Den Haag na Delft). */
+export type BookingProduct = { type: BookingDurationType; mode?: BookingDayTripMode; hours: number; via?: string };
 
 /**
  * Uurdienst: een uurproduct waarbij de chauffeur blijft. Die eindigt op het
@@ -23,14 +24,19 @@ export function durationOptions(): number[] {
 }
 
 /** Deep-link (?product=day_trip&mode=driver_stays&hours=3) → product, of null. */
-export function productFromQuery(q: { product?: string; mode?: string; hours?: string }): BookingProduct | null {
+export function productFromQuery(q: { product?: string; mode?: string; hours?: string; via?: string }): BookingProduct | null {
   const type = q.product;
   if (!type || !(DURATION_TYPES as readonly string[]).includes(type)) return null;
   const parsed = q.hours !== undefined && /^\d{1,2}(\.5)?$/.test(q.hours) ? Number(q.hours) : NaN;
   const fallback = type === "day_trip" ? 3 : type === "wedding" ? 4 : 3;
   const hours = Number.isFinite(parsed) && parsed >= DURATION_HOURS_MIN && parsed <= DURATION_HOURS_MAX ? parsed : fallback;
   const mode = (DAY_TRIP_MODES as readonly string[]).includes(q.mode ?? "") ? (q.mode as BookingDayTripMode) : undefined;
-  if (type === "day_trip") return { type, mode: mode ?? "driver_stays", hours };
+  if (type === "day_trip") {
+    const via = q.via?.trim();
+    return via && via.length >= 3 && via.length <= 200
+      ? { type, mode: mode ?? "driver_stays", hours, via }
+      : { type, mode: mode ?? "driver_stays", hours };
+  }
   return mode === "drop_and_pick" ? { type: type as BookingDurationType, mode, hours } : { type: type as BookingDurationType, hours };
 }
 
@@ -44,6 +50,7 @@ export type QuoteDurationSummary = {
   minimumHours: number;
   extraHourPriceCents: number;
   betweenLegs: "reposition" | "wait" | null;
+  via: string | null;
 };
 
 export function parseQuoteDuration(raw: unknown): QuoteDurationSummary | undefined {
@@ -60,6 +67,7 @@ export function parseQuoteDuration(raw: unknown): QuoteDurationSummary | undefin
     minimumHours: num(r.minimumHours),
     extraHourPriceCents: num(r.extraHourPriceCents),
     betweenLegs: r.betweenLegs === "reposition" || r.betweenLegs === "wait" ? r.betweenLegs : null,
+    via: typeof r.via === "string" && r.via ? r.via : null,
   } satisfies QuoteDurationSummary;
   return [summary.hours, summary.customerServiceHours, summary.extraHourPriceCents].some(Number.isNaN) ? undefined : summary;
 }

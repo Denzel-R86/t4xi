@@ -35,7 +35,7 @@ export async function loadCatalogPrices(
           dropoff: r.bookingDestination!,
           passengers: 1,
           ...(departureAt ? { departureAt } : {}),
-          product: { type: "day_trip", mode: "driver_stays", hours: r.stayHours! },
+          product: { type: "day_trip", mode: "driver_stays", hours: r.stayHours!, ...(r.bookingVia ? { via: r.bookingVia } : {}) },
         });
         if (!q.available || !q.durationProduct) return [r.slug, null];
         return [r.slug, { priceCents: q.priceCents, extraHourPriceCents: q.durationProduct.extraHourPriceCents, stayHours: r.stayHours! }];

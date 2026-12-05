@@ -59,6 +59,7 @@ export default async function BoekenPage({
     product: first(query?.product),
     mode: first(query?.mode),
     hours: first(query?.hours),
+    via: first(query?.via),
   });
   const initialLuggage =
     luggageRaw && Object.prototype.hasOwnProperty.call(LUGGAGE_PIECES, luggageRaw) ? luggageRaw : undefined;

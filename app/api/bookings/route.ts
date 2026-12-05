@@ -547,6 +547,7 @@ export async function POST(request: Request) {
               mode: durationProduct.mode,
               hours: durationProduct.hours,
               extraHourPriceCents: durationProduct.extraHourPriceCents,
+              via: durationProduct.via,
             }
           : null,
       },

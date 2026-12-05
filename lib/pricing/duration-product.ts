@@ -68,6 +68,15 @@ export type DurationQuoteInput = {
   outbound?: Leg;
   /** Bestemming → standplaats (alleen dagtocht met brengen en ophalen). */
   destinationToBase?: Leg;
+  /**
+   * Dagtocht met tweede bestemming (bijv. Delft → Den Haag, 05-12-2026): de rit
+   * tussen beide bestemmingen tijdens het verblijf. Telt volledig mee.
+   */
+  intermediate?: Leg;
+  /** Laatste bestemming → ophaaladres; ontbreekt: gelijk aan `outbound`. */
+  inbound?: Leg;
+  /** Brengen en ophalen met tweede bestemming: standplaats ↔ tweede bestemming. */
+  secondDestinationToBase?: Leg;
   /** Afzetadres → standplaats (lege terugweg aan het eind). */
   returnToBase: Leg;
   passengers: number;
@@ -77,7 +86,7 @@ export type DurationQuoteInput = {
 };
 
 export type DurationLeg = {
-  kind: "approach" | "buffer" | "outbound" | "stay" | "service" | "inbound" | "reposition" | "return_to_base";
+  kind: "approach" | "buffer" | "outbound" | "stay" | "intermediate" | "service" | "inbound" | "reposition" | "return_to_base";
   km: number;
   min: number;
   paid: boolean;
@@ -209,36 +218,48 @@ export function quoteDurationProduct(input: DurationQuoteInput, rates: DurationR
     // Dagtocht (beide vormen) en brengen/ophalen bij een uurproduct: heen naar
     // de bestemming, verblijf, terug naar het ophaaladres.
     if (!validLeg(input.outbound)) return { available: false, reason: "invalid_input" };
+    const mid = input.intermediate;
+    if (mid !== undefined && !validLeg(mid)) return { available: false, reason: "invalid_input" };
+    if (input.inbound !== undefined && !validLeg(input.inbound)) return { available: false, reason: "invalid_input" };
     stayHours = input.hours;
     minimumHours = 1;
     if (stayHours < minimumHours) return { available: false, reason: "invalid_input" };
     const out = input.outbound;
+    const inb = input.inbound ?? out;
     legs.push({ kind: "outbound", ...out, paid: true });
     if (mode === "driver_stays") {
       legs.push({ kind: "stay", km: 0, min: stayHours * 60, paid: true });
       waitingHours = stayHours;
+      // Tweede bestemming: de chauffeur rijdt de klant ernaartoe (betaalde rit).
+      if (mid) legs.push({ kind: "intermediate", ...mid, paid: true });
     } else {
       // Brengen en ophalen: de engine kiest automatisch de goedkoopste
       // tussenvorm — terug naar de standplaats en weer heen, of ter plaatse
       // wachten. Een toekomstige, nog niet geboekte rit telt nooit mee.
+      // Met een tweede bestemming haalt de chauffeur daar op: bij wachten rijdt
+      // hij zelf (leeg) van de eerste naar de tweede bestemming.
       const back = input.destinationToBase;
-      const waitCost = stayHours * (rates.perWorkedHourCents + rates.stayParkingPerHourCents);
-      const repositionPossible = validLeg(back) && back.min * 2 < stayHours * 60;
+      const backSecond = mid ? input.secondDestinationToBase : back;
+      const midCost = mid ? mid.km * rates.perKmCents + mid.min * (rates.perWorkedHourCents / 60) : 0;
+      const waitCost = stayHours * (rates.perWorkedHourCents + rates.stayParkingPerHourCents) + midCost;
+      const repositionPossible = validLeg(back) && validLeg(backSecond) && back.min + backSecond.min < stayHours * 60;
       const repositionCost = repositionPossible
-        ? back.km * 2 * rates.perKmCents + back.min * 2 * (rates.perWorkedHourCents / 60)
+        ? (back.km + backSecond.km) * rates.perKmCents + (back.min + backSecond.min) * (rates.perWorkedHourCents / 60)
         : Number.POSITIVE_INFINITY;
       if (repositionCost < waitCost) {
         betweenLegs = "reposition";
         legs.push({ kind: "reposition", km: back!.km, min: back!.min, paid: false });
-        legs.push({ kind: "reposition", km: back!.km, min: back!.min, paid: false });
+        legs.push({ kind: "reposition", km: backSecond!.km, min: backSecond!.min, paid: false });
       } else {
         betweenLegs = "wait";
         legs.push({ kind: "stay", km: 0, min: stayHours * 60, paid: false });
         waitingHours = stayHours;
+        if (mid) legs.push({ kind: "intermediate", ...mid, paid: false });
       }
     }
-    legs.push({ kind: "inbound", ...out, paid: true });
-    customerServiceHours = (out.min * 2) / 60 + stayHours;
+    legs.push({ kind: "inbound", ...inb, paid: true });
+    const midServiceMin = mid && mode === "driver_stays" ? mid.min : 0;
+    customerServiceHours = (out.min + midServiceMin + inb.min) / 60 + stayHours;
   } else {
     // Uurdienst (chauffeur per uur, bruiloft, event): de chauffeur rijdt de
     // klant gedurende de dienstduur en eindigt op het ophaaladres.

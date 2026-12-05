@@ -9,6 +9,8 @@ export type BookingDurationInfo = {
   /** Geleverde dienst- of verblijfsduur in uren. */
   hours: number;
   extraHourPriceCents: number;
+  /** Tweede bestemming van een dagtocht; ontbreekt of null: geen. */
+  via?: string | null;
 };
 
 const COPY = {
@@ -16,18 +18,20 @@ const COPY = {
     label: "Dienst",
     type: { day_trip: "Dagtocht", hourly: "Chauffeur per uur", wedding: "Bruiloft", event: "Event" },
     mode: { driver_stays: "chauffeur blijft beschikbaar", drop_and_pick: "brengen en ophalen" },
+    via: (v: string) => `ook naar ${v}`,
     stay: (h: string) => `${h} uur verblijf`,
     service: (h: string) => `${h} uur chauffeursdienst`,
-    extra: (e: string) => `extra uur ${e}`,
+    extra: (e: string) => `extra uur ${e} (vooraf te boeken)`,
     intl: "nl-NL",
   },
   en: {
     label: "Service",
     type: { day_trip: "Day trip", hourly: "Chauffeur by the hour", wedding: "Wedding", event: "Event" },
     mode: { driver_stays: "driver stays available", drop_and_pick: "drop off and pick up" },
+    via: (v: string) => `also to ${v}`,
     stay: (h: string) => `${h} hours at the destination`,
     service: (h: string) => `${h} chauffeur hours`,
-    extra: (e: string) => `extra hour ${e}`,
+    extra: (e: string) => `extra hour ${e} (booked in advance)`,
     intl: "en-GB",
   },
 } as const;
@@ -46,6 +50,7 @@ export function durationLine(info: BookingDurationInfo, locale: "nl" | "en"): st
   return [
     c.type[info.type],
     info.mode ? c.mode[info.mode] : null,
+    info.via ? c.via(info.via) : null,
     info.mode ? c.stay(hours) : c.service(hours),
     c.extra(extra),
   ]
