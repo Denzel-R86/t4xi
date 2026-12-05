@@ -6,8 +6,7 @@ import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
 import { SelectField, dateTimeCls, labelCls } from "@/components/booking/steps/fields";
 import { SENTENCE_PASSENGERS, sentencePassengers } from "@/lib/hero/sentence-reveal";
-import { isFutureAmsterdamDeparture, todayISO } from "./sentence-env";
-import { heroDateOptions, heroTimeOptions, upcomingTimes, withCurrent } from "@/lib/hero/hero-pickers";
+import { todayISO } from "./sentence-env";
 import { trapSheetTab, useSheetDialog } from "./sheet-dialog";
 
 /*
@@ -23,9 +22,6 @@ import { trapSheetTab, useSheetDialog } from "./sheet-dialog";
  * of lager maakt dan de andere velden).
  */
 
-/** Geen externe bron: alleen het onderscheid server/client (hydratieveilig). */
-const noopSubscribe = () => () => {};
-
 export const HERO_LUGGAGE = [
   { value: "geen-bagage", labelKey: "bagageGeen" },
   { value: "handbagage", labelKey: "bagageHand" },
@@ -37,102 +33,6 @@ export const HERO_LUGGAGE = [
 export type RideDetails = { date: string; time: string; passengers: number; luggage: string };
 
 export const DETAILS_SHEET_ID = "hero-details-sheet";
-
-/**
- * De tweede zinregel als inline velden (≥ 768px, sinds PR 2.1); ongewijzigd uit
- * SentencePattern verplaatst (PR 2.6b). Onder 768px vervangen door DetailsTrigger.
- */
-export function InlineDetails({
-  details,
-  onChange,
-}: {
-  details: RideDetails;
-  onChange: (patch: Partial<RideDetails>) => void;
-}) {
-  const t = useTranslations("zin");
-  const format = useFormatter();
-  // De datumlijst hangt af van "vandaag": pas in de browser opbouwen, zodat de
-  // server (andere klok/tijdzone) geen afwijkende HTML rendert (React #418).
-  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const today = mounted ? todayISO() : "";
-  const dates = withCurrent(mounted ? heroDateOptions(today) : [], details.date);
-  // Vandaag: verstreken tijden niet aanbieden (alleen na mount; server rendert de volle lijst).
-  const times = withCurrent(upcomingTimes(details.date, today, heroTimeOptions(), isFutureAmsterdamDeparture), details.time);
-  const tomorrow = mounted ? heroDateOptions(today, 2)[1] : "";
-  // "vandaag", "morgen", daarna "do 12 nov" — als kalenderdag (UTC), zodat de
-  // tijdzone de dag niet verschuift.
-  const labelForDate = (iso: string) =>
-    iso === today
-      ? t("vandaag")
-      : iso === tomorrow
-        ? t("morgen")
-        : format.dateTime(new Date(`${iso}T00:00:00Z`), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  const dateLabel = details.date ? labelForDate(details.date) : t("kiesDatum");
-  return (
-    <div className="hz-sentence-text mt-2 font-display text-[clamp(15px,1.7vw,20px)] font-light leading-[1.6] text-ink/75 max-md:hidden">
-      {t("op")}{" "}
-      <span className="hz-focus relative inline-block align-baseline">
-        <select
-          className="hz-blank font-display font-medium"
-          style={{ width: `${Math.max(dateLabel.length, 6) + 3}ch` }}
-          value={details.date}
-          onChange={(e) => onChange({ date: e.target.value })}
-          aria-label={t("ariaDatum")}
-        >
-          <option value="" disabled>{t("kiesDatum")}</option>
-          {dates.map((iso) => (
-            <option key={iso} value={iso}>{labelForDate(iso)}</option>
-          ))}
-        </select>
-      </span>{" "}
-      {t("om")}{" "}
-      <span className="hz-focus relative inline-block align-baseline">
-        <select
-          className="hz-blank font-display font-medium"
-          style={{ width: `${details.time ? 8 : Math.max(t("kiesTijd").length, 6) + 3}ch` }}
-          value={details.time}
-          onChange={(e) => onChange({ time: e.target.value })}
-          aria-label={t("ariaTijd")}
-        >
-          <option value="" disabled>{t("kiesTijd")}</option>
-          {times.map((hhmm) => (
-            <option key={hhmm} value={hhmm}>{hhmm}</option>
-          ))}
-        </select>
-      </span>{" "}
-      {t("met")}{" "}
-      <span>
-        <span className="hz-focus relative inline-block align-baseline">
-          <select
-            className="hz-blank font-display font-medium"
-            value={details.passengers}
-            onChange={(e) => onChange({ passengers: sentencePassengers(e.target.value) })}
-            aria-label={t("ariaPassagiers")}
-          >
-            {SENTENCE_PASSENGERS.map((n) => (
-              <option key={n} value={n}>{t("passagiersAantal", { count: n })}</option>
-            ))}
-          </select>
-        </span>{" "}
-        {t("en")}{" "}
-      </span>
-      <span className="hz-focus relative inline-block align-baseline">
-        <select
-          className="hz-blank font-display font-medium"
-          value={details.luggage}
-          onChange={(e) => onChange({ luggage: e.target.value })}
-          aria-label={t("ariaBagage")}
-        >
-          <option value="" disabled>{t("kiesBagage")}</option>
-          {HERO_LUGGAGE.map((l) => (
-            <option key={l.value} value={l.value}>{t(l.labelKey)}</option>
-          ))}
-        </select>
-      </span>
-      .
-    </div>
-  );
-}
 
 function Blank({ filled, children }: { filled: boolean; children: ReactNode }) {
   return (

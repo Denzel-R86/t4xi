@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { fixture, open, RIDE, stabilize } from "../visual/support/harness";
-import { fillAddress, openAddress, sentenceRoot, fillDetails } from "../visual/support/sentence";
+import { fillAddress, openAddress, sentenceRoot, fillDetails, pickOption } from "../visual/support/sentence";
 
 /**
  * Gedragscheck H-1 (F-14): automatisch scrollen naar de prijsregel in de hero, met een
@@ -246,7 +246,7 @@ test.describe("PR 2.1 boekingszin desktop @desktop", () => {
     await placeResultBelowFold(page);
     await resetScrolls(page);
     const n = gate.bodies.length;
-    await page.getByLabel("Passagiers", { exact: true }).first().selectOption("3");
+    await pickOption(page, "passengers", "3");
     await blurActive(page);
     const rel = await landAndSettle(page, gate, n);
     expect((gate.bodies.at(-1) as { passengers?: number }).passengers).toBe(3);

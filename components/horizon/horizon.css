@@ -175,6 +175,35 @@ input.hz-blank::placeholder { color: #999694; font-weight: 300; }
 select.hz-blank { appearance: none; -webkit-appearance: none; cursor: pointer; }
 select.hz-blank:invalid { color: #999694; font-weight: 300; }
 
+/* Eigen kiesvensters in de desktop-zin (05-12-2026): de knop leest als tekst
+   in de zin, met een klein pijltje als teken dat er iets te kiezen valt. Leeg =
+   dezelfde stijl als een lege adresregel (placeholder), zodat ingevuld en
+   nog-te-kiezen overal hetzelfde ogen. */
+button.hz-blank {
+  background: none; border: 0; padding: 0 2px; color: #1f2730;
+  display: inline-flex; align-items: baseline; gap: 0.3em;
+  cursor: pointer; text-align: left;
+}
+button.hz-blank:focus-visible { outline: none; }
+.hz-blank--empty { color: #999694; font-weight: 300; }
+.hz-picker-chevron {
+  align-self: center; flex: none; color: #999694;
+  transition: transform var(--hz-micro) var(--hz-ease);
+}
+
+/* Adresvelden zo breed als hun tekst: een onzichtbare kopie van de waarde (of
+   het voorbeeld) bepaalt de breedte, het veld ligt eroverheen. Zo eindigt de
+   onderstreping precies bij de tekst in plaats van een schatting in "ch". */
+.hz-autosize { display: inline-grid; vertical-align: baseline; max-width: 100%; }
+.hz-autosize > * { grid-area: 1 / 1; min-width: 0; }
+.hz-autosize > input { width: 100%; }
+.hz-autosize-mirror {
+  visibility: hidden; white-space: pre; padding: 0 2px; overflow: hidden;
+  /* ruimte voor de cursor achter het laatste teken */
+  padding-right: 0.15em;
+  min-width: 3ch;
+}
+
 /* Tijdveld in de boekingszin (F-18). Een vaste 6ch sneed het uurdeel af
    zodra de klokknop ruimte nam (768: ":30", 1280: "4:30"). Nu:
    · basis-minimumbreedte die de 12-uursnotatie ("02:30 PM") past, ongeacht
@@ -277,4 +306,5 @@ input.hz-time::-webkit-datetime-edit-ampm-field {
   .hz-spine .hz-travel-tick { display: none; }
   .hz-confirm-roll.hz-live .hz-col { transition: none; }
   .hz-guide-line::after, .hz-confirm-btn::before, .hz-guide-arrow .hz-arrow { transition: none; }
+  .hz-picker-chevron { transition: none; }
 }

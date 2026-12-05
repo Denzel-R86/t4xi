@@ -353,7 +353,14 @@
     "vandaag": "today",
     "morgen": "tomorrow",
     "inclBtwVast": "incl. VAT · fixed price for the whole car, no meter",
-    "boekDezeRit": "Book this ride"
+    "boekDezeRit": "Book this ride",
+    "pickerVorigeMaand": "Previous month",
+    "pickerVolgendeMaand": "Next month",
+    "pickerUur": "Hour",
+    "pickerMinuten": "Minutes",
+    "pickerKiesUur": "Choose the hour first",
+    "pickerUurLabel": "{hour}:00 hour",
+    "pickerVerleden": "Times that have already passed today can't be chosen."
   },
   "fair": {
     "kicker": "Our promise",
