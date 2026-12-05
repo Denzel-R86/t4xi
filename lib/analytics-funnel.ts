@@ -23,7 +23,7 @@
  * van boekingen en betalingen blijft de database (bookings, payment status).
  */
 
-import { track, type AnalyticsProps } from "./analytics";
+import { analyticsSafeLocation, analyticsSafeReferrer, track, type AnalyticsProps } from "./analytics";
 import { googleAdsId, googleAdsPurchaseLabel } from "./consent/config";
 
 /** FNV-1a (32-bit) als hex — kort, deterministisch, alleen voor lokale sleutels. */
@@ -195,6 +195,9 @@ export function reportConfirmedPayment(raw: unknown): void {
           value,
           currency: conversion.currency,
           transaction_id: conversion.id,
+          // De conversie vuurt vaak op /boeken?betaling=<id>: nooit die URL mee.
+          page_location: analyticsSafeLocation(w.location?.href ?? ""),
+          ...analyticsSafeReferrer(typeof document === "undefined" ? "" : document.referrer),
         });
       } catch {
         // meten mag de bevestiging nooit blokkeren

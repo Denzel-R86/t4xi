@@ -23,7 +23,7 @@ async function run(consent: { statistics: boolean; marketing: boolean }, storage
   const w = {
     __t4xiStatisticsConsent: consent.statistics,
     __t4xiMarketingConsent: consent.marketing,
-    location: { pathname: "/boeken" },
+    location: { pathname: "/boeken", href: "https://www.t4xi.nl/boeken?betaling=0f8fad5b-d9cb-469f-a165-70867728950e&redirect_status=succeeded" },
     sessionStorage: { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v) },
     gtag: (...args: unknown[]) => void calls.push(args),
   };
@@ -44,7 +44,14 @@ test("statistiek + marketing: één GA4 purchase en één Ads-conversie, zelfde 
   assert.deepEqual([ga[0], ga[1]], ["event", "purchase"]);
   assert.equal(ga[2].send_to, "G-TEST123");
   assert.deepEqual([ads[0], ads[1]], ["event", "conversion"]);
-  assert.deepEqual(ads[2], { send_to: "AW-123456789/AbC-dEf_123", value: 123.5, currency: "EUR", transaction_id: CONV.id });
+  assert.deepEqual(ads[2], {
+    send_to: "AW-123456789/AbC-dEf_123",
+    value: 123.5,
+    currency: "EUR",
+    transaction_id: CONV.id,
+    page_location: "https://www.t4xi.nl/boeken",
+  });
+  assert.doesNotMatch(JSON.stringify(calls), /0f8fad5b|betaling=/);
   assert.equal(ga[2].transaction_id, ads[2].transaction_id);
   assert.equal(ga[2].value, 123.5);
 });
@@ -67,6 +74,11 @@ test("later marketingtoestemming in dezelfde sessie: Ads alsnog één keer, GA4 
   const storage = new Map<string, string>();
   assert.deepEqual((await run({ statistics: true, marketing: false }, storage)).map((c) => c[1]), ["purchase"]);
   assert.deepEqual((await run({ statistics: true, marketing: true }, storage)).map((c) => c[1]), ["conversion"]);
+});
+
+test("Trackers: de Ads-config krijgt dezelfde opgeschoonde page_location en referrer", () => {
+  const src = readFileSync("components/consent/Trackers.tsx", "utf8");
+  assert.match(src, /window\.gtag\?\.\("config", googleAdsId, \{\s*page_location: analyticsSafeLocation\(window\.location\.href\),\s*\.\.\.analyticsSafeReferrer\(document\.referrer\),\s*\}\)/);
 });
 
 test("ConsentProvider zet de marketingvlag op dezelfde drie momenten als de statistiekvlag", () => {

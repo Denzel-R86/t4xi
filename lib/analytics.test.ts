@@ -195,6 +195,7 @@ test("Trackers stuurt page_location en page_path alleen opgeschoond naar GA4", (
   assert.match(src, /page_location: analyticsSafeLocation\(window\.location\.href\)/);
   assert.match(src, /const page_path = analyticsSafePath\(pathname,/);
   assert.match(src, /window\.gtag\("event", "page_view", \{\s*page_path,\s*page_location: `\$\{window\.location\.origin\}\$\{page_path\}`,\s*\.\.\.analyticsSafeReferrer\(document\.referrer\),\s*\}\)/);
-  assert.equal((src.match(/\.\.\.analyticsSafeReferrer\(document\.referrer\)/g) ?? []).length, 2);
+  // GA4-config, eigen page_view en (sinds de conversie-PR) de Ads-config
+  assert.equal((src.match(/\.\.\.analyticsSafeReferrer\(document\.referrer\)/g) ?? []).length, 3);
   assert.doesNotMatch(src, /searchParams\.toString\(\)\}` : pathname/);
 });
