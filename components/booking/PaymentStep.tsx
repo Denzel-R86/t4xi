@@ -10,6 +10,7 @@ import type { ConfirmationDetails } from "@/lib/bookings/confirmation-details";
 import { serverPaidProof, type ServerPaidProof } from "@/lib/payments/server-paid";
 import { funnelKey, reportPaymentCompleted } from "@/lib/analytics-funnel";
 import { getStripe } from "@/lib/payments/stripe-client";
+import { buildReturnUrl, clearPaymentReturn, savePaymentReturn } from "@/lib/payments/payment-return";
 import {
   buildCreateIntentBody,
   mapCreateIntentError,
@@ -134,6 +135,7 @@ export default function PaymentStep({
           const mapped = mapServerStatus(String(data?.status ?? ""));
           if (mapped === "confirmed") {
             setPaidProof(serverPaidProof(data, state.intent));
+            clearPaymentReturn();
             // Alleen na serverbevestiging, nooit op basis van de redirect.
             // Eén keer per boeking per browsersessie: polling, remount, herladen
             // of terugnavigeren meldt dezelfde betaling niet opnieuw. De
@@ -148,7 +150,10 @@ export default function PaymentStep({
             return void dispatch({ type: "serverConfirmed" });
           }
           if (mapped === "failed") return void dispatch({ type: "serverFailed" });
-          if (mapped === "canceled") return void dispatch({ type: "serverCanceled" });
+          if (mapped === "canceled") {
+            clearPaymentReturn();
+            return void dispatch({ type: "serverCanceled" });
+          }
         }
       } catch {
         // Netwerkfout tijdens polling: negeren en binnen de limiet opnieuw proberen.
@@ -278,6 +283,10 @@ export default function PaymentStep({
           onConfirmError={(key) => dispatch({ type: "confirmError", messageKey: key })}
           onRequiresAction={() => dispatch({ type: "requiresAction" })}
           onPending={() => dispatch({ type: "confirmPending" })}
+          bookingId={ride.bookingId}
+          /* Vlak vóór een mogelijke redirect naar de bank: de rit voor de
+             bevestiging na terugkeer (lib/payments/payment-return.ts). */
+          onBeforeConfirm={() => savePaymentReturn({ bookingId: ride.bookingId, ride, confirmation })}
         />
       </Elements>
     </section>
@@ -315,6 +324,8 @@ function PayForm({
   onConfirmError,
   onRequiresAction,
   onPending,
+  bookingId,
+  onBeforeConfirm,
 }: {
   t: (k: string) => string;
   busy: boolean;
@@ -324,6 +335,8 @@ function PayForm({
   onConfirmError: (key: PaymentErrorKey) => void;
   onRequiresAction: () => void;
   onPending: () => void;
+  bookingId: string;
+  onBeforeConfirm: () => void;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -332,10 +345,13 @@ function PayForm({
     e.preventDefault();
     if (!stripe || !elements || busy || !canSubmit) return; // dubbelklik/dubbel-submit
     onConfirmStart();
+    onBeforeConfirm();
 
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: `${window.location.origin}${window.location.pathname}` },
+      // Redirectmethoden (iDEAL e.d.) keren terug met het boekings-id, zodat
+      // /boeken de serverstatus kan hervatten in plaats van een leeg formulier.
+      confirmParams: { return_url: buildReturnUrl(window.location.origin, window.location.pathname, bookingId) },
       // Card-betalingen blijven in-page; alleen methoden die dit vereisen redirecten.
       redirect: "if_required",
     });

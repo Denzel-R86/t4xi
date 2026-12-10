@@ -353,7 +353,14 @@
     "vandaag": "vandaag",
     "morgen": "morgen",
     "inclBtwVast": "incl. btw · vaste prijs voor de hele auto, geen taxameter",
-    "boekDezeRit": "Boek deze rit"
+    "boekDezeRit": "Boek deze rit",
+    "pickerVorigeMaand": "Vorige maand",
+    "pickerVolgendeMaand": "Volgende maand",
+    "pickerUur": "Uur",
+    "pickerMinuten": "Minuten",
+    "pickerKiesUur": "Kies eerst het uur",
+    "pickerUurLabel": "{hour} uur",
+    "pickerVerleden": "Tijden die vandaag al voorbij zijn, zijn niet te kiezen."
   },
   "fair": {
     "kicker": "Onze belofte",
@@ -1421,7 +1428,12 @@
     "failedBody": "De betaling is niet gelukt. Probeer het opnieuw of gebruik een andere betaalmethode.",
     "canceledKop": "Betaling geannuleerd",
     "canceledBody": "De betaling is geannuleerd.",
-    "unconfirmedBody": "De betaling wordt nog verwerkt. U ontvangt de definitieve bevestiging per e-mail."
+    "unconfirmedBody": "De betaling wordt nog verwerkt. U ontvangt de definitieve bevestiging per e-mail.",
+    "terugBetaaldKop": "Betaling ontvangen",
+    "terugBetaaldBody": "U ontvangt de bevestiging van uw rit per e-mail.",
+    "terugGeenDetails": "De betaling is niet gelukt. Neem contact met ons op, dan helpen wij u verder met dezelfde boeking.",
+    "terugOnbekend": "Wij kunnen deze betaling niet terugvinden.",
+    "terugContact": "Neem contact op"
   },
   "bevestiging": {
     "datumTijd": "Datum en ophaaltijd",
