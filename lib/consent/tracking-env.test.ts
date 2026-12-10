@@ -7,6 +7,8 @@ test("trackers alleen buiten Vercel Preview/Development", () => {
   assert.equal(trackersAllowedIn("preview"), false);
   assert.equal(trackersAllowedIn("development"), false);
   assert.equal(trackersAllowedIn(" Preview "), false);
+  assert.equal(trackersAllowedIn("staging"), false); // onbekende waarde: dicht
+  assert.equal(trackersAllowedIn("prod"), false);
   assert.equal(trackersAllowedIn("production"), true);
   assert.equal(trackersAllowedIn(undefined), true); // lokaal/CI: geen Vercel
   assert.equal(trackersAllowedIn(""), true);

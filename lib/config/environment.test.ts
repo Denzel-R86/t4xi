@@ -244,6 +244,12 @@ test("VERCEL_ENV preview/development → staging, ook zonder of met verkeerde AP
   }
   // Production-deployment en lokaal blijven ongewijzigd
   assert.equal(getAppEnv({ VERCEL_ENV: "production", APP_ENV: "production" }), "production");
+  // ongeldige/onbekende Vercel-omgeving: nooit productie
+  for (const odd of ["staging", "prod", "Production-old", "custom-env"]) {
+    assert.equal(getAppEnv({ VERCEL_ENV: odd, APP_ENV: "production", NODE_ENV: "production" }), "staging");
+  }
+  // geen Vercel-informatie (lokaal/CI): APP_ENV beslist zoals voorheen
+  assert.equal(getAppEnv({ APP_ENV: "production" }), "production");
   assert.equal(getAppEnv({ APP_ENV: "staging", NODE_ENV: "production" }), "staging");
   assert.equal(getAppEnv({ NODE_ENV: "development" }), "development");
 });
