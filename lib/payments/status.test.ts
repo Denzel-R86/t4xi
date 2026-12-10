@@ -52,8 +52,10 @@ test("5 · respons bevat uitsluitend niet-PII statusvelden", () => {
   assert.ok(!blob.includes("@"));
   assert.ok(!blob.includes("Jan"));
   assert.ok(!blob.includes("Huisadres"));
-  // de route selecteert ook alleen die 5 velden (geen PII-kolommen)
-  assert.match(statusRouteSrc, /\.select\("payment_status, amount_due_cents, amount_paid_cents, payment_currency, paid_at"\)/);
+  // de route selecteert alleen die 5 velden plus de gekoppelde PaymentIntent voor
+  // de Stripe-verificatie (geen PII-kolommen); de respons blijft de 5 velden hierboven
+  assert.match(statusRouteSrc, /"payment_status, amount_due_cents, amount_paid_cents, payment_currency, paid_at, stripe_payment_intent_id"/);
+  assert.match(statusRouteSrc, /shapeStatusResponse\(row as BookingStatusRow\)/);
   assert.doesNotMatch(statusRouteSrc, /customer_(name|email|phone)/);
 });
 
