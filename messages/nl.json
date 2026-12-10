@@ -353,7 +353,14 @@
     "vandaag": "vandaag",
     "morgen": "morgen",
     "inclBtwVast": "incl. btw · vaste prijs voor de hele auto, geen taxameter",
-    "boekDezeRit": "Boek deze rit"
+    "boekDezeRit": "Boek deze rit",
+    "pickerVorigeMaand": "Vorige maand",
+    "pickerVolgendeMaand": "Volgende maand",
+    "pickerUur": "Uur",
+    "pickerMinuten": "Minuten",
+    "pickerKiesUur": "Kies eerst het uur",
+    "pickerUurLabel": "{hour} uur",
+    "pickerVerleden": "Tijden die vandaag al voorbij zijn, zijn niet te kiezen."
   },
   "fair": {
     "kicker": "Onze belofte",

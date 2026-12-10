@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { heroDateOptions, heroTimeOptions, upcomingTimes, withCurrent } from "./hero-pickers";
+import {
+  addMonths,
+  dateSelectable,
+  heroDateOptions,
+  heroTimeOptions,
+  hourSelectable,
+  isoAddDays,
+  monthGrid,
+  quartersOf,
+  upcomingTimes,
+  withCurrent,
+} from "./hero-pickers";
 
 test("datumlijst: vanaf vandaag, kalenderdagen, ook over maand- en jaargrens", () => {
   const d = heroDateOptions("2026-12-30", 4);
@@ -26,12 +37,44 @@ test("een afwijkende bestaande waarde blijft kiesbaar", () => {
   assert.deepEqual(withCurrent(["08:00"], ""), ["08:00"]);
 });
 
-test("desktop-zin gebruikt keuzelijsten, de mobiele sheet houdt native pickers", () => {
-  const src = readFileSync("components/booking-sentence/DetailsSheet.tsx", "utf8");
-  const inline = src.slice(src.indexOf("export function InlineDetails"), src.indexOf("function Blank"));
-  assert.doesNotMatch(inline, /type="date"|type="time"/);
-  assert.match(inline, /heroDateOptions\(/);
-  assert.match(inline, /heroTimeOptions\(/);
+test("desktop-zin gebruikt eigen kiezers, de mobiele sheet houdt native pickers", () => {
+  const inline = readFileSync("components/booking-sentence/InlineDetails.tsx", "utf8");
+  assert.doesNotMatch(inline, /type="date"|type="time"|<select/);
+  const sheet = readFileSync("components/booking-sentence/DetailsSheet.tsx", "utf8");
+  assert.match(sheet, /type="date"/);
+  assert.match(sheet, /type="time"/);
+});
+
+test("kalender: maandag eerst, aangevuld tot hele weken", () => {
+  const dec = monthGrid("2026-12"); // 1 december 2026 is een dinsdag
+  assert.equal(dec[0], null);
+  assert.equal(dec[1], "2026-12-01");
+  assert.equal(dec.length % 7, 0);
+  assert.equal(dec.filter(Boolean).length, 31);
+  const feb = monthGrid("2027-02"); // 1 februari 2027 is een maandag
+  assert.equal(feb[0], "2027-02-01");
+  assert.equal(feb.filter(Boolean).length, 28);
+});
+
+test("datum- en maandrekenen over jaargrenzen", () => {
+  assert.equal(isoAddDays("2026-12-31", 1), "2027-01-01");
+  assert.equal(addMonths("2026-12", 1), "2027-01");
+  assert.equal(addMonths("2027-01", -1), "2026-12");
+});
+
+test("kiesbare datums: geen verleden, maximaal 120 dagen vooruit", () => {
+  assert.equal(dateSelectable("2026-12-04", "2026-12-05"), false);
+  assert.equal(dateSelectable("2026-12-05", "2026-12-05"), true);
+  assert.equal(dateSelectable(isoAddDays("2026-12-05", 119), "2026-12-05"), true);
+  assert.equal(dateSelectable(isoAddDays("2026-12-05", 120), "2026-12-05"), false);
+});
+
+test("uur/kwartier: een uur is kiesbaar zolang één kwartier dat is", () => {
+  assert.deepEqual(quartersOf(7), ["07:00", "07:15", "07:30", "07:45"]);
+  const after1430 = (t: string) => t > "14:30";
+  assert.equal(hourSelectable(13, after1430), false);
+  assert.equal(hourSelectable(14, after1430), true);
+  assert.equal(hourSelectable(15, after1430), true);
 });
 
 const TIMES = ["08:00", "12:00", "16:00"];
