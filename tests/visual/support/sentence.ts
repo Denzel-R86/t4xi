@@ -85,9 +85,43 @@ export async function fillDetails(page: Page, ride: RideDetailsInput) {
     await expect(detailsTrigger(page)).toBeFocused();
     return;
   }
-  if (ride.date !== undefined) await page.getByLabel("Datum", { exact: true }).first().fill(ride.date);
-  if (ride.time !== undefined) await page.getByLabel("Tijd", { exact: true }).first().fill(ride.time);
-  if (ride.passengers !== undefined)
-    await page.getByLabel("Passagiers", { exact: true }).first().selectOption(String(ride.passengers));
-  if (ride.luggage !== undefined) await page.getByLabel("Bagage", { exact: true }).first().selectOption(ride.luggage);
+  // ≥ 768px: eigen kiesvensters in de zin (05-12-2026): knop → paneel → optie.
+  if (ride.date !== undefined) await pickDate(page, ride.date);
+  if (ride.time !== undefined) await pickTime(page, ride.time);
+  if (ride.passengers !== undefined) await pickOption(page, "passengers", String(ride.passengers));
+  if (ride.luggage !== undefined) await pickOption(page, "luggage", ride.luggage);
+}
+
+/** Desktop-kiesvenster openen zoals een klant: klik op het woord in de zin. */
+export async function openPicker(page: Page, name: "date" | "time" | "passengers" | "luggage") {
+  await page.locator(`[data-picker="${name}"]`).first().click();
+  const panel = page.locator(`[data-picker-panel="${name}"]`);
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+/** Kiest een optie in passagiers of bagage; het paneel sluit daarna. */
+export async function pickOption(page: Page, name: "passengers" | "luggage", value: string) {
+  const panel = await openPicker(page, name);
+  await panel.locator(`[data-value="${value}"]`).click();
+  await expect(panel).toBeHidden();
+}
+
+/** Kiest een datum in de kalender; bladert zo nodig maanden vooruit. */
+export async function pickDate(page: Page, iso: string) {
+  const panel = await openPicker(page, "date");
+  const day = panel.locator(`[data-grid] [data-value="${iso}"]`);
+  for (let i = 0; i < 6 && !(await day.isVisible()); i++) {
+    await panel.getByRole("button", { name: "Volgende maand" }).click();
+  }
+  await day.click();
+  await expect(panel).toBeHidden();
+}
+
+/** Kiest een tijd: eerst het uur, dan het kwartier. */
+export async function pickTime(page: Page, hhmm: string) {
+  const panel = await openPicker(page, "time");
+  await panel.locator(`[data-value="${hhmm.slice(0, 2)}"]`).click();
+  await panel.locator(`[data-value="${hhmm}"]`).click();
+  await expect(panel).toBeHidden();
 }

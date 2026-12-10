@@ -18,8 +18,9 @@
  *
  * ── TOEGESTANE FORMULERINGEN ───────────────────────────────────────────────
  *
- * Vluchten:  "Wij volgen uw vluchtstatus en passen het ophaalmoment aan wanneer
- *             uw vlucht vertraagd is."  — NOOIT "automatisch" of "realtime".
+ * Vluchten:  "Uw chauffeur controleert vóór de ophaalrit uw vluchtstatus en past het
+ *             ophaalmoment aan wanneer uw vlucht vertraagd is."  — handmatige controle
+ *             door de chauffeur; NOOIT "wij volgen", "automatisch" of "realtime".
  * Wachten:   "Na de landing is 60 minuten wachttijd inbegrepen."
  * Chauffeur: "Uw chauffeur beschikt over een geldige Nederlandse
  *             taxichauffeurskaart."
@@ -59,10 +60,11 @@ export type LocalizedStad = Stad & {
 
 /** Antwoorden die op elke stadspagina identiek moeten luiden. */
 const VLUCHT_FAQ = {
-  q: "Volgt T4XI mijn vlucht bij vertraging?",
+  q: "Houdt T4XI rekening met vertraging van mijn vlucht?",
   a:
-    "Ja. Wij volgen uw vluchtstatus op basis van het vluchtnummer dat u bij de boeking " +
-    "opgeeft, en passen het ophaalmoment aan wanneer uw vlucht vertraagd is. Na de " +
+    "Ja. Vóór de ophaalrit controleert uw chauffeur uw vluchtstatus op basis van het " +
+    "vluchtnummer dat u bij de boeking opgeeft, en past het ophaalmoment aan wanneer uw " +
+    "vlucht vertraagd is. Na de " +
     "landing is 60 minuten wachttijd inbegrepen voor uitstappen, grenscontrole en " +
     "bagage. Extra wachttijd die niet door de vluchtvertraging komt, stemmen wij vooraf af.",
 };

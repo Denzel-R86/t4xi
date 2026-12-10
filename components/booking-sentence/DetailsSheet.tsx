@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Icon from "@/components/ui/Icon";
 import Button from "@/components/ui/Button";
@@ -33,76 +33,6 @@ export const HERO_LUGGAGE = [
 export type RideDetails = { date: string; time: string; passengers: number; luggage: string };
 
 export const DETAILS_SHEET_ID = "hero-details-sheet";
-
-/**
- * De tweede zinregel als inline velden (≥ 768px, sinds PR 2.1); ongewijzigd uit
- * SentencePattern verplaatst (PR 2.6b). Onder 768px vervangen door DetailsTrigger.
- */
-export function InlineDetails({
-  details,
-  onChange,
-}: {
-  details: RideDetails;
-  onChange: (patch: Partial<RideDetails>) => void;
-}) {
-  const t = useTranslations("zin");
-  return (
-    <div className="hz-sentence-text mt-2 font-display text-[clamp(15px,1.7vw,20px)] font-light leading-[1.6] text-ink/75 max-md:hidden">
-      {t("op")}{" "}
-      <span className="hz-focus relative inline-block align-baseline">
-        <input
-          type="date"
-          className="hz-blank font-display font-medium"
-          style={{ width: "10.5ch" }}
-          min={todayISO()}
-          value={details.date}
-          onChange={(e) => onChange({ date: e.target.value })}
-          aria-label={t("ariaDatum")}
-        />
-      </span>{" "}
-      {t("om")}{" "}
-      <span className="hz-focus relative inline-block align-baseline">
-        <input
-          type="time"
-          className="hz-blank hz-time font-display font-medium"
-          value={details.time}
-          onChange={(e) => onChange({ time: e.target.value })}
-          aria-label={t("ariaTijd")}
-        />
-      </span>{" "}
-      {t("met")}{" "}
-      <span>
-        <span className="hz-focus relative inline-block align-baseline">
-          <select
-            className="hz-blank font-display font-medium"
-            value={details.passengers}
-            onChange={(e) => onChange({ passengers: sentencePassengers(e.target.value) })}
-            aria-label={t("ariaPassagiers")}
-          >
-            {SENTENCE_PASSENGERS.map((n) => (
-              <option key={n} value={n}>{t("passagiersAantal", { count: n })}</option>
-            ))}
-          </select>
-        </span>{" "}
-        {t("en")}{" "}
-      </span>
-      <span className="hz-focus relative inline-block align-baseline">
-        <select
-          className="hz-blank font-display font-medium"
-          value={details.luggage}
-          onChange={(e) => onChange({ luggage: e.target.value })}
-          aria-label={t("ariaBagage")}
-        >
-          <option value="" disabled>{t("kiesBagage")}</option>
-          {HERO_LUGGAGE.map((l) => (
-            <option key={l.value} value={l.value}>{t(l.labelKey)}</option>
-          ))}
-        </select>
-      </span>
-      .
-    </div>
-  );
-}
 
 function Blank({ filled, children }: { filled: boolean; children: ReactNode }) {
   return (

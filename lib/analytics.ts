@@ -22,7 +22,7 @@ export type AnalyticsProps = Record<string, string | number | boolean>;
  * 21-11-2026, dus de oude Nederlandstalige namen zijn in één keer vervangen.
  *
  * Conversiehiërarchie (05-12-2026):
- *  - purchase: de enige primaire conversie. Alleen na een webhook-bevestigde
+ *  - purchase: de enige primaire conversie. Alleen na een server-bevestigde
  *    betaling, met server-ID als transaction_id (lib/analytics-funnel.ts).
  *    Vervangt payment_completed, dat in productie nooit is gevuurd.
  *  - booking_submitted, lead_submitted: secundair (boeking aangemaakt, nog niet

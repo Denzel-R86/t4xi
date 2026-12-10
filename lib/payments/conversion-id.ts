@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
  * willekeurige UUID v4 (122 bits), dus terugrekenen of raden is niet haalbaar.
  *
  * Alleen server-side: het ID komt uitsluitend uit de status-respons van een
- * door de webhook als betaald gemarkeerde boeking. Voor correcties
+ * als betaald gemarkeerde boeking (webhook of Stripe-verificatie). Voor correcties
  * (terugbetaling, annulering) rekent `scripts/conversion-id.ts` hetzelfde ID
  * uit vanuit het boekings-id.
  */

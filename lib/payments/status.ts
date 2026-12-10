@@ -25,7 +25,8 @@ export type BookingStatusRow = {
 };
 
 /**
- * Conversiegegevens, alleen bij een webhook-bevestigde betaling met een bedrag:
+ * Conversiegegevens, alleen bij een server-bevestigde betaling (webhook of
+ * server-side Stripe-verificatie) met een bedrag:
  * de enige bron voor GA4 `purchase` en de Google Ads-conversie. `id` is een
  * niet-persoonlijke afgeleide van het boekings-id (lib/payments/conversion-id.ts).
  */

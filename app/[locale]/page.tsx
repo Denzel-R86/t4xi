@@ -309,7 +309,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           />
           <Reveal immediate>
             {/* PR 1.4: booking 550ms in de hero-cascade (horizon.css); nooit geblokkeerd. */}
-            <div className="hz-hero-booking mt-9">
+            <div className="hz-hero-booking mt-9 md:relative md:z-10">
               <SentencePattern />
             </div>
           </Reveal>

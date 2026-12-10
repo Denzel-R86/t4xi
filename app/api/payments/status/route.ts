@@ -3,6 +3,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseBookingIdParam, shapeStatusResponse, type BookingStatusRow } from "@/lib/payments/status";
 import { rateLimit, clientIp } from "@/lib/security/rate-limit";
 import { conversionIdFor } from "@/lib/payments/conversion-id";
+import { getStripeServer, isStripeConfigured } from "@/lib/payments/stripe";
+import { reconcilePayment } from "@/lib/payments/reconcile";
+import { trySendInvoice } from "@/lib/invoices/send-invoice";
 
 /**
  * GET /api/payments/status?bookingId=<uuid>  (stap 7.5)
@@ -11,6 +14,10 @@ import { conversionIdFor } from "@/lib/payments/conversion-id";
  * uitsluitend niet-PII statusvelden op basis van het interne booking_id (UUID,
  * capability). De client-side confirmPayment blijft geen autoriteit — alleen
  * deze server-status (gezet door de webhook) telt.
+ *
+ * Is de webhook nog niet binnen (status pending/processing/failed), dan verifieert
+ * de route de gekoppelde PaymentIntent bij Stripe en voert een verschil door via
+ * dezelfde RPC als de webhook (lib/payments/reconcile.ts).
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,11 +58,40 @@ export async function GET(request: Request) {
     return json(503, { error: "unavailable" });
   }
 
-  const { data: row, error } = await supabase
-    .from("bookings")
-    .select("payment_status, amount_due_cents, amount_paid_cents, payment_currency, paid_at")
-    .eq("id", bookingId)
-    .maybeSingle();
+  const COLUMNS = "payment_status, amount_due_cents, amount_paid_cents, payment_currency, paid_at, stripe_payment_intent_id";
+  let { data: row, error } = await supabase.from("bookings").select(COLUMNS).eq("id", bookingId).maybeSingle();
+
+  if (!error && row && isStripeConfigured()) {
+    const result = await reconcilePayment(row as { payment_status: string; stripe_payment_intent_id: string | null }, {
+      retrieveIntent: (id) => getStripeServer().paymentIntents.retrieve(id),
+      processEvent: async (args) => {
+        const { data, error: rpcError } = await supabase.rpc("process_stripe_payment_event", {
+          p_event_id: args.eventId,
+          p_event_type: args.eventType,
+          p_payment_intent_id: args.paymentIntentId,
+          p_new_status: args.newStatus,
+          p_amount_received_cents: args.amountReceivedCents,
+          p_currency: args.currency,
+        });
+        if (rpcError) throw new Error(rpcError.message);
+        return typeof data === "string" ? data : "ok";
+      },
+    });
+    if (result.reconciled) {
+      console.info(`[payment-status] geverifieerd bij Stripe → ${result.outcome}`);
+      if (result.outcome === "paid") {
+        try {
+          const invoice = await trySendInvoice(supabase, { paymentIntentId: (row as { stripe_payment_intent_id: string }).stripe_payment_intent_id });
+          console.info(`[payment-status] invoice → ${invoice.status}`);
+        } catch {
+          console.error("[payment-status] invoice best-effort mislukt");
+        }
+      }
+      ({ data: row, error } = await supabase.from("bookings").select(COLUMNS).eq("id", bookingId).maybeSingle());
+    } else if (result.reason === "stripe_error" || result.reason === "rpc_error") {
+      console.error(`[payment-status] verificatie overgeslagen: ${result.reason}`);
+    }
+  }
 
   if (error) {
     console.error(`[payment-status] lookup faalde: ${error.message}`);

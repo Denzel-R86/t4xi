@@ -136,7 +136,7 @@ export default function PaymentStep({
           if (mapped === "confirmed") {
             setPaidProof(serverPaidProof(data, state.intent));
             clearPaymentReturn();
-            // Conversie uitsluitend uit de serverrespons (webhook-bevestigd):
+            // Conversie uitsluitend uit de serverrespons (server-bevestigd, webhook of Stripe-verificatie):
             // server-ID als transaction_id, exacte waarde, toestemming per
             // platform. Zie reportConfirmedPayment.
             reportConfirmedPayment(data?.conversion);

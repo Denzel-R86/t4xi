@@ -8,7 +8,7 @@
  *   pas wanneer het resultaat zichtbaar is (de aanroeper bepaalt dat moment).
  * - booking_started: één keer per rit per browsersessie, over homepage,
  *   routezoeker en /boeken heen.
- * - purchase (+ Google Ads-conversie): na een webhook-bevestigde betaling, met
+ * - purchase (+ Google Ads-conversie): na een server-bevestigde betaling, met
  *   het server-conversie-ID als transaction_id. GA4 en Google Ads ontdubbelen
  *   zelf op dat ID, ook over tabbladen en apparaten heen; de lokale set
  *   hieronder voorkomt alleen onnodige herhaalde hits.

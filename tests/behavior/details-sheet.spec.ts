@@ -374,8 +374,9 @@ test.describe("PR 2.6b desktopzin ongewijzigd @desktop", () => {
     await open(page, "/");
     await expect(detailsTrigger(page)).toBeHidden();
     await expect(detailsSheet(page)).toBeHidden();
-    for (const label of ["Datum", "Tijd", "Passagiers", "Bagage"]) {
-      await expect(sentenceRoot(page).getByLabel(label, { exact: true }).first()).toBeVisible();
+    // Sinds 05-12-2026 eigen kiesvensters: elk veld is een knop in de zin.
+    for (const name of ["date", "time", "passengers", "luggage"]) {
+      await expect(sentenceRoot(page).locator(`[data-picker="${name}"]`)).toBeVisible();
     }
   });
 });
