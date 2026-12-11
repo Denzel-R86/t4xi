@@ -6,6 +6,7 @@ import { formatEuro } from "@/lib/format/currency";
 import { parsePriceBreakdown, type PublicPriceBreakdown } from "@/lib/pricing/public-price-breakdown";
 import { priceKindFor } from "@/lib/analytics";
 import { funnelKey, reportQuoteRequested, reportQuoteResult, type QuoteOutcome } from "@/lib/analytics-funnel";
+import { parseQuoteDuration, type BookingProduct, type QuoteDurationSummary } from "@/lib/booking/duration";
 
 /**
  * DE gedeelde live-quote-flow: AddressAutocomplete → deze hook →
@@ -63,6 +64,8 @@ export type Quote =
        * levert; alleen voor weergave — `price` blijft het bindende bedrag.
        */
       breakdown?: PublicPriceBreakdown;
+      /** Alleen bij een duurproduct: wat de prijs dekt (duur, extra uur). */
+      durationProduct?: QuoteDurationSummary;
     };
 
 /** Houd een echte offerte-op-aanvraag gescheiden van transport/serverfouten. */
@@ -91,9 +94,11 @@ export function buildQuoteRequestBody(
     luggage: string;
     returnDate: string;
     returnTime: string;
+    product?: BookingProduct | null;
   }
 ) {
   return {
+    ...(o.product ? { product: o.product } : {}),
     pickup,
     dropoff,
     returnTrip: o.returnTrip,
@@ -129,6 +134,7 @@ export function readyQuoteFromResponse(data: Record<string, unknown> & { quoteId
       direction: (data.flightDirection as Airport["direction"] | undefined) ?? null,
     },
     ...(breakdown ? { breakdown } : {}),
+    ...(parseQuoteDuration(data.durationProduct) ? { durationProduct: parseQuoteDuration(data.durationProduct) } : {}),
   };
 }
 
@@ -166,6 +172,8 @@ export function useRouteQuote(
      * geldige klik op "Bereken" en meldt daarom zelf; die zet dit op false.
      */
     reportFunnel?: boolean;
+    /** Duurproduct (dagtocht/uurdienst); null of afwezig = gewone rit. */
+    product?: BookingProduct | null;
   }
 ): Quote {
   const [quote, setQuote] = useState<Quote>({ status: "idle" });
@@ -181,6 +189,9 @@ export function useRouteQuote(
   const luggage = opts?.luggage ?? "";
   const ready = opts?.ready ?? true;
   const reportFunnel = opts?.reportFunnel ?? true;
+  const product = opts?.product ?? null;
+  // Stabiele sleutel voor de effect-afhankelijkheid (object-identiteit wisselt per render).
+  const productKey = product ? `${product.type}|${product.mode ?? ""}|${product.hours}` : "";
 
   useEffect(() => {
     // 2026-08-19 (hotfix): zonder `ready` (datum/tijd/bagage nog niet compleet)
@@ -203,6 +214,7 @@ export function useRouteQuote(
             luggage,
             returnDate,
             returnTime,
+            product,
           })
         );
         const rideKey = funnelKey(requestBody);
@@ -263,7 +275,9 @@ export function useRouteQuote(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [pickup, dropoff, ready, returnTrip, passengers, date, time, luggage, returnDate, returnTime, reportFunnel]);
+    // `product` volgt uit `productKey`; het object zelf wisselt per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickup, dropoff, ready, returnTrip, passengers, date, time, luggage, returnDate, returnTime, reportFunnel, productKey]);
 
   return quote;
 }

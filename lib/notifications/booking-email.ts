@@ -21,6 +21,7 @@
 // SERVER-ONLY module: leest RESEND_API_KEY (geen NEXT_PUBLIC) en verstuurt
 // server-side. Nooit importeren in een client component. (De idiomatische guard
 // `import "server-only"` kan later, zodra dat pakket als dependency is opgenomen.)
+import { durationLabel, durationLine, type BookingDurationInfo } from "@/lib/notifications/duration-line";
 
 import type { Locale } from "@/i18n/routing";
 import { BRAND, PALETTE, escapeHtml } from "@/lib/communication/templates/brand";
@@ -157,6 +158,8 @@ export type BookingEmailData = {
   customerEmail: string;
   /** Taal van de klantmail. Server-side gevalideerd; ongeldig → "nl". */
   locale: Locale;
+  /** Alleen bij een duurproduct: uit de geaccepteerde prijs-snapshot. */
+  durationProduct?: BookingDurationInfo | null;
 };
 
 // ── formatters ───────────────────────────────────────────────────────────────
@@ -292,6 +295,9 @@ function customerHtml(data: BookingEmailData): string {
     [c.labelPersons, String(data.persons)],
     [c.labelLuggage, data.luggage ? escapeHtml(data.luggage) : "—"],
   );
+  if (data.durationProduct) {
+    detailItems.push([durationLabel(data.locale), escapeHtml(durationLine(data.durationProduct, data.locale))]);
+  }
   if (data.flightNumber) detailItems.push([c.labelFlight, escapeHtml(data.flightNumber)]);
   if (data.returnFlightNumber) {
     detailItems.push([c.labelReturnFlight, escapeHtml(data.returnFlightNumber)]);
@@ -393,6 +399,7 @@ function opsHtml(data: BookingEmailData, now: Date): string {
           ? detailRow("Retour", `${escapeHtml(formatDate(data.returnDate, "nl-NL"))} om ${escapeHtml(data.returnTime)}`)
           : ""
       }
+      ${data.durationProduct ? detailRow("Dienst", `<b>${escapeHtml(durationLine(data.durationProduct, "nl"))}</b>`) : ""}
       ${detailRow("Prijs", escapeHtml(nlPrice))}
       ${detailRow("Taal klantmail", data.locale === "en" ? "Engels" : "Nederlands")}
       ${detailRow("Offerte op aanvraag", data.quoteOnRequest ? "Ja" : "Nee")}

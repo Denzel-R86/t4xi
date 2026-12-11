@@ -12,6 +12,7 @@
 
 import type { Locale } from "@/i18n/routing";
 import type { BookingEmailData } from "@/lib/notifications/booking-email";
+import { durationLabel, durationLine } from "@/lib/notifications/duration-line";
 import { buildBookingHandover, handoverText } from "@/lib/notifications/ops-handover";
 
 const CONTACT = {
@@ -129,6 +130,7 @@ export function renderCustomerText(data: BookingEmailData): string {
       [t.dropoff, data.dropoff],
       [t.date, formatDate(data.date, t.intlLocale)],
       [t.time, data.time],
+      [durationLabel(data.locale), data.durationProduct ? durationLine(data.durationProduct, data.locale) : null],
       [t.returnDate, data.returnDate ? formatDate(data.returnDate, t.intlLocale) : null],
       [t.returnTime, data.returnTime],
       [t.flight, data.flightNumber],
@@ -161,6 +163,7 @@ export function renderOpsText(data: BookingEmailData, now: Date = new Date()): s
       ["Datum", formatDate(data.date, "nl-NL")],
       ["Tijd", data.time],
       ["Retour", data.returnDate && data.returnTime ? `${formatDate(data.returnDate, "nl-NL")} om ${data.returnTime}` : null],
+      ["Dienst", data.durationProduct ? durationLine(data.durationProduct, "nl") : null],
       ["Prijs", formatPrice(data, "nl-NL", "Offerte op aanvraag", "retour")],
       ["Taal klantmail", data.locale === "en" ? "Engels" : "Nederlands"],
       ["Passagiers", String(data.persons)],

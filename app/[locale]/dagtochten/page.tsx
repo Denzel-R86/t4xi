@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo-locale";
+import { loadCatalogPrices } from "@/lib/dagtochten-prices";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
@@ -13,7 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata(locale, "/dagtochten", "dagtochtenTitle", "dagtochtenDesc");
 }
 
+// Catalogusbedragen komen uit de centrale engine (geen vaste teksten); elke
+// zes uur opnieuw berekend.
+export const revalidate = 21600;
+
 export default async function DagtochtenPage({ params }: { params: Promise<{ locale: string }> }) {
+  const prices = await loadCatalogPrices();
   const { locale: localeParam } = await params;
   const locale = localeParam as Locale;
   setRequestLocale(locale);
@@ -163,7 +169,7 @@ export default async function DagtochtenPage({ params }: { params: Promise<{ loc
               {t("disclaimer")}
             </p>
           </ScrollReveal>
-          <RoutesExplorer />
+          <RoutesExplorer prices={prices} />
         </div>
       </section>
 
