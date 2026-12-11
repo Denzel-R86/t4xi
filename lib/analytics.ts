@@ -20,8 +20,15 @@ export type AnalyticsProps = Record<string, string | number | boolean>;
 /**
  * T4XI-funnelevents (meetplan Fase 6, 2026-11-22). GA4 meet pas sinds
  * 21-11-2026, dus de oude Nederlandstalige namen zijn in één keer vervangen.
- * Key events in GA4: booking_submitted, payment_completed, lead_submitted,
- * whatsapp_click, phone_click.
+ *
+ * Conversiehiërarchie (05-12-2026):
+ *  - purchase: de enige primaire conversie. Alleen na een server-bevestigde
+ *    betaling, met server-ID als transaction_id (lib/analytics-funnel.ts).
+ *    Vervangt payment_completed, dat in productie nooit is gevuurd.
+ *  - booking_submitted, lead_submitted: secundair (boeking aangemaakt, nog niet
+ *    betaald / aanvraag), alleen als key event wanneer de eigenaar dat kiest.
+ *  - whatsapp_click, phone_click, review_click: contactinteracties, geen
+ *    conversie.
  */
 export type AnalyticsEvent =
   | "quote_requested"
@@ -29,7 +36,7 @@ export type AnalyticsEvent =
   | "quote_on_request"
   | "booking_started"
   | "booking_submitted"
-  | "payment_completed"
+  | "purchase"
   | "lead_submitted"
   | "whatsapp_click"
   | "phone_click"

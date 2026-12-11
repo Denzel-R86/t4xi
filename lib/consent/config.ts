@@ -47,6 +47,16 @@ export const googleAdsId = readValidated(
   process.env.NEXT_PUBLIC_GOOGLE_ADS_ID,
   GOOGLE_ADS_ID_PATTERN,
 );
+/**
+ * Conversielabel van de Google Ads-conversieactie "Betaling bevestigd"
+ * (send_to = `${googleAdsId}/${label}`). Zonder geldig label of zonder Ads-ID
+ * wordt er geen Ads-conversie verstuurd (fail closed).
+ */
+export const GOOGLE_ADS_LABEL_PATTERN = /^[A-Za-z0-9_-]{6,40}$/;
+export const googleAdsPurchaseLabel = readValidated(
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL,
+  GOOGLE_ADS_LABEL_PATTERN,
+);
 export const metaPixelId = readValidated(
   process.env.NEXT_PUBLIC_META_PIXEL_ID,
   META_PIXEL_ID_PATTERN,

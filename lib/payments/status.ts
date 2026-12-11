@@ -24,21 +24,37 @@ export type BookingStatusRow = {
   paid_at: string | null;
 };
 
+/**
+ * Conversiegegevens, alleen bij een server-bevestigde betaling (webhook of
+ * server-side Stripe-verificatie) met een bedrag:
+ * de enige bron voor GA4 `purchase` en de Google Ads-conversie. `id` is een
+ * niet-persoonlijke afgeleide van het boekings-id (lib/payments/conversion-id.ts).
+ */
+export type PaymentConversion = { id: string; valueCents: number; currency: string };
+
 export type PaymentStatusResponse = {
   status: string;
   amountDue: number | null;
   amountPaid: number | null;
   currency: string | null;
   paidAt: string | null;
+  conversion: PaymentConversion | null;
 };
 
 /** Vormt de veilige respons; nooit de volledige row of PII. */
-export function shapeStatusResponse(row: BookingStatusRow): PaymentStatusResponse {
+export function shapeStatusResponse(row: BookingStatusRow, conversionId: string | null = null): PaymentStatusResponse {
+  const paidCents = row.amount_paid_cents;
+  const currency = typeof row.payment_currency === "string" && /^[a-z]{3}$/i.test(row.payment_currency) ? row.payment_currency.toUpperCase() : null;
+  const conversion =
+    row.payment_status === "paid" && conversionId && typeof paidCents === "number" && Number.isInteger(paidCents) && paidCents > 0 && currency
+      ? { id: conversionId, valueCents: paidCents, currency }
+      : null;
   return {
     status: row.payment_status,
     amountDue: row.amount_due_cents,
     amountPaid: row.amount_paid_cents,
     currency: row.payment_currency,
     paidAt: row.paid_at,
+    conversion,
   };
 }

@@ -47,7 +47,7 @@ type ConsentState = {
 
 const ConsentContext = createContext<ConsentState | null>(null);
 
-type ConsentWindow = Window & { __t4xiStatisticsConsent?: boolean };
+type ConsentWindow = Window & { __t4xiStatisticsConsent?: boolean; __t4xiMarketingConsent?: boolean };
 
 function readCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
@@ -90,6 +90,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (window as ConsentWindow).__t4xiStatisticsConsent = false;
+    (window as ConsentWindow).__t4xiMarketingConsent = false;
     // Cookie-lezing kan pas ná mount (document is er server-side niet); de
     // setState-calls lopen via een microtask zodat dit geen synchrone
     // setState-in-effect is (react-hooks/set-state-in-effect).
@@ -99,6 +100,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
       const stored = parseConsent(readCookie(CONSENT_COOKIE_NAME));
       if (stored) {
         (window as ConsentWindow).__t4xiStatisticsConsent = stored.statistics;
+        (window as ConsentWindow).__t4xiMarketingConsent = stored.marketing;
         setHasChoice(true);
         setStatistics(stored.statistics);
         setMarketing(stored.marketing);
@@ -121,6 +123,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
     };
     writeCookie(CONSENT_COOKIE_NAME, JSON.stringify(record));
     (window as ConsentWindow).__t4xiStatisticsConsent = choice.statistics;
+    (window as ConsentWindow).__t4xiMarketingConsent = choice.marketing;
     setStatistics(choice.statistics);
     setMarketing(choice.marketing);
     setConsentedAt(ts);

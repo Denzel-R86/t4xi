@@ -109,5 +109,5 @@ test("route: verificatie gebruikt de webhook-RPC, de factuur via de ontdubbelde 
   assert.match(routeSrc, /result\.outcome === "paid"[\s\S]*trySendInvoice\(/);
   assert.match(routeSrc, /isStripeConfigured\(\)/);
   assert.doesNotMatch(routeSrc, /redirect_status/);
-  assert.match(routeSrc, /json\(200, shapeStatusResponse\(row as BookingStatusRow\)\)/);
+  assert.match(routeSrc, /json\(200, shapeStatusResponse\(row as BookingStatusRow, conversionIdFor\(bookingId\)\)\)/);
 });

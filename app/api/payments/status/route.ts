@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseBookingIdParam, shapeStatusResponse, type BookingStatusRow } from "@/lib/payments/status";
 import { rateLimit, clientIp } from "@/lib/security/rate-limit";
+import { conversionIdFor } from "@/lib/payments/conversion-id";
 import { getStripeServer, isStripeConfigured } from "@/lib/payments/stripe";
 import { reconcilePayment } from "@/lib/payments/reconcile";
 import { trySendInvoice } from "@/lib/invoices/send-invoice";
@@ -101,5 +102,5 @@ export async function GET(request: Request) {
     return json(404, { error: "not_found" });
   }
 
-  return json(200, shapeStatusResponse(row as BookingStatusRow));
+  return json(200, shapeStatusResponse(row as BookingStatusRow, conversionIdFor(bookingId)));
 }
