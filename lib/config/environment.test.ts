@@ -233,3 +233,37 @@ test("P8 · instrumentation.ts roept de boot-guard aan en is build-veilig", () =
   assert.match(src, /NEXT_RUNTIME/); // alleen node-runtime
   assert.match(src, /phase-production-build/); // niet tijdens build
 });
+
+// ── Fail-closed op Vercel: Preview/Development nooit productie ─────────────────
+
+test("VERCEL_ENV preview/development → staging, ook zonder of met verkeerde APP_ENV", () => {
+  for (const vercel of ["preview", "development", "Preview"]) {
+    assert.equal(getAppEnv({ VERCEL_ENV: vercel, NODE_ENV: "production" }), "staging");
+    assert.equal(getAppEnv({ VERCEL_ENV: vercel, APP_ENV: "production", NODE_ENV: "production" }), "staging");
+    assert.equal(getAppEnv({ NEXT_PUBLIC_VERCEL_ENV: vercel, APP_ENV: "production" }), "staging");
+  }
+  // Production-deployment en lokaal blijven ongewijzigd
+  assert.equal(getAppEnv({ VERCEL_ENV: "production", APP_ENV: "production" }), "production");
+  // ongeldige/onbekende Vercel-omgeving: nooit productie
+  for (const odd of ["staging", "prod", "Production-old", "custom-env"]) {
+    assert.equal(getAppEnv({ VERCEL_ENV: odd, APP_ENV: "production", NODE_ENV: "production" }), "staging");
+  }
+  // geen Vercel-informatie (lokaal/CI): APP_ENV beslist zoals voorheen
+  assert.equal(getAppEnv({ APP_ENV: "production" }), "production");
+  assert.equal(getAppEnv({ APP_ENV: "staging", NODE_ENV: "production" }), "staging");
+  assert.equal(getAppEnv({ NODE_ENV: "development" }), "development");
+});
+
+test("preview met productie-Supabase of live Stripe start niet (boot-guard)", () => {
+  const preview = { VERCEL_ENV: "preview", APP_ENV: "production", NODE_ENV: "production" };
+  assert.throws(() => assertSafeEnvironment({ ...preview, NEXT_PUBLIC_SUPABASE_URL: PROD_URL, STRIPE_SECRET_KEY: SK_TEST, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: PK_TEST }));
+  assert.throws(() => assertSafeEnvironment({ ...preview, NEXT_PUBLIC_SUPABASE_URL: STAGING_URL, STRIPE_SECRET_KEY: SK_LIVE, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: PK_LIVE }));
+  // de beoogde Preview-configuratie start wel
+  assert.doesNotThrow(() => assertSafeEnvironment({ ...preview, APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_URL: STAGING_URL, STRIPE_SECRET_KEY: SK_TEST, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: PK_TEST }));
+});
+
+test("preview blokkeert klantcommunicatie: geen productie-uitzondering in de ontvangerspolicy", async () => {
+  const { checkRecipients } = await import("@/lib/communication/policies/recipients");
+  const r = checkRecipients("klant@example.com", { VERCEL_ENV: "preview", APP_ENV: "production" });
+  assert.equal(r.allowed, false);
+});

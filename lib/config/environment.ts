@@ -51,6 +51,15 @@ export type EnvLike = Record<string, string | undefined>;
  * Onbekende waarden en NODE_ENV=test gelden als 'development' (niet-productie).
  */
 export function getAppEnv(env: EnvLike = process.env): AppEnv {
+  // Fail-closed op Vercel: alleen de Production-deployment mag productie zijn.
+  // Elke andere of onbekende Vercel-omgeving (preview, development, een typfout,
+  // een toekomstige omgevingsnaam) telt als staging, ook als APP_ENV daar
+  // ontbreekt of (per vergissing) op 'production' staat. Zonder deze regel valt
+  // een preview zonder APP_ENV via NODE_ENV=production terug op productie.
+  // Leeg = niet op Vercel (lokaal, CI): dan beslist APP_ENV zoals voorheen.
+  const vercelEnv = (env.VERCEL_ENV ?? env.NEXT_PUBLIC_VERCEL_ENV ?? "").trim().toLowerCase();
+  if (vercelEnv !== "" && vercelEnv !== "production") return "staging";
+
   const explicit = (env.APP_ENV ?? env.NEXT_PUBLIC_APP_ENV ?? "").trim().toLowerCase();
   if (explicit === "production" || explicit === "prod") return "production";
   if (explicit === "staging" || explicit === "stage") return "staging";
