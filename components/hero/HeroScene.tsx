@@ -2,6 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { preload as preloadImage } from "react-dom";
 import { HERO_SCENES, type HeroSceneConfig, type HeroSceneId } from "@/lib/hero/hero-scenes";
 
 /*
@@ -57,6 +58,12 @@ function preload(scene: HeroSceneConfig): Promise<boolean> {
 function ScenePhoto({ scene, priority }: { scene: HeroSceneConfig; priority: boolean }) {
   const p = photoProps(scene, priority);
   if (!p) return null;
+  if (priority) {
+    // Alleen de eerste poster: vroeg ontdekt (in <head>), per breakpoint precies
+    // één kandidaat. getImageProps doet dit in Next 16 niet voor <picture>.
+    preloadImage(p.mobile.src, { as: "image", imageSrcSet: p.mobile.srcSet, imageSizes: p.mobile.sizes, media: "(max-width: 767px)", fetchPriority: "high" });
+    preloadImage(p.desktop.src, { as: "image", imageSrcSet: p.desktop.srcSet, imageSizes: p.desktop.sizes, media: "(min-width: 768px)", fetchPriority: "high" });
+  }
   const { x, y } = scene.focalPoint;
   const { style: _s, ...desktop } = p.desktop;
   return (
@@ -68,6 +75,8 @@ function ScenePhoto({ scene, priority }: { scene: HeroSceneConfig; priority: boo
         className="ih-photo"
         style={{ objectPosition: `${x * 100}% ${y * 100}%` }}
         decoding={priority ? "sync" : "async"}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
       />
     </picture>
   );
