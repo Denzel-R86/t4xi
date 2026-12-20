@@ -16,6 +16,8 @@ type Props = {
   className?: string;
   /** Bv. het mobiele menu sluiten na een taalwissel. */
   onSwitched?: () => void;
+  /** "light": lichte variant over een donkere achtergrond (immersive hero). */
+  tone?: "default" | "light";
 };
 
 /**
@@ -30,7 +32,8 @@ export default function LanguageSwitcher(props: Props) {
   );
 }
 
-function LanguageSwitcherInner({ className = "", onSwitched }: Props) {
+function LanguageSwitcherInner({ className = "", onSwitched, tone = "default" }: Props) {
+  const light = tone === "light";
   const t = useTranslations("taal");
   const locale = useLocale();
   const pathname = usePathname();
@@ -48,7 +51,9 @@ function LanguageSwitcherInner({ className = "", onSwitched }: Props) {
     <div
       role="group"
       aria-label={t("wissel")}
-      className={`flex items-center overflow-hidden rounded-md border border-line text-xs font-medium ${className}`}
+      className={`flex items-center overflow-hidden rounded-md border text-xs font-medium ${
+        light ? "border-fog/30" : "border-line"
+      } ${className}`}
     >
       {routing.locales.map((l) => (
         <button
@@ -58,9 +63,13 @@ function LanguageSwitcherInner({ className = "", onSwitched }: Props) {
           aria-label={t(l)}
           aria-current={l === locale ? "true" : undefined}
           className={`min-h-8 px-2.5 uppercase tracking-wide transition-colors ${
-            l === locale
-              ? "bg-accent text-white"
-              : "bg-transparent text-secondary hover:bg-ink/5 hover:text-ink"
+            light
+              ? l === locale
+                ? "bg-fog text-[#10171E]"
+                : "bg-transparent text-fog/80 hover:bg-fog/10 hover:text-fog"
+              : l === locale
+                ? "bg-accent text-white"
+                : "bg-transparent text-secondary hover:bg-ink/5 hover:text-ink"
           }`}
         >
           {l}

@@ -1609,5 +1609,33 @@
     "altijdAan": "Altijd actief",
     "instellingenLink": "Cookie-instellingen",
     "sluiten": "Sluiten"
+  },
+  "hero3": {
+    "label": "Uw rit boeken",
+    "h1": "Luchthaventaxi met vaste prijs",
+    "voor": "Ik reis van",
+    "tussen": "naar",
+    "cta": "Bekijk mijn vaste prijs",
+    "merkregel": "Meer dan een rit.",
+    "menu": "Menu",
+    "menuSluiten": "Sluiten",
+    "pauzeer": "Beweging pauzeren",
+    "hervat": "Beweging hervatten",
+    "raamAlt": "Uitzicht vanaf de achterbank door het zijraam",
+    "details": "Ritdetails",
+    "storyLabel": "Waarom T4XI",
+    "storyKop": "We hoeven niet de grootste te worden om het verschil te maken.",
+    "storyTekst": "Persoonlijke aandacht, duidelijke afspraken en een comfortabele rit. Vanaf het moment dat u reserveert.",
+    "p1Titel": "Persoonlijke aandacht",
+    "p1Tekst": "U boekt rechtstreeks bij T4XI, een klein Nederlands bedrijf, niet via een app-platform.",
+    "p2Titel": "Vaste prijs vooraf",
+    "p2Tekst": "U ziet de prijs voordat u boekt. Drukte op de weg verandert die prijs niet.",
+    "p3Titel": "Comfortabel en emissiebewust",
+    "p3Tekst": "Een moderne vloot: de volledig elektrische Tesla Model Y en de Lynk & Co 01.",
+    "p4Titel": "Duidelijke afspraken",
+    "p4Tekst": "Vertrek, bestemming, datum, tijd, passagiers en bagage legt u vooraf vast.",
+    "p5Titel": "Direct contact",
+    "p5Tekst": "Bevestiging via WhatsApp of e-mail, en u belt of appt ons rechtstreeks.",
+    "storyCta": "Bekijk alle vaste tarieven"
   }
 }

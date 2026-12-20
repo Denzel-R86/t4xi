@@ -35,7 +35,14 @@ import {
  * per veld (null bij vrije tekst). De immersive hero kiest daarmee een
  * bestemmingsscène; de waarde gaat nergens naar prijs, quote of handoff.
  */
-export function useSentenceBooking({ confirmHref = "/boeken" }: { confirmHref?: string } = {}) {
+export function useSentenceBooking({
+  confirmHref = "/boeken",
+  displayLabel = sentenceDisplayLabel,
+}: {
+  confirmHref?: string;
+  /** Welke naam de zin TOONT voor een gekozen suggestie (de waarde blijft `label`). */
+  displayLabel?: (s: AddressSuggestion) => string;
+} = {}) {
   const router = useRouter();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -230,7 +237,7 @@ export function useSentenceBooking({ confirmHref = "/boeken" }: { confirmHref?: 
   function choose(s: AddressSuggestion) {
     // F-16: de zin TOONT een bekende plek met zijn naam; de volledige `label`
     // blijft de waarde voor quote en handoff (fromResolved/toResolved).
-    const shortLabel = sentenceDisplayLabel(s);
+    const shortLabel = displayLabel(s);
     if (activeField === "from") {
       setFrom(shortLabel);
       setFromResolved(s.label);

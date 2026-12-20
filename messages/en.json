@@ -1609,5 +1609,33 @@
     "altijdAan": "Always active",
     "instellingenLink": "Cookie settings",
     "sluiten": "Close"
+  },
+  "hero3": {
+    "label": "Book your ride",
+    "h1": "Airport taxi with a fixed price",
+    "voor": "I'm travelling from",
+    "tussen": "to",
+    "cta": "Show my fixed price",
+    "merkregel": "More than a ride.",
+    "menu": "Menu",
+    "menuSluiten": "Close",
+    "pauzeer": "Pause motion",
+    "hervat": "Resume motion",
+    "raamAlt": "View from the back seat through the side window",
+    "details": "Ride details",
+    "storyLabel": "Why T4XI",
+    "storyKop": "We don't have to be the biggest to make a difference.",
+    "storyTekst": "Personal attention, clear agreements and a comfortable ride. From the moment you book.",
+    "p1Titel": "Personal attention",
+    "p1Tekst": "You book directly with T4XI, a small Dutch company, not through an app platform.",
+    "p2Titel": "Fixed fare up front",
+    "p2Tekst": "You see the fare before you book. Traffic on the way does not change it.",
+    "p3Titel": "Comfortable and emissions-conscious",
+    "p3Tekst": "A modern fleet: the fully electric Tesla Model Y and the Lynk & Co 01.",
+    "p4Titel": "Clear agreements",
+    "p4Tekst": "You confirm departure, destination, date, time, passengers and luggage in advance.",
+    "p5Titel": "Direct contact",
+    "p5Tekst": "Confirmation via WhatsApp or email, and you can call or message us directly.",
+    "storyCta": "See all fixed fares"
   }
 }
