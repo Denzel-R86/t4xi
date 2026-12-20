@@ -451,8 +451,23 @@
 .ih[data-tod="day"] .ih-ambient { opacity: 0.35; }
 .ih[data-tod="golden"] .ih-ambient { opacity: 0.6; }
 @media (min-width: 768px) {
-  .ih[data-tod="day"] .ih-contrast { background: linear-gradient(90deg, rgb(10 15 20 / 0.88) 0%, rgb(10 15 20 / 0.72) 34%, rgb(10 15 20 / 0.32) 60%, rgb(10 15 20 / 0) 76%), linear-gradient(180deg, rgb(10 15 20 / 0.5) 0%, rgb(10 15 20 / 0) 24%); }
-  .ih[data-tod="golden"] .ih-contrast, .ih[data-tod="dawn"] .ih-contrast { background: linear-gradient(90deg, rgb(10 15 20 / 0.84) 0%, rgb(10 15 20 / 0.66) 32%, rgb(10 15 20 / 0.26) 58%, rgb(10 15 20 / 0) 74%), linear-gradient(180deg, rgb(10 15 20 / 0.45) 0%, rgb(10 15 20 / 0) 22%); }
+  /* Lichte tijden: de tekstkolom blijft donker genoeg voor WCAG AA (gemeten per
+     scène × tijd, zie docs/immersive-hero-3); rechts blijft het uitzicht open. */
+  .ih[data-tod="day"] .ih-contrast { background: linear-gradient(90deg, rgb(10 15 20 / 0.9) 0%, rgb(10 15 20 / 0.82) 40%, rgb(10 15 20 / 0.5) 62%, rgb(10 15 20 / 0) 82%), linear-gradient(180deg, rgb(10 15 20 / 0.55) 0%, rgb(10 15 20 / 0) 26%); }
+  .ih[data-tod="golden"] .ih-contrast, .ih[data-tod="dawn"] .ih-contrast { background: linear-gradient(90deg, rgb(10 15 20 / 0.88) 0%, rgb(10 15 20 / 0.76) 38%, rgb(10 15 20 / 0.42) 60%, rgb(10 15 20 / 0) 80%), linear-gradient(180deg, rgb(10 15 20 / 0.5) 0%, rgb(10 15 20 / 0) 24%); }
+  .ih:is([data-tod="day"], [data-tod="golden"], [data-tod="dawn"]) .ih-eyebrow { color: var(--ih-fog); }
+  /* Lokale schaduw achter eyebrow en detailsrij: die liggen over de lichtste
+     zones (lucht en horizon). Zacht, zonder kader. */
+  .ih-eyebrow::before,
+  .ih-details-wrap::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -22px -64px -22px -48px;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(10 15 20 / 0.62), rgb(10 15 20 / 0.38) 60%, rgb(10 15 20 / 0));
+  }
+  .ih-eyebrow { width: max-content; }
 }
 
 /* ── beweging: eerste paint + sfeer ── */
