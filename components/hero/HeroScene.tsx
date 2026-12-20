@@ -19,7 +19,8 @@ const CROSSFADE_MS = 900;
 
 function photoProps(scene: HeroSceneConfig, priority: boolean) {
   if (!scene.desktopPoster || !scene.mobilePoster || !scene.posterSize) return null;
-  const common = { alt: "", priority, quality: 78 } as const;
+  // Next 16 staat standaard alleen quality 75 toe (images.qualities); expliciet om stil afronden te voorkomen.
+  const common = { alt: "", priority, quality: 75 } as const;
   const desktop = getImageProps({
     ...common,
     src: scene.desktopPoster,
