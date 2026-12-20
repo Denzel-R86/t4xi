@@ -19,7 +19,7 @@ export function HeroTripDetails({ b }: { b: SentenceBooking }) {
   const t = useTranslations("zin");
   const th = useTranslations("hero3");
   const format = useFormatter();
-  const d = b.details;
+  const { details: d, detailsTriggerRef, setDetailsOpen } = b;
   const luggageKey = HERO_LUGGAGE.find((l) => l.value === d.luggage)?.labelKey;
   const dateText = d.date
     ? format.dateTime(new Date(`${d.date}T00:00:00Z`), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
@@ -27,11 +27,15 @@ export function HeroTripDetails({ b }: { b: SentenceBooking }) {
 
   function open(e: MouseEvent<HTMLButtonElement>) {
     // Eén sheet voor alle vier: de focus gaat straks terug naar déze knop.
-    b.detailsTriggerRef.current = e.currentTarget;
-    b.setDetailsOpen(true);
+    detailsTriggerRef.current = e.currentTarget;
+    setDetailsOpen(true);
   }
 
-  const chip = (name: string, label: string, text: string, filled: boolean) => (
+  // Zelfde hoofdletter als de desktoprij (InlineDetails layout="row").
+  const cap = (text: string) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
+  const chip = (name: string, label: string, raw: string, filled: boolean) => {
+    const text = cap(raw);
+    return (
     <button
       type="button"
       data-detail={name}
@@ -45,7 +49,8 @@ export function HeroTripDetails({ b }: { b: SentenceBooking }) {
       <span className="ih-chip-text">{text}</span>
       <Icon name="chevron-down" size={14} className="ih-chip-chevron" />
     </button>
-  );
+    );
+  };
 
   return (
     <div className="ih-details-wrap ih-enter ih-enter--details" role="group" aria-label={th("details")}>
@@ -63,7 +68,7 @@ export function HeroTripDetails({ b }: { b: SentenceBooking }) {
         details={d}
         onCommit={b.commitDetails}
         onClosed={() => b.setDetailsOpen(false)}
-        returnFocusRef={b.detailsTriggerRef}
+        returnFocusRef={detailsTriggerRef}
       />
     </div>
   );

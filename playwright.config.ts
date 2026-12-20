@@ -63,6 +63,9 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       APP_ENV: "development",
+      // Baselines gelden voor de klassieke hero; de immersive hero (HeroVariant)
+      // heeft eigen gedragstests (tests/behavior/immersive-hero.spec.ts).
+      HERO_VARIANT: "classic",
       NEXT_TELEMETRY_DISABLED: "1",
       // Server offline: Sanity/Supabase vallen altijd terug op de codefallback.
       NODE_OPTIONS: "--require ./tests/visual/support/offline-server.cjs",

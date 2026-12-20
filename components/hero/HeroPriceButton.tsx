@@ -14,34 +14,35 @@ import type { SentenceBooking } from "@/components/booking-sentence/useSentenceB
 export function HeroPriceButton({ b }: { b: SentenceBooking }) {
   const t = useTranslations("zin");
   const th = useTranslations("hero3");
-  const priced = b.quote.status === "ready" && b.showPrice && b.quoteReady;
-  const blocked = b.addressesSet && !b.quoteReady;
+  const { quote, showPrice, quoteReady, addressesSet, busy, resultRef, href, onConfirmClick } = b;
+  const priced = quote.status === "ready" && showPrice && quoteReady;
+  const blocked = addressesSet && !quoteReady;
 
   let status: React.ReactNode;
-  if (b.addressesSet && !b.quoteReady) status = t("kiesDatumTijdBagage");
-  else if (b.busy) status = t("berekenen");
-  else if (b.quote.status === "onrequest") status = `${t("opAanvraag")} · ${t("opAanvraagNa")}`;
-  else if (b.quote.status === "error")
-    status = b.quote.reason === "rate_limited" ? `${t("rateLimited")} · ${t("rateLimitedNa")}` : `${t("fout")} · ${t("foutNa")}`;
+  if (addressesSet && !quoteReady) status = t("kiesDatumTijdBagage");
+  else if (busy) status = t("berekenen");
+  else if (quote.status === "onrequest") status = `${t("opAanvraag")} · ${t("opAanvraagNa")}`;
+  else if (quote.status === "error")
+    status = quote.reason === "rate_limited" ? `${t("rateLimited")} · ${t("rateLimitedNa")}` : `${t("fout")} · ${t("foutNa")}`;
   else status = `${t("leeg")} · ${t("leegNa")}`;
 
   return (
-    <div ref={b.resultRef} className="ih-result ih-enter ih-enter--cta" aria-live="polite" aria-busy={b.busy}>
-      {priced && b.quote.status === "ready" ? (
+    <div ref={resultRef} className="ih-result ih-enter ih-enter--cta" aria-live="polite" aria-busy={busy}>
+      {priced && quote.status === "ready" ? (
         <div className="ih-price" data-hero-price>
           <span className="ih-price-label">{t("vastePrijs")}</span>
           <b className="ih-price-value">
             €&nbsp;
-            <Odometer value={b.quote.price} />
+            <Odometer value={quote.price} />
           </b>
           <span className="ih-price-note">{t("inclBtwVast")}</span>
         </div>
       ) : null}
       <div className="ih-cta-row">
         <Link
-          href={b.href}
+          href={href}
           className={`ih-cta ${blocked ? "is-blocked" : ""}`}
-          onClick={b.onConfirmClick}
+          onClick={onConfirmClick}
           aria-disabled={blocked || undefined}
         >
           <span>{priced ? t("boekDezeRit") : th("cta")}</span>

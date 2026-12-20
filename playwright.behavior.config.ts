@@ -7,6 +7,16 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.BEHAVIOR_PORT ?? 3104);
 const BASE_URL = `http://localhost:${PORT}`;
+// Tweede server voor de immersive hero (HeroVariant, 20-12-2026). De bestaande
+// specs blijven de klassieke hero testen (HERO_VARIANT=classic).
+const IMMERSIVE_PORT = PORT + 1;
+const IMMERSIVE_URL = `http://localhost:${IMMERSIVE_PORT}`;
+const IMMERSIVE_SPEC = /immersive-hero\.spec\.ts/;
+const serverEnv = {
+  APP_ENV: "development",
+  NEXT_TELEMETRY_DISABLED: "1",
+  NODE_OPTIONS: "--require ./tests/visual/support/offline-server.cjs",
+};
 
 export default defineConfig({
   testDir: "./tests/behavior",
@@ -31,11 +41,13 @@ export default defineConfig({
     {
       name: "webkit-iphone13",
       grepInvert: /@desktop/,
+      testIgnore: IMMERSIVE_SPEC,
       use: { ...devices["iPhone 13"], locale: "nl-NL", reducedMotion: "reduce" },
     },
     {
       name: "chromium-375",
       grepInvert: /@desktop/,
+      testIgnore: IMMERSIVE_SPEC,
       use: {
         browserName: "chromium",
         viewport: { width: 375, height: 812 },
@@ -48,22 +60,58 @@ export default defineConfig({
     {
       name: "chromium-1280",
       grep: /@desktop/,
+      testIgnore: IMMERSIVE_SPEC,
       use: {
         browserName: "chromium",
         viewport: { width: 1280, height: 800 },
         launchOptions: { args: ["--lang=nl-NL"] },
       },
     },
-  ],
-  webServer: {
-    command: `npx next start -p ${PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    env: {
-      APP_ENV: "development",
-      NEXT_TELEMETRY_DISABLED: "1",
-      NODE_OPTIONS: "--require ./tests/visual/support/offline-server.cjs",
+    {
+      name: "immersive-webkit-iphone13",
+      testMatch: IMMERSIVE_SPEC,
+      grepInvert: /@desktop/,
+      use: { ...devices["iPhone 13"], baseURL: IMMERSIVE_URL, locale: "nl-NL", reducedMotion: "reduce" },
     },
-  },
+    {
+      name: "immersive-chromium-390",
+      testMatch: IMMERSIVE_SPEC,
+      grepInvert: /@desktop/,
+      use: {
+        browserName: "chromium",
+        baseURL: IMMERSIVE_URL,
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        launchOptions: { args: ["--lang=nl-NL"] },
+      },
+    },
+    {
+      name: "immersive-chromium-1440",
+      testMatch: IMMERSIVE_SPEC,
+      grep: /@desktop/,
+      use: {
+        browserName: "chromium",
+        baseURL: IMMERSIVE_URL,
+        viewport: { width: 1440, height: 900 },
+        launchOptions: { args: ["--lang=nl-NL"] },
+      },
+    },
+  ],
+  webServer: [
+    {
+      command: `npx next start -p ${PORT}`,
+      url: BASE_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: { ...serverEnv, HERO_VARIANT: "classic" },
+    },
+    {
+      command: `npx next start -p ${IMMERSIVE_PORT}`,
+      url: IMMERSIVE_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: { ...serverEnv, HERO_VARIANT: "immersive" },
+    },
+  ],
 });

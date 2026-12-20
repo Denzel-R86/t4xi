@@ -57,7 +57,6 @@ function ScenePhoto({ scene, priority }: { scene: HeroSceneConfig; priority: boo
   const p = photoProps(scene, priority);
   if (!p) return null;
   const { x, y } = scene.focalPoint;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { style: _s, ...desktop } = p.desktop;
   return (
     <picture>

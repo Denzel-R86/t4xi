@@ -45,16 +45,17 @@ const heroLabel = (s: AddressSuggestion) => heroDisplayLabel(s, sentenceDisplayL
 export function HeroExperience({ h1 }: { h1: string }) {
   const t = useTranslations("hero3");
   const b = useSentenceBooking({ displayLabel: heroLabel });
+  const { toChoice, details, rootRef, drawn } = b;
 
   // Scène: alleen na een bevestigde bestemming; vrije tekst laat de scène staan.
   const [sceneId, setSceneId] = useState<HeroSceneId>(DEFAULT_HERO_SCENE);
-  const [seenChoice, setSeenChoice] = useState(b.toChoice);
-  if (b.toChoice !== seenChoice) {
-    setSeenChoice(b.toChoice);
-    const next = sceneForSuggestion(b.toChoice);
+  const [seenChoice, setSeenChoice] = useState(toChoice);
+  if (toChoice !== seenChoice) {
+    setSeenChoice(toChoice);
+    const next = sceneForSuggestion(toChoice);
     if (next) setSceneId(next);
   }
-  const tod = timeOfDayFor(b.details.date, b.details.time);
+  const tod = timeOfDayFor(details.date, details.time);
 
   // Beweging
   const sectionRef = useRef<HTMLElement>(null);
@@ -89,13 +90,13 @@ export function HeroExperience({ h1 }: { h1: string }) {
         <h1 id="ih-title" className="ih-eyebrow ih-enter ih-enter--logo">
           {h1}
         </h1>
-        <div ref={b.rootRef} className="ih-booking">
+        <div ref={rootRef} className="ih-booking">
           <HeroBookingSentence b={b} />
           <div className="ih-stage" role="img" aria-label={t("raamAlt")}>
             <HeroScene sceneId={sceneId} priority />
             <span className="ih-grade" aria-hidden="true" />
             <HeroAtmosphere airport={scene.airport} />
-            <HeroRouteAnimation state={b.drawn} />
+            <HeroRouteAnimation state={drawn} />
             <HeroGlass />
             <HeroInterior variant="desktop" />
             <HeroInterior variant="mobile" />

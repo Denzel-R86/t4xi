@@ -6,6 +6,9 @@ import { cityFromLabel, HERO_SCENES, sceneForSuggestion } from "./hero-scenes";
 import { sunTimesUtc, timeOfDayFor } from "./time-of-day";
 import { airports } from "@/lib/pricing/local-locations";
 import type { AddressSuggestion } from "@/components/shared/AddressAutocomplete";
+import { FORBIDDEN_CLAIMS } from "@/lib/home/editorial-claims";
+import nl from "../../messages/nl.json";
+import en from "../../messages/en.json";
 
 // ── Feature flag ────────────────────────────────────────────────────────────
 test("flag: productie blijft classic zolang HERO_VARIANT niet expliciet immersive is", () => {
@@ -91,4 +94,18 @@ test("tijd: winter- en zomervensters volgen de zon", () => {
   assert.equal(timeOfDayFor("2026-06-21", "21:30"), "golden");
   assert.equal(timeOfDayFor("2026-06-21", "23:30"), "night");
   assert.equal(timeOfDayFor("2026-06-21", "03:00"), "night");
+});
+
+// ── Copy: alleen feitelijke, bestaande diensten ──────────────────────────────
+test("copy: hero3 bevat geen verboden claims, cijfers, reviews of garanties (nl + en)", () => {
+  for (const [locale, messages] of [["nl", nl], ["en", en]] as const) {
+    const text = Object.values(messages.hero3).join(" \n ");
+    for (const re of FORBIDDEN_CLAIMS) assert.doesNotMatch(text, re, `${locale}: ${re}`);
+    // Merk- en modelnamen (T4XI, Lynk & Co 01) zijn geen cijferclaims.
+    assert.doesNotMatch(text.replace(/T4XI|Lynk & Co 01/g, ""), /\d/, `${locale}: geen cijfers (klantaantallen, prijzen, scores)`);
+    assert.doesNotMatch(text, /review|recensie|sterren|stars|garantie|guarantee|gecertificeerd|certified/i, locale);
+    // De vloot is niet volledig elektrisch (Lynk & Co 01 = plug-in hybride).
+    assert.doesNotMatch(text, /(volledig |100\s*% ?)elektrische vloot|(fully |all[- ])electric fleet|emissievrij|zero[- ]emission/i, locale);
+  }
+  assert.deepEqual(Object.keys(nl.hero3).sort(), Object.keys(en.hero3).sort(), "nl en en hebben dezelfde sleutels");
 });
