@@ -6,20 +6,23 @@ import Icon from "@/components/ui/Icon";
 import Monogram from "@/components/ui/Monogram";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import { useTranslations } from "next-intl";
+import { NAV_ITEMS as nav } from "./nav-items";
+import { HeroNavigation } from "@/components/hero/HeroNavigation";
 
-const nav = [
-  { href: "/#vloot", key: "vloot", icon: "car" },
-  { href: "/diensten", key: "diensten", icon: "briefcase" },
-  { href: "/tarieven", key: "tarieven", icon: "credit-card" },
-  { href: "/dagtochten", key: "dagtochten", icon: "map-pin" },
-  { href: "/partner", key: "partner", icon: "users" },
-  { href: "/over-ons", key: "overOns", icon: "user" },
-] as const;
+/**
+ * `immersiveHome`: de homepage toont de immersive hero (HeroVariant, server-side
+ * bepaald in de layout). Dan neemt op "/" de transparante hero-navigatie het
+ * over; op alle andere pagina's blijft deze header ongewijzigd.
+ */
+export default function Header({ immersiveHome = false }: { immersiveHome?: boolean }) {
+  const pathname = usePathname();
+  if (immersiveHome && pathname === "/") return <HeroNavigation />;
+  return <ClassicHeader pathname={pathname} />;
+}
 
-export default function Header() {
+function ClassicHeader({ pathname }: { pathname: string }) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
 
   // Actieve pagina markeren. Puur-hash links naar de homepage (bijv. /#vloot)
   // krijgen bewust GEEN actieve staat: er is geen "Home"-item, dus dat zou op de

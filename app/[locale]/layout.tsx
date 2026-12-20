@@ -20,6 +20,7 @@ import "../globals.css";
  */
 import { Suspense } from "react";
 import Header from "@/components/sections/Header";
+import { resolveHeroVariant } from "@/lib/hero/hero-variant";
 import Footer from "@/components/sections/Footer";
 import StickyCta from "@/components/sections/StickyCta";
 import { ConsentProvider } from "@/components/consent/ConsentContext";
@@ -158,7 +159,7 @@ export default async function RootLayout({
             <Suspense fallback={null}>
               <Trackers />
             </Suspense>
-            <Header />
+            <Header immersiveHome={resolveHeroVariant() === "immersive"} />
             <main id="content">{children}</main>
             <Footer />
             <StickyCta />

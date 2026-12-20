@@ -260,7 +260,7 @@ test("10. geen persoonsgegevens of ritsleutels in de verstuurde events", () => {
 test("10b. de funnelhelpers in componenten krijgen nooit persoonsgegevens als parameter", () => {
   const files = [
     "components/tarieven/RouteFinder.tsx",
-    "components/booking-sentence/SentencePattern.tsx",
+    "components/booking-sentence/useSentenceBooking.ts",
     "components/booking/BookingSection.tsx",
     "components/booking/PaymentStep.tsx",
   ];

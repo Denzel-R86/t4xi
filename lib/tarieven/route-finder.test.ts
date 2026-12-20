@@ -175,7 +175,7 @@ test("alle drie useRouteQuote-aanroepen geven 'luggage' door — geen enkele op 
   const consumers = [
     "components/tarieven/RouteFinder.tsx",
     "components/booking/BookingSection.tsx",
-    "components/booking-sentence/SentencePattern.tsx",
+    "components/booking-sentence/useSentenceBooking.ts",
   ];
   for (const file of consumers) {
     const src = readFileSync(resolve(process.cwd(), file), "utf8");

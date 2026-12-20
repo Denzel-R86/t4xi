@@ -304,7 +304,8 @@ test("lock: boeken uitsluitend op de quote van de hook; voorlopige prijs nooit i
 });
 
 test("lock: SentencePattern zet geen vrij adres meer in de href", () => {
-  const src = readFileSync("components/booking-sentence/SentencePattern.tsx", "utf8");
+  // Sinds 20-12-2026 staat de logica in de gedeelde hook (ook gebruikt door de immersive hero).
+  const src = readFileSync("components/booking-sentence/useSentenceBooking.ts", "utf8");
   const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.doesNotMatch(code, /[?&](pickup|dropoff|van|naar)=/, "geen adres-queryparameter in de zin");
   assert.doesNotMatch(code, /encodeURIComponent\(\s*(pickup|dropoff|from|to)/);

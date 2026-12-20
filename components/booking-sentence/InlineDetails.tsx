@@ -34,10 +34,20 @@ const noopSubscribe = () => () => {};
 export function InlineDetails({
   details,
   onChange,
+  layout = "sentence",
 }: {
   details: RideDetails;
   onChange: (patch: Partial<RideDetails>) => void;
+  /**
+   * "sentence" (standaard): "op … om … met … en …." — de klassieke hero.
+   * "row": alleen de vier kiezers naast elkaar, zonder verbindingswoorden
+   * (Immersive Hero 3.0). Zelfde kiesvensters, zelfde waarden.
+   */
+  layout?: "sentence" | "row";
 }) {
+  const row = layout === "row";
+  // Rij: elke kiezer staat los, dus met hoofdletter ("Kies datum", "Morgen").
+  const cap = (text: string) => (row && text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
   const t = useTranslations("zin");
   const format = useFormatter();
   // "Vandaag" hangt af van de klok: pas in de browser bepalen, zodat de server
@@ -62,10 +72,16 @@ export function InlineDetails({
   const luggageKey = HERO_LUGGAGE.find((l) => l.value === details.luggage)?.labelKey;
 
   return (
-    <div className="hz-sentence-text mt-2 font-display text-[clamp(15px,1.7vw,20px)] font-light leading-[1.6] text-ink/75 max-md:hidden">
-      <span className="whitespace-nowrap">
-        {t("op")}{" "}
-        <HeroPicker name="date" label={t("ariaDatum")} text={dateText} filled={Boolean(details.date)} panelClassName="w-[320px]">
+    <div
+      className={
+        row
+          ? "ih-details"
+          : "hz-sentence-text mt-2 font-display text-[clamp(15px,1.7vw,20px)] font-light leading-[1.6] text-ink/75 max-md:hidden"
+      }
+    >
+      <span className={row ? "ih-details-pair" : "whitespace-nowrap"}>
+        {!row && <>{t("op")}{" "}</>}
+        <HeroPicker name="date" label={t("ariaDatum")} text={cap(dateText)} filled={Boolean(details.date)} panelClassName="w-[320px]">
           {({ close }) => (
             <DatePanel
               value={details.date}
@@ -79,8 +95,8 @@ export function InlineDetails({
             />
           )}
         </HeroPicker>{" "}
-        {t("om")}{" "}
-        <HeroPicker name="time" label={t("ariaTijd")} text={details.time || t("kiesTijd")} filled={Boolean(details.time)} panelClassName="w-[312px]">
+        {!row && <>{t("om")}{" "}</>}
+        <HeroPicker name="time" label={t("ariaTijd")} text={cap(details.time || t("kiesTijd"))} filled={Boolean(details.time)} panelClassName="w-[312px]">
           {({ close }) => (
             <TimePanel
               value={details.time}
@@ -94,8 +110,8 @@ export function InlineDetails({
           )}
         </HeroPicker>
       </span>{" "}
-      <span className="whitespace-nowrap">
-        {t("met")}{" "}
+      <span className={row ? "ih-details-pair" : "whitespace-nowrap"}>
+        {!row && <>{t("met")}{" "}</>}
         <HeroPicker
           name="passengers"
           label={t("ariaPassagiers")}
@@ -122,11 +138,11 @@ export function InlineDetails({
             </div>
           )}
         </HeroPicker>{" "}
-        {t("en")}{" "}
+        {!row && <>{t("en")}{" "}</>}
         <HeroPicker
           name="luggage"
           label={t("ariaBagage")}
-          text={luggageKey ? t(luggageKey) : t("kiesBagage")}
+          text={cap(luggageKey ? t(luggageKey) : t("kiesBagage"))}
           filled={Boolean(luggageKey)}
           panelClassName="w-[240px]"
         >
@@ -149,7 +165,7 @@ export function InlineDetails({
             </div>
           )}
         </HeroPicker>
-        .
+        {!row && "."}
       </span>
     </div>
   );

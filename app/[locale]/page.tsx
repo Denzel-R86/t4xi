@@ -22,6 +22,8 @@ import type { CmsImage } from "@/sanity/types";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image, { type StaticImageData } from "next/image";
 import { stegaClean } from "next-sanity";
+import { resolveHeroVariant } from "@/lib/hero/hero-variant";
+import { HeroStory, ImmersiveHero } from "@/components/hero/ImmersiveHero";
 // Statische imports laten Next tijdens de build blur-placeholders genereren;
 // de bronbestanden zelf blijven ongewijzigd.
 import teslaFleet from "@/public/tesla_model_y_black.jpg";
@@ -276,9 +278,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ];
   // Live tarieven — één bron van waarheid met /tarieven en de quote-engine.
   const ledger = buildLedger(await loadRateCard(), t("ledgerNaar"), t("ledgerVast"));
+  // Immersive Hero 3.0 (20-12-2026): feature flag, server-side. Productie blijft
+  // "classic" tot HERO_VARIANT daar expliciet op "immersive" staat.
+  const heroVariant = resolveHeroVariant();
 
   return (
     <>
+      {heroVariant === "immersive" ? (
+        <>
+          {/* ═══ IMMERSIVE HERO — de reis vóór de rit (components/hero/) ═══ */}
+          <ImmersiveHero locale={locale} />
+          <HeroStory locale={locale} />
+        </>
+      ) : (
+      <>
       <HorizonSpine />
 
       {/* ═══ ARRIVAL — tekst en boeking links, de reisbeleving rechts ═══ */}
@@ -332,6 +345,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           />
         </figure>
       </section>
+      </>
+      )}
 
       {/* ═══ QUIET PROOF — wat vaststaat, naast een verticale JourneyLine (PR 3.1) ═══ */}
       <QuietProofPattern lines={QUIET_PROOF} />
